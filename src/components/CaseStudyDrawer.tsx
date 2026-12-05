@@ -22,7 +22,6 @@ export function CaseStudyDrawer({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Focus the close button for keyboard accessibility
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -43,7 +42,7 @@ export function CaseStudyDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end"
+      className="fixed inset-0 z-50 flex justify-end sm:p-3"
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-study-drawer-title"
@@ -52,15 +51,15 @@ export function CaseStudyDrawer({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className="fixed inset-0 bg-[#111111]/45 backdrop-blur-[1px] transition-opacity duration-200"
+        className="fixed inset-0 bg-[#0F1115]/35 backdrop-blur-[3px] transition-opacity duration-200"
       />
 
-      {/* Slide-Over Panel */}
-      <div className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#E5E5E0] bg-white shadow-2xl">
+      {/* Frosted Liquid Glass Slide-Over Panel */}
+      <div className="glass-panel-strong relative z-10 flex h-full w-full max-w-2xl flex-col overflow-hidden sm:rounded-3xl">
         {/* Sticky Drawer Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E5E5E0] bg-[#F8F8F6] px-5 py-5 sm:px-8">
+        <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] bg-white/65 px-5 py-5 sm:px-8">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.06em] text-[#555555] uppercase">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.06em] text-[#3D434D] uppercase">
               {caseStudy.isFlagship && (
                 <>
                   <span className="font-semibold text-[#E6482E]">Flagship</span>
@@ -71,16 +70,16 @@ export function CaseStudyDrawer({
             </div>
             <h2
               id="case-study-drawer-title"
-              className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-[#111111] sm:text-2xl"
+              className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-[#0F1115] sm:text-2xl"
             >
               {caseStudy.title}
             </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#555555]">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#3D434D]">
               {caseStudy.specs.map((spec, idx) => (
                 <span key={spec} className="inline-flex items-center gap-2">
                   <span>{spec}</span>
                   {idx < caseStudy.specs.length - 1 && (
-                    <span aria-hidden="true" className="text-[#E5E5E0]">
+                    <span aria-hidden="true" className="text-[#3D434D]/40">
                       ·
                     </span>
                   )}
@@ -94,7 +93,7 @@ export function CaseStudyDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close case study drawer"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#E5E5E0] bg-white text-[#111111] transition-colors hover:border-[#111111] hover:text-[#E6482E] cursor-pointer"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0F1115] transition-colors hover:border-[#0F1115] hover:text-[#E6482E] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -108,43 +107,43 @@ export function CaseStudyDrawer({
               <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
                 01 / Business Bottleneck
               </p>
-              <p className="mt-2.5 text-sm leading-[1.7] text-[#111111] sm:text-[15px]">
+              <p className="mt-2.5 text-sm leading-[1.7] text-[#0F1115] sm:text-[15px]">
                 {caseStudy.bottleneck}
               </p>
             </section>
 
-            {/* 2. Strategic Decision (What Was Automated vs. Kept Human) */}
-            <section className="border-t border-[#E5E5E0] pt-7">
+            {/* 2. Strategic Decision */}
+            <section className="border-t border-black/[0.06] pt-7">
               <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
                 02 / Strategic Decision — Automated vs. Kept Human
               </p>
 
-              <div className="mt-4 divide-y divide-[#E5E5E0] border border-[#E5E5E0]">
+              <div className="mt-4 divide-y divide-black/[0.06] overflow-hidden rounded-2xl border border-black/[0.08] bg-white/75">
                 {caseStudy.strategicDecision.eliminated && (
-                  <div className="bg-[#F8F8F6] p-4 sm:p-5">
-                    <span className="inline-block border border-[#E5E5E0] bg-white px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#555555] uppercase">
+                  <div className="bg-[#F1F3F6]/60 p-4 sm:p-5">
+                    <span className="inline-block rounded-full border border-black/10 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#3D434D] uppercase">
                       Eliminated
                     </span>
-                    <p className="mt-2 text-sm leading-relaxed text-[#555555]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#3D434D]">
                       {caseStudy.strategicDecision.eliminated}
                     </p>
                   </div>
                 )}
 
-                <div className="bg-white p-4 sm:p-5">
-                  <span className="inline-block border border-[#111111] bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-white uppercase">
+                <div className="bg-white/80 p-4 sm:p-5">
+                  <span className="inline-block rounded-full border border-[#0F1115] bg-[#0F1115] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-white uppercase">
                     Automated
                   </span>
-                  <p className="mt-2 text-sm leading-relaxed text-[#111111]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#0F1115]">
                     {caseStudy.strategicDecision.automated}
                   </p>
                 </div>
 
-                <div className="bg-[#FFF7F5] p-4 sm:p-5">
-                  <span className="inline-block border border-[#E6482E]/40 bg-[#E6482E]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#C6351E] uppercase">
+                <div className="bg-[#FFF6F4]/90 p-4 sm:p-5">
+                  <span className="inline-block rounded-full border border-[#E6482E]/35 bg-[#E6482E]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#C6351E] uppercase">
                     Kept Human
                   </span>
-                  <p className="mt-2 text-sm leading-relaxed text-[#111111]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#0F1115]">
                     {caseStudy.strategicDecision.keptHuman}
                   </p>
                 </div>
@@ -152,15 +151,15 @@ export function CaseStudyDrawer({
             </section>
 
             {/* 3. System Architecture (Responsive SVG + Highlights) */}
-            <section className="border-t border-[#E5E5E0] pt-7">
+            <section className="border-t border-black/[0.06] pt-7">
               <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
                 03 / System Architecture
               </p>
-              <p className="mt-2.5 text-sm leading-[1.7] text-[#555555] sm:text-[15px]">
+              <p className="mt-2.5 text-sm leading-[1.7] text-[#3D434D] sm:text-[15px]">
                 {caseStudy.architectureSummary}
               </p>
 
-              <div className="mt-4">
+              <div className="mt-4 overflow-hidden rounded-2xl">
                 <SystemDiagramSvg diagramId={caseStudy.diagramId} />
               </div>
 
@@ -168,11 +167,11 @@ export function CaseStudyDrawer({
                 {caseStudy.architectureHighlights.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[#111111]"
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F1115]"
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#111111]"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E6482E]"
                     />
                     <span>{item}</span>
                   </li>
@@ -181,30 +180,30 @@ export function CaseStudyDrawer({
             </section>
 
             {/* 4. Verification */}
-            <section className="border-t border-[#E5E5E0] pt-7">
+            <section className="border-t border-black/[0.06] pt-7">
               <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
                 04 / Verification
               </p>
 
-              <div className="mt-4 grid grid-cols-1 gap-px border border-[#E5E5E0] bg-[#E5E5E0] sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-black/[0.08] bg-black/[0.06] sm:grid-cols-2">
                 {caseStudy.verificationMetrics.map((metric) => (
-                  <div key={metric.label} className="bg-white p-4">
-                    <p className="font-mono text-[10px] tracking-[0.06em] text-[#555555] uppercase">
+                  <div key={metric.label} className="bg-white/90 p-4">
+                    <p className="font-mono text-[10px] tracking-[0.06em] text-[#3D434D] uppercase">
                       {metric.label}
                     </p>
-                    <p className="mt-1 font-mono text-sm font-semibold text-[#111111] swiss-tabular">
+                    <p className="mt-1 font-mono text-sm font-semibold text-[#0F1115] swiss-tabular">
                       {metric.value}
                     </p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-4 flex items-start gap-2.5 border border-[#E5E5E0] bg-[#F8F8F6] p-4">
+              <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-500/20 bg-emerald-50/75 p-4">
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
                   aria-hidden="true"
                 />
-                <p className="text-xs leading-relaxed text-[#555555] sm:text-sm">
+                <p className="text-xs leading-relaxed text-[#0F1115] sm:text-sm">
                   {caseStudy.verificationSummary}
                 </p>
               </div>
@@ -213,27 +212,28 @@ export function CaseStudyDrawer({
         </div>
 
         {/* Sticky Drawer Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5E0] bg-[#F8F8F6] px-5 py-4 sm:px-8">
-          <span className="font-mono text-[11px] text-[#555555]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] bg-white/70 px-5 py-4 sm:px-8">
+          <span className="font-mono text-[11px] text-[#3D434D]">
             Press ESC to close
           </span>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-10 items-center justify-center border border-[#E5E5E0] bg-white px-4 text-xs font-semibold text-[#111111] transition-colors hover:border-[#111111] cursor-pointer"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-black/10 bg-white/90 px-4 text-xs font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115] cursor-pointer"
             >
               Close
             </button>
             <button
               type="button"
+              data-cursor="AUDIT"
               onClick={() => {
                 onClose();
                 onStartConversation();
               }}
-              className="inline-flex h-10 items-center justify-center bg-[#111111] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E6482E] cursor-pointer"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-[#0F1115] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#E6482E] cursor-pointer"
             >
-              Discuss a Similar System
+              Audit a Similar Process
             </button>
           </div>
         </div>

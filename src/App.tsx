@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackgroundSection } from './components/BackgroundSection';
 import { CaseStudyDrawer } from './components/CaseStudyDrawer';
 import { ContactSection } from './components/ContactSection';
+import { EditorialCursor } from './components/EditorialCursor';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HowIOperateSection } from './components/HowIOperateSection';
 import { StackSection } from './components/StackSection';
 import { SystemsSection } from './components/SystemsSection';
 import { Toast, type ToastMessage } from './components/Toast';
+import { WorkflowLoader } from './components/WorkflowLoader';
 import {
   PROFILE,
   type CaseStudy,
@@ -24,6 +26,8 @@ export default function App() {
   const [emailCopied, setEmailCopied] = useState(false);
   const [cvDownloading, setCvDownloading] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [prefilledBottleneck, setPrefilledBottleneck] = useState('');
+  const [prefillNonce, setPrefillNonce] = useState(0);
 
   const toastTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -60,6 +64,16 @@ export default function App() {
     }
   }, []);
 
+  const handleAuditProcess = useCallback(
+    (bottleneckText: string) => {
+      setPrefilledBottleneck(bottleneckText);
+      setPrefillNonce((n) => n + 1);
+      handleNavigate('#contact');
+      showToast('Bottleneck pre-filled in your Process Audit form.', 'success');
+    },
+    [handleNavigate, showToast]
+  );
+
   const handleCopyEmail = useCallback(async () => {
     const ok = await copyTextToClipboard(PROFILE.email);
     if (ok) {
@@ -90,36 +104,76 @@ export default function App() {
   }, [showToast]);
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#111111]">
-      <Header onNavigate={handleNavigate} />
+    <div className="relative min-h-screen bg-[#F1F3F6] text-[#0F1115]">
+      {/* Static Ambient Radial Light Canvas behind Liquid Glass layers (60fps, zero GPU churn) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div
+          className="absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full opacity-70"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(226, 232, 240, 0.9) 0%, rgba(226, 232, 240, 0) 70%)',
+          }}
+        />
+        <div
+          className="absolute top-[18%] -right-28 h-[560px] w-[560px] rounded-full opacity-55"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(230, 72, 46, 0.11) 0%, rgba(230, 72, 46, 0) 68%)',
+          }}
+        />
+        <div
+          className="absolute bottom-[-120px] left-[22%] h-[540px] w-[640px] rounded-full opacity-75"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(203, 213, 225, 0.65) 0%, rgba(203, 213, 225, 0) 72%)',
+          }}
+        />
+      </div>
 
-      <main>
-        <HeroSection
-          onNavigate={handleNavigate}
+      {/* Once-per-session ~0.95s n8n-style Workflow Loader */}
+      <WorkflowLoader />
+
+      {/* Subtle Zero-Lag Desktop Editorial Cursor */}
+      <EditorialCursor />
+
+      <div className="relative z-10">
+        <Header onNavigate={handleNavigate} />
+
+        <main>
+          <HeroSection
+            onNavigate={handleNavigate}
+            onCopyEmail={handleCopyEmail}
+            emailCopied={emailCopied}
+            onOpenCaseStudy={setSelectedCaseStudy}
+            onAuditProcess={handleAuditProcess}
+          />
+
+          <HowIOperateSection />
+
+          <SystemsSection
+            activeCategory={activeCategory}
+            onSelectCategory={setActiveCategory}
+            onSelectCaseStudy={setSelectedCaseStudy}
+          />
+
+          <StackSection />
+
+          <BackgroundSection />
+        </main>
+
+        <ContactSection
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
+          onDownloadCv={handleDownloadCvClick}
+          cvDownloading={cvDownloading}
+          onNotify={(msg) => showToast(msg, 'success')}
+          prefilledBottleneck={prefilledBottleneck}
+          prefillNonce={prefillNonce}
         />
-
-        <HowIOperateSection />
-
-        <SystemsSection
-          activeCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
-          onSelectCaseStudy={setSelectedCaseStudy}
-        />
-
-        <StackSection />
-
-        <BackgroundSection />
-      </main>
-
-      <ContactSection
-        onCopyEmail={handleCopyEmail}
-        emailCopied={emailCopied}
-        onDownloadCv={handleDownloadCvClick}
-        cvDownloading={cvDownloading}
-        onNotify={(msg) => showToast(msg, 'success')}
-      />
+      </div>
 
       <CaseStudyDrawer
         caseStudy={selectedCaseStudy}

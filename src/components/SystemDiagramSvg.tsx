@@ -57,7 +57,7 @@ const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
         step: 'N01',
         tag: 'AUTO',
         title: '4-Source Pull',
-        subtitle: 'Realtor·Zillow·Redfin·Tax',
+        subtitle: 'Realtor · Zillow · Tax',
       },
       {
         step: 'N02',

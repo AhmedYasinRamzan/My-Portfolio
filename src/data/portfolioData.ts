@@ -11,10 +11,15 @@ export interface TriageScenario {
   id: string;
   tabLabel: string;
   contextLine: string;
+  workflowSummary: {
+    eliminateLabel: string;
+    automateLabel: string;
+    gateLabel: string;
+  };
   steps: TriageStep[];
 }
 
-export type SystemCategory = 'All' | 'AI & RAG' | 'Data Pipelines' | 'Operations & CRM';
+export type SystemCategory = 'All' | 'AI & RAG' | 'Data Pipelines' | 'Ops & CRM';
 
 export type DiagramId = 'prompt-builder' | 'comps-scout' | 'scraper101' | 'crm-ops';
 
@@ -71,11 +76,11 @@ export interface EducationItem {
 
 export const PROFILE = {
   name: 'AHMED YASIN RAMZAN',
-  statusLabel: 'Available for Remote Roles',
-  eyebrow: 'AI AUTOMATION ENGINEER · BUSINESS SYSTEMS STRATEGIST · REMOTE',
+  statusLabel: 'Available for New Projects',
+  eyebrow: 'AI AUTOMATION STRATEGIST · BUSINESS SYSTEMS ARCHITECT · REMOTE',
   headline: 'Better Processes. Better Business.',
   subheadline:
-    "Most automation engineers automate whatever you hand them—even broken processes. I diagnose the business first, cut what shouldn't exist, keep humans where judgment matters, and engineer tested AI systems for the rest.",
+    "Most automation freelancers automate whatever you hand them—even broken processes. I audit your operations first, cut what shouldn't exist, keep your team in control of key decisions, and build tested AI systems for the rest.",
   email: 'ahmedyasinkamboh@gmail.com',
   linkedinUrl: 'https://linkedin.com/in/ahmedyasinramzan',
   githubUrl: 'https://github.com/AhmedYasinRamzan',
@@ -84,8 +89,32 @@ export const PROFILE = {
   portraitUrl: '/assets/aistudio/1782385885719_ec9b1b2f.jpg',
   closingHeadline:
     "Not sure what should be automated in your business yet? That's where I start.",
-  footerNote: 'Multan, Pakistan · Working Remotely Worldwide',
+  footerNote: 'Multan, Pakistan · Partnering with Businesses Worldwide',
 } as const;
+
+export interface BottleneckChip {
+  label: string;
+  query: string;
+  matchedCaseStudyId: string;
+}
+
+export const BOTTLENECK_CHIPS: BottleneckChip[] = [
+  {
+    label: 'CRM Duplicates',
+    query: 'CRM duplicates, manual ticket chasing, and messy daily reporting',
+    matchedCaseStudyId: 'crm-ops-suite',
+  },
+  {
+    label: 'Valuation / Underwriting',
+    query: 'Slow multi-site property comps and underwriting spreadsheet errors',
+    matchedCaseStudyId: 'comps-scout',
+  },
+  {
+    label: 'Inconsistent AI',
+    query: 'Inconsistent staff AI outputs that ignore company SOPs and policies',
+    matchedCaseStudyId: 'ai-prompt-builder',
+  },
+];
 
 export const NAV_LINKS = [
   { label: 'How I Operate', href: '#how-i-operate' },
@@ -99,6 +128,11 @@ export const TRIAGE_SCENARIOS: TriageScenario[] = [
     id: 'knowledge-prompting',
     tabLabel: 'Knowledge & Prompting',
     contextLine: 'Turning internal company documentation into reliable, model-ready prompts.',
+    workflowSummary: {
+      eliminateLabel: 'Ad-hoc guessing',
+      automateLabel: 'Policy RAG + JSON',
+      gateLabel: 'needs_info Check',
+    },
     steps: [
       {
         tag: 'AUTOMATE',
@@ -124,6 +158,11 @@ export const TRIAGE_SCENARIOS: TriageScenario[] = [
     id: 'high-stakes-analysis',
     tabLabel: 'High-Stakes Analysis',
     contextLine: 'Multi-source property valuation and underwriting workflows with financial exposure.',
+    workflowSummary: {
+      eliminateLabel: 'Manual tab pulls',
+      automateLabel: '4-Source + Q1–Q3',
+      gateLabel: 'Wait + Approval',
+    },
     steps: [
       {
         tag: 'AUTOMATE',
@@ -149,6 +188,11 @@ export const TRIAGE_SCENARIOS: TriageScenario[] = [
     id: 'messy-crm-ops',
     tabLabel: 'Messy CRM & Ops',
     contextLine: 'Cleaning up fragmented ticketing, lead pipelines, and daily sales administration.',
+    workflowSummary: {
+      eliminateLabel: 'Duplicate entry',
+      automateLabel: 'GHL + Frappe Sync',
+      gateLabel: 'Client Sign-Off',
+    },
     steps: [
       {
         tag: 'ELIMINATE',
@@ -212,7 +256,7 @@ export const SYSTEM_CATEGORIES: SystemCategory[] = [
   'All',
   'AI & RAG',
   'Data Pipelines',
-  'Operations & CRM',
+  'Ops & CRM',
 ];
 
 export const CASE_STUDIES: CaseStudy[] = [
@@ -259,7 +303,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: 'Data Pipelines',
     summary:
       'Cut property valuation error from 12.3% to 5.6% across a 142-sale benchmark while keeping a mandatory human sign-off gate before external dispatch.',
-    specs: ['12.3% → 5.6% Error', 'Human-in-the-Loop', '19/19 Tests Passing'],
+    specs: ['12.3% → 5.6% Error', 'HITL Gate', '19/19 Tests'],
     bottleneck:
       'Manual multi-site research across Realtor, Zillow, Redfin, and NY State tax records consumed hours per property and left high-stakes valuations vulnerable to inconsistent comps and pricing drift.',
     strategicDecision: {
@@ -325,7 +369,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     id: 'crm-ops-suite',
     diagramId: 'crm-ops',
     title: 'CRM & Internal Operations Suite',
-    category: 'Operations & CRM',
+    category: 'Ops & CRM',
     summary:
       'Removed manual ticket chasing, duplicate CRM leads, and fragmented daily reporting so teams stay focused on client conversations.',
     specs: ['Frappe', 'GoHighLevel', 'Webhooks'],
@@ -419,6 +463,7 @@ export const EXPERIENCE_ITEMS: ExperienceItem[] = [
     index: '03',
     role: 'Digital Marketing & Lead Generation',
     company: 'Zen Digitizing',
+    locationNote: 'Multan',
     description:
       'Drove digital acquisition and lead generation workflows, building practical judgment across funnels, lead quality, and revenue operations.',
   },

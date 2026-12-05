@@ -18,21 +18,21 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed right-5 bottom-5 z-50 flex max-w-sm items-start gap-3 border border-[#111111] bg-white px-4 py-3.5 shadow-lg sm:right-8 sm:bottom-8"
+      className="glass-panel-strong fixed right-5 bottom-5 z-[60] flex max-w-sm items-start gap-3 rounded-2xl px-4 py-3.5 sm:right-8 sm:bottom-8"
     >
       {toast.tone === 'info' ? (
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E6482E]" aria-hidden="true" />
       ) : (
-        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
       )}
-      <p className="text-xs leading-relaxed font-medium text-[#111111]">
+      <p className="text-xs leading-relaxed font-medium text-[#0F1115]">
         {toast.text}
       </p>
       <button
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center text-[#555555] hover:text-[#111111] cursor-pointer"
+        className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#3D434D] hover:bg-black/5 hover:text-[#0F1115] cursor-pointer"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
