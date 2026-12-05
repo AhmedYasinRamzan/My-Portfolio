@@ -30,6 +30,7 @@ interface ScrollWorkflowSpineProps {
 
 export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [overDark, setOverDark] = useState(false);
   const prefersReduced = useReducedMotion();
 
   const { scrollYProgress } = useScroll();
@@ -45,11 +46,24 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
   const packetY = useTransform(smoothProgress, [0, 1], [0, trackHeight]);
 
   useEffect(() => {
-    const computeActiveSection = () => {
+    const computeSpineState = () => {
       const scrollBottom = window.scrollY + window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
-      // If near the very bottom, ensure the final EXECUTE node activates cleanly
+      // Detect whether the midpoint of the viewport sits over a dark-ink showcase chapter
+      const midY = window.innerHeight * 0.5;
+      const darkSections = document.querySelectorAll<HTMLElement>(
+        '[data-theme="dark"]'
+      );
+      let isDark = false;
+      darkSections.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= midY && rect.bottom >= midY) {
+          isDark = true;
+        }
+      });
+      setOverDark(isDark);
+
       if (docHeight - scrollBottom < 90) {
         setActiveIndex(SPINE_NODES.length - 1);
         return;
@@ -70,22 +84,24 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
       setActiveIndex(current);
     };
 
-    computeActiveSection();
-    window.addEventListener('scroll', computeActiveSection, { passive: true });
-    window.addEventListener('resize', computeActiveSection, { passive: true });
+    computeSpineState();
+    window.addEventListener('scroll', computeSpineState, { passive: true });
+    window.addEventListener('resize', computeSpineState, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', computeActiveSection);
-      window.removeEventListener('resize', computeActiveSection);
+      window.removeEventListener('scroll', computeSpineState);
+      window.removeEventListener('resize', computeSpineState);
     };
   }, []);
 
   return (
     <>
-      {/* Mobile & Tablet (< xl): Sleek 2px Signal Vermilion Scroll-Execution Wire flush beneath header */}
+      {/* Mobile & Tablet (< xl): Precision 2px Signal Vermilion Scroll-Execution Wire */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-[74px] right-4 left-4 z-30 h-[2px] overflow-hidden rounded-full bg-black/[0.06] sm:top-[84px] sm:right-8 sm:left-8 xl:hidden"
+        className={`pointer-events-none fixed top-[74px] right-4 left-4 z-30 h-[2px] overflow-hidden rounded-full sm:top-[84px] sm:right-8 sm:left-8 xl:hidden ${
+          overDark ? 'bg-white/15' : 'bg-[#0E1014]/10'
+        }`}
       >
         <motion.div
           className="h-full w-full origin-left bg-[#E6482E]"
@@ -93,7 +109,7 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
         />
       </div>
 
-      {/* Desktop (xl+): Live Scroll-Synced Vertical Liquid Glass n8n Workflow Spine */}
+      {/* Desktop (xl+): Polarity-Adaptive Live Scroll-Synced Vertical Workflow Spine */}
       <aside
         aria-label="Page workflow progress navigation"
         className="fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 xl:flex"
@@ -105,7 +121,6 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
             className="pointer-events-none absolute top-[18px] left-[17px] w-[2px]"
             style={{ height: `${trackHeight}px` }}
           >
-            {/* Base hairline wire */}
             <svg
               width="2"
               height={trackHeight}
@@ -117,23 +132,27 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
                 y1="0"
                 x2="1"
                 y2={trackHeight}
-                stroke="rgba(15, 17, 21, 0.14)"
+                stroke={
+                  overDark
+                    ? 'rgba(255, 255, 255, 0.16)'
+                    : 'rgba(14, 16, 20, 0.14)'
+                }
                 strokeWidth="1.5"
               />
             </svg>
 
-            {/* Live Signal Vermilion drawn wire */}
             <motion.div
               className="absolute top-0 left-0 w-[2px] rounded-full bg-[#E6482E]"
               style={{
-                height: prefersReduced ? `${(activeIndex / (SPINE_NODES.length - 1)) * trackHeight}px` : activeWireHeight,
+                height: prefersReduced
+                  ? `${(activeIndex / (SPINE_NODES.length - 1)) * trackHeight}px`
+                  : activeWireHeight,
               }}
             />
 
-            {/* Glowing Data-Packet Dot riding tip of active wire */}
             {!prefersReduced && (
               <motion.span
-                className="absolute -left-[3px] top-0 h-2 w-2 rounded-full bg-[#E6482E] shadow-[0_0_10px_rgba(230,72,46,0.85)]"
+                className="absolute -left-[3px] top-0 h-2 w-2 rounded-full bg-[#E6482E] shadow-[0_0_10px_rgba(230,72,46,0.9)]"
                 style={{ y: packetY }}
               />
             )}
@@ -145,6 +164,26 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
               const isExecuted = index < activeIndex;
               const isActive = index === activeIndex;
 
+              const nodeCircleClasses = isActive
+                ? overDark
+                  ? 'border-[#E6482E] bg-[#14171E] text-[#E6482E] shadow-[0_0_0_3px_rgba(230,72,46,0.22),0_8px_20px_rgba(0,0,0,0.45)]'
+                  : 'border-[#E6482E] bg-white text-[#E6482E] shadow-[0_0_0_3px_rgba(230,72,46,0.16),0_6px_18px_rgba(14,16,20,0.08)]'
+                : isExecuted
+                  ? overDark
+                    ? 'border-emerald-400/40 bg-[#14171E] text-emerald-300'
+                    : 'border-emerald-700/30 bg-white text-emerald-700'
+                  : overDark
+                    ? 'border-white/15 bg-[#14171E]/80 text-[#A1A7B3] backdrop-blur-md group-hover:border-white/45 group-hover:text-[#F5F4F0]'
+                    : 'border-[#0E1014]/12 bg-[#F5F4F0]/90 text-[#424752] backdrop-blur-md group-hover:border-[#0E1014]/45 group-hover:text-[#0E1014]';
+
+              const pillClasses = isActive
+                ? overDark
+                  ? 'chrome-glass-dark translate-x-0 opacity-100 text-[#F5F4F0]'
+                  : 'chrome-glass-light translate-x-0 opacity-100 text-[#0E1014]'
+                : overDark
+                  ? 'chrome-glass-dark pointer-events-none -translate-x-1 opacity-0 text-[#A1A7B3] group-hover:translate-x-0 group-hover:opacity-100'
+                  : 'chrome-glass-light pointer-events-none -translate-x-1 opacity-0 text-[#424752] group-hover:translate-x-0 group-hover:opacity-100';
+
               return (
                 <button
                   key={node.sectionId}
@@ -154,15 +193,8 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
                   aria-label={`Jump to ${node.num} ${node.label}`}
                   className="group relative flex h-9 items-center gap-2.5 text-left cursor-pointer"
                 >
-                  {/* Node Circle */}
                   <span
-                    className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-semibold transition-[border-color,background-color,color,box-shadow] duration-200 swiss-tabular ${
-                      isActive
-                        ? 'border-[#E6482E] bg-white/95 text-[#E6482E] shadow-[0_0_0_3px_rgba(230,72,46,0.16),0_6px_18px_rgba(15,23,42,0.08)]'
-                        : isExecuted
-                          ? 'border-emerald-600/35 bg-white/90 text-emerald-700 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
-                          : 'border-white/90 bg-white/70 text-[#3D434D]/75 ring-1 ring-black/[0.07] backdrop-blur-md group-hover:border-[#0F1115]/40 group-hover:text-[#0F1115]'
-                    }`}
+                    className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-semibold transition-[border-color,background-color,color,box-shadow] duration-200 swiss-tabular ${nodeCircleClasses}`}
                   >
                     {isExecuted ? (
                       <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
@@ -171,15 +203,18 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
                     )}
                   </span>
 
-                  {/* Frosted Glass Label Pill: Always expanded for Active, subtle hover reveal for others */}
                   <span
-                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.07em] uppercase whitespace-nowrap transition-[opacity,transform] duration-200 ${
-                      isActive
-                        ? 'glass-panel-strong translate-x-0 opacity-100 text-[#0F1115]'
-                        : 'glass-surface-lite pointer-events-none -translate-x-1 opacity-0 text-[#3D434D] group-hover:translate-x-0 group-hover:opacity-100'
-                    }`}
+                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.07em] uppercase whitespace-nowrap transition-[opacity,transform,background-color,color] duration-200 ${pillClasses}`}
                   >
-                    <span className={isActive ? 'text-[#E6482E]' : 'text-[#3D434D]/75'}>
+                    <span
+                      className={
+                        isActive
+                          ? 'text-[#E6482E]'
+                          : overDark
+                            ? 'text-[#A1A7B3]'
+                            : 'text-[#424752]'
+                      }
+                    >
                       {node.num}
                     </span>{' '}
                     {node.label}

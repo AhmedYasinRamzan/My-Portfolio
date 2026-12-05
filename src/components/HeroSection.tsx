@@ -12,14 +12,12 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   PROFILE,
   TRIAGE_SCENARIOS,
-  type CaseStudy,
   type TriageTag,
 } from '../data/portfolioData';
-import { BottleneckSearchBar } from './BottleneckSearchBar';
-import { FloatingPathsBackground } from './FloatingPathsBackground';
 
 type MiniWorkflowState =
   | 'idle'
@@ -32,16 +30,22 @@ interface HeroSectionProps {
   onNavigate: (href: string) => void;
   onCopyEmail: () => Promise<void>;
   emailCopied: boolean;
-  onOpenCaseStudy: (study: CaseStudy) => void;
-  onAuditProcess: (bottleneckText: string) => void;
 }
+
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
+
+const HERO_PROOF_METRICS = [
+  { value: '04', label: 'Production Systems' },
+  { value: '12.3% → 5.6%', label: 'Underwriting Error' },
+  { value: '18 / 18', label: 'RAG E2E Checks' },
+] as const;
 
 function getTagStyles(tag: TriageTag): string {
   switch (tag) {
     case 'ELIMINATE':
-      return 'border-black/10 bg-[#F1F3F6] text-[#3D434D]';
+      return 'border-[#0E1014]/12 bg-[#ECEAE4] text-[#424752]';
     case 'AUTOMATE':
-      return 'border-[#0F1115] bg-[#0F1115] text-white';
+      return 'border-[#0E1014] bg-[#0E1014] text-[#F5F4F0]';
     case 'GATE':
       return 'border-[#E6482E] bg-white text-[#E6482E]';
     case 'HUMAN-IN-THE-LOOP':
@@ -53,14 +57,13 @@ export function HeroSection({
   onNavigate,
   onCopyEmail,
   emailCopied,
-  onOpenCaseStudy,
-  onAuditProcess,
 }: HeroSectionProps) {
   const [activeScenarioId, setActiveScenarioId] = useState<string>(
     TRIAGE_SCENARIOS[0].id
   );
   const [workflowState, setWorkflowState] = useState<MiniWorkflowState>('idle');
   const timersRef = useRef<number[]>([]);
+  const prefersReduced = useReducedMotion();
 
   const clearWorkflowTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -86,11 +89,11 @@ export function HeroSection({
 
     const t1 = window.setTimeout(() => {
       setWorkflowState('automating');
-    }, 380);
+    }, 360);
 
     const t2 = window.setTimeout(() => {
       setWorkflowState('paused_gate');
-    }, 820);
+    }, 800);
 
     timersRef.current = [t1, t2];
   };
@@ -118,51 +121,83 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="relative overflow-hidden border-b border-black/[0.06] py-12 sm:py-16 lg:py-20"
+      data-theme="light"
+      className="paper-grid-bg relative border-b border-[#0E1014]/[0.10] py-14 sm:py-20 lg:py-24"
     >
-      {/* Ambient Floating Paths behind Hero glass panels */}
-      <FloatingPathsBackground />
-
-      <div className="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column: Client-Acquisition Positioning + Border Beam Bottleneck Bar */}
-          <div className="flex flex-col lg:col-span-7">
-            <p className="font-mono text-[11px] font-medium tracking-[0.09em] text-[#3D434D] sm:text-xs">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Singular Editorial Thesis + Verified Proof Strip */}
+          <div className="flex flex-col lg:col-span-7 lg:pt-2">
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+              className="font-mono text-[11px] font-medium tracking-[0.1em] text-[#424752] uppercase sm:text-xs"
+            >
               {PROFILE.eyebrow}
-            </p>
+            </motion.p>
 
-            <h1 className="mt-4 text-[clamp(2.4rem,4.9vw,4.15rem)] font-bold leading-[1.03] tracking-[-0.03em] text-[#0F1115]">
-              Better Processes.
-              <br />
-              Better Business.
+            <h1 className="mt-5 text-[clamp(2.85rem,5.7vw,4.95rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#0E1014]">
+              <motion.span
+                initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.05, ease: EDITORIAL_EASE }}
+                className="block"
+              >
+                Better Processes.
+              </motion.span>
+              <motion.span
+                initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.14, ease: EDITORIAL_EASE }}
+                className="block text-[#0E1014]"
+              >
+                Better Business<span className="text-[#E6482E]">.</span>
+              </motion.span>
             </h1>
 
-            <p className="mt-5 max-w-[58ch] text-base leading-[1.68] text-[#3D434D] sm:text-[17px]">
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.22, ease: EDITORIAL_EASE }}
+              className="mt-7 max-w-[56ch] text-base leading-[1.7] text-[#424752] sm:text-[18px]"
+            >
               {PROFILE.subheadline}
-            </p>
+            </motion.p>
 
-            <p className="mt-3.5 max-w-[58ch] font-mono text-xs leading-relaxed text-[#3D434D]">
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.28, ease: EDITORIAL_EASE }}
+              className="mt-4 max-w-[56ch] font-mono text-xs leading-relaxed text-[#424752]"
+            >
               Production workflows &amp; software engineered with AI and near-zero manual
               coding — anchored in business ROI, guardrails, and verifiable tests.
-            </p>
+            </motion.p>
 
-            {/* Primary & Secondary Action Row */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            {/* Primary & Direct Action Row */}
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.34, ease: EDITORIAL_EASE }}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
               <button
                 type="button"
-                data-cursor="AUDIT"
                 onClick={() => onNavigate('#operate')}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#E6482E] px-6 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(230,72,46,0.24)] transition-colors duration-150 hover:bg-[#0F1115] hover:shadow-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#E6482E] px-6 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0E1014] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>See How I Operate</span>
-                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowDownRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                  aria-hidden="true"
+                />
               </button>
 
               <button
                 type="button"
-                data-cursor="COPY"
                 onClick={() => void onCopyEmail()}
-                className="glass-surface-lite inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-[#0F1115] transition-colors duration-150 hover:border-[#0F1115]/35 hover:bg-white whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-[#0E1014]/15 bg-white px-5 text-sm font-medium text-[#0E1014] transition-colors duration-150 hover:border-[#0E1014] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {emailCopied ? (
                   <>
@@ -171,7 +206,7 @@ export function HeroSection({
                   </>
                 ) : (
                   <>
-                    <Copy className="h-4 w-4 text-[#3D434D]" aria-hidden="true" />
+                    <Copy className="h-4 w-4 text-[#424752]" aria-hidden="true" />
                     <span>Copy Email</span>
                   </>
                 )}
@@ -184,7 +219,7 @@ export function HeroSection({
                   rel="noopener noreferrer"
                   aria-label="Ahmed Yasin Ramzan on LinkedIn"
                   title="LinkedIn"
-                  className="glass-surface-lite inline-flex h-11 w-11 items-center justify-center rounded-full text-[#0F1115] transition-colors duration-150 hover:border-[#0F1115]/35 hover:bg-white hover:text-[#E6482E]"
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#0E1014]/15 bg-white text-[#0E1014] transition-colors duration-150 hover:border-[#0E1014] hover:text-[#E6482E]"
                 >
                   <Linkedin className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -194,39 +229,68 @@ export function HeroSection({
                   rel="noopener noreferrer"
                   aria-label="Ahmed Yasin Ramzan on GitHub"
                   title="GitHub"
-                  className="glass-surface-lite inline-flex h-11 w-11 items-center justify-center rounded-full text-[#0F1115] transition-colors duration-150 hover:border-[#0F1115]/35 hover:bg-white hover:text-[#E6482E]"
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#0E1014]/15 bg-white text-[#0E1014] transition-colors duration-150 hover:border-[#0E1014] hover:text-[#E6482E]"
                 >
                   <Github className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Border Beam Client Bottleneck Finder */}
-            <BottleneckSearchBar
-              onOpenCaseStudy={onOpenCaseStudy}
-              onAuditProcess={onAuditProcess}
-            />
+            {/* Architectural Proof Strip — 100% Real Verified Numbers */}
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4, ease: EDITORIAL_EASE }}
+              className="mt-10 grid max-w-[560px] grid-cols-3 gap-4 border-t border-[#0E1014]/[0.12] pt-6 sm:gap-6"
+            >
+              {HERO_PROOF_METRICS.map((metric, idx) => (
+                <div
+                  key={metric.label}
+                  className={
+                    idx > 0
+                      ? 'border-l border-[#0E1014]/[0.10] pl-4 sm:pl-6'
+                      : ''
+                  }
+                >
+                  <p className="font-mono text-base font-semibold tracking-[-0.02em] text-[#0E1014] swiss-tabular sm:text-xl">
+                    {metric.value}
+                  </p>
+                  <p className="mt-1 font-mono text-[10px] tracking-[0.06em] text-[#424752] uppercase sm:text-[11px]">
+                    {metric.label}
+                  </p>
+                </div>
+              ))}
+            </motion.div>
           </div>
 
-          {/* Right Column: Interactive Liquid-Glass Mini-Workflow Triage Card (static outer backdrop-blur, zero inner blur/layout shifts) */}
-          <div className="flex flex-col lg:col-span-5">
-            <div className="glass-panel flex flex-col justify-between overflow-hidden rounded-3xl [transform:translateZ(0)]">
+          {/* Right Column: Precision Architectural Live Triage Workbench */}
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.16, ease: EDITORIAL_EASE }}
+            className="flex flex-col lg:col-span-5"
+          >
+            <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#0E1014]/[0.12] bg-white shadow-[0_18px_50px_rgba(14,16,20,0.06)]">
               <div>
-                {/* Card Header */}
-                <div className="flex items-center justify-between border-b border-black/[0.06] bg-white/60 px-5 py-3.5">
-                  <h2 className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#0F1115] uppercase">
+                {/* Workbench Header */}
+                <div className="flex items-center justify-between border-b border-[#0E1014]/[0.08] bg-[#ECEAE4]/65 px-5 py-3.5">
+                  <h2 className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#0E1014] uppercase">
                     HOW I DECIDE WHAT TO AUTOMATE
                   </h2>
-                  <span className="font-mono text-[11px] text-[#3D434D] swiss-tabular">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#424752] swiss-tabular">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-[#E6482E]"
+                    />
                     Live Triage
                   </span>
                 </div>
 
-                {/* 3 Scenario Tabs — vertically centered & evenly aligned */}
+                {/* 3 Scenario Tabs */}
                 <div
                   role="tablist"
                   aria-label="Operational automation scenarios"
-                  className="grid grid-cols-3 border-b border-black/[0.06] bg-[#F1F3F6]/70"
+                  className="grid grid-cols-3 border-b border-[#0E1014]/[0.08] bg-[#F5F4F0]"
                 >
                   {TRIAGE_SCENARIOS.map((scenario) => {
                     const isActive = scenario.id === activeScenario.id;
@@ -239,10 +303,10 @@ export function HeroSection({
                         aria-selected={isActive}
                         aria-controls={`triage-panel-${scenario.id}`}
                         onClick={() => handleSelectScenario(scenario.id)}
-                        className={`relative flex min-h-[48px] items-center justify-center border-r border-black/[0.06] px-2.5 py-2.5 text-center font-mono text-[11px] leading-snug transition-colors duration-150 last:border-r-0 cursor-pointer sm:px-3 ${
+                        className={`relative flex min-h-[48px] items-center justify-center border-r border-[#0E1014]/[0.08] px-2.5 py-2.5 text-center font-mono text-[11px] leading-snug transition-colors duration-150 last:border-r-0 cursor-pointer sm:px-3 ${
                           isActive
-                            ? 'bg-white/95 font-semibold text-[#0F1115]'
-                            : 'text-[#3D434D] hover:bg-white/65 hover:text-[#0F1115]'
+                            ? 'bg-white font-semibold text-[#0E1014]'
+                            : 'text-[#424752] hover:bg-white/70 hover:text-[#0E1014]'
                         }`}
                       >
                         <span>{scenario.tabLabel}</span>
@@ -257,10 +321,10 @@ export function HeroSection({
                   })}
                 </div>
 
-                {/* Live 3-Node Mini n8n Workflow Strip (pure opacity, border-color, background-color transitions only) */}
-                <div className="border-b border-black/[0.06] bg-white/70 px-5 py-4">
+                {/* Live 3-Node Mini Workflow Execution Strip */}
+                <div className="border-b border-[#0E1014]/[0.08] bg-white px-5 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#3D434D] uppercase">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#424752] uppercase">
                       Interactive Execution Preview
                     </span>
 
@@ -270,7 +334,7 @@ export function HeroSection({
                           type="button"
                           onClick={handleResetWorkflow}
                           aria-label="Reset workflow preview"
-                          className="inline-flex h-8 items-center gap-1 rounded-full border border-black/10 bg-white px-2.5 font-mono text-[10px] font-medium text-[#3D434D] transition-colors hover:border-[#0F1115] hover:text-[#0F1115] cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1 rounded-full border border-[#0E1014]/15 bg-white px-2.5 font-mono text-[10px] font-medium text-[#424752] transition-colors hover:border-[#0E1014] hover:text-[#0E1014] cursor-pointer"
                         >
                           <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
                           <span>Reset</span>
@@ -280,9 +344,8 @@ export function HeroSection({
                       {workflowState === 'idle' && (
                         <button
                           type="button"
-                          data-cursor="RUN"
                           onClick={handleRunTriage}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0F1115] px-3.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#E6482E] whitespace-nowrap cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0E1014] px-3.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#E6482E] whitespace-nowrap cursor-pointer"
                         >
                           <Play className="h-3 w-3 shrink-0 fill-current" aria-hidden="true" />
                           <span>Run Triage</span>
@@ -290,7 +353,7 @@ export function HeroSection({
                       )}
 
                       {isRunning && (
-                        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#E6482E]/30 bg-[#FFF5F3] px-3 font-mono text-[10px] font-semibold text-[#C6351E] whitespace-nowrap">
+                        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#E6482E]/35 bg-[#FFF5F3] px-3 font-mono text-[10px] font-semibold text-[#C6351E] whitespace-nowrap">
                           <Loader2
                             className="h-3 w-3 shrink-0 animate-spin"
                             aria-hidden="true"
@@ -302,9 +365,8 @@ export function HeroSection({
                       {node3Paused && (
                         <button
                           type="button"
-                          data-cursor="APPROVE"
                           onClick={handleApproveGate}
-                          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#E6482E] px-3.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#0F1115] whitespace-nowrap cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#E6482E] px-3.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#0E1014] whitespace-nowrap cursor-pointer"
                         >
                           <span>Approve →</span>
                         </button>
@@ -312,22 +374,22 @@ export function HeroSection({
                     </div>
                   </div>
 
-                  {/* 3-Node Horizontal Flow — equal inner padding & pure color/opacity transitions */}
+                  {/* 3-Node Horizontal Flow */}
                   <div className="mt-3.5 grid grid-cols-[1fr_14px_1fr_14px_1fr] items-center sm:grid-cols-[1fr_18px_1fr_18px_1fr]">
                     {/* Node 1: ELIMINATE */}
                     <div
                       className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node1Done
-                          ? 'border-black/15 bg-[#F1F3F6] text-[#3D434D]'
-                          : 'border-black/[0.08] bg-white text-[#0F1115]'
+                          ? 'border-[#0E1014]/15 bg-[#ECEAE4] text-[#424752]'
+                          : 'border-[#0E1014]/[0.12] bg-[#F5F4F0]/60 text-[#0E1014]'
                       }`}
                     >
-                      <p className="truncate font-mono text-[9px] font-semibold tracking-[0.05em] text-[#3D434D] uppercase">
+                      <p className="truncate font-mono text-[9px] font-semibold tracking-[0.05em] text-[#424752] uppercase">
                         {node1Done ? 'ELIMINATED' : '01 ELIMINATE'}
                       </p>
                       <p
                         className={`mt-1 truncate text-[11px] font-semibold ${
-                          node1Done ? 'line-through text-[#3D434D]/75' : 'text-[#0F1115]'
+                          node1Done ? 'line-through text-[#424752]/75' : 'text-[#0E1014]'
                         }`}
                       >
                         {activeScenario.workflowSummary.eliminateLabel}
@@ -335,7 +397,7 @@ export function HeroSection({
                     </div>
 
                     {/* Wire 1 */}
-                    <div className="relative h-[2px] w-full bg-black/15">
+                    <div className="relative h-[2px] w-full bg-[#0E1014]/15">
                       <span
                         className={`absolute inset-0 bg-[#E6482E] transition-opacity duration-200 ${
                           node1Done ? 'opacity-100' : 'opacity-0'
@@ -347,13 +409,13 @@ export function HeroSection({
                     <div
                       className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node2Active
-                          ? 'border-[#0F1115] bg-[#0F1115] text-white'
-                          : 'border-black/[0.08] bg-white text-[#0F1115]'
+                          ? 'border-[#0E1014] bg-[#0E1014] text-white'
+                          : 'border-[#0E1014]/[0.12] bg-[#F5F4F0]/60 text-[#0E1014]'
                       }`}
                     >
                       <p
                         className={`truncate font-mono text-[9px] font-semibold tracking-[0.05em] uppercase ${
-                          node2Active ? 'text-white/75' : 'text-[#3D434D]'
+                          node2Active ? 'text-white/75' : 'text-[#424752]'
                         }`}
                       >
                         {node2Active ? 'AUTOMATED' : '02 AUTOMATE'}
@@ -364,7 +426,7 @@ export function HeroSection({
                     </div>
 
                     {/* Wire 2 */}
-                    <div className="relative h-[2px] w-full bg-black/15">
+                    <div className="relative h-[2px] w-full bg-[#0E1014]/15">
                       <span
                         className={`absolute inset-0 bg-[#E6482E] transition-opacity duration-200 ${
                           node3Paused || node3Approved ? 'opacity-100' : 'opacity-0'
@@ -376,10 +438,10 @@ export function HeroSection({
                     <div
                       className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node3Approved
-                          ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950'
+                          ? 'border-emerald-700/35 bg-emerald-50 text-emerald-950'
                           : node3Paused
-                            ? 'border-[#E6482E] bg-[#FFF5F3] text-[#0F1115]'
-                            : 'border-black/[0.08] bg-white text-[#0F1115]'
+                            ? 'border-[#E6482E] bg-[#FFF5F3] text-[#0E1014]'
+                            : 'border-[#0E1014]/[0.12] bg-[#F5F4F0]/60 text-[#0E1014]'
                       }`}
                     >
                       <p
@@ -388,7 +450,7 @@ export function HeroSection({
                             ? 'text-emerald-700'
                             : node3Paused
                               ? 'text-[#E6482E]'
-                              : 'text-[#3D434D]'
+                              : 'text-[#424752]'
                         }`}
                       >
                         {node3Approved
@@ -403,24 +465,24 @@ export function HeroSection({
                     </div>
                   </div>
 
-                  {/* Stable-Height Execution Status Slot (prevents outer glass card resize & backdrop-blur flash) */}
+                  {/* Stable-Height Execution Status Slot (zero layout shift) */}
                   <div
                     className={`mt-3 flex min-h-[64px] flex-col justify-center rounded-xl border px-3.5 py-2.5 transition-[border-color,background-color] duration-200 ${
                       node3Approved
-                        ? 'border-emerald-500/25 bg-emerald-50/95'
+                        ? 'border-emerald-600/25 bg-emerald-50'
                         : node3Paused
                           ? 'border-[#E6482E]/35 bg-[#FFF5F3]'
-                          : 'border-black/[0.06] bg-[#F1F3F6]/70'
+                          : 'border-[#0E1014]/[0.08] bg-[#F5F4F0]'
                     }`}
                   >
                     {workflowState === 'idle' && (
-                      <p className="text-xs leading-relaxed text-[#3D434D]">
-                        Click <strong className="font-semibold text-[#0F1115]">Run Triage</strong> to watch wasted steps get cut, deterministic work run, and execution pause for human sign-off.
+                      <p className="text-xs leading-relaxed text-[#424752]">
+                        Click <strong className="font-semibold text-[#0E1014]">Run Triage</strong> to watch wasted steps get cut, deterministic work run, and execution pause for human sign-off.
                       </p>
                     )}
 
                     {isRunning && (
-                      <p className="font-mono text-[11px] text-[#3D434D]">
+                      <p className="font-mono text-[11px] text-[#424752]">
                         {workflowState === 'eliminating'
                           ? '01 / Stripping redundant manual step…'
                           : '02 / Running deterministic pipeline & routing to Human Gate…'}
@@ -429,7 +491,7 @@ export function HeroSection({
 
                     {node3Paused && (
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-xs text-[#0F1115]">
+                        <div className="flex items-center gap-2 text-xs text-[#0E1014]">
                           <ShieldAlert
                             className="h-3.5 w-3.5 shrink-0 text-[#E6482E]"
                             aria-hidden="true"
@@ -440,7 +502,6 @@ export function HeroSection({
                         </div>
                         <button
                           type="button"
-                          data-cursor="APPROVE"
                           onClick={handleApproveGate}
                           className="font-mono text-[11px] font-semibold text-[#E6482E] underline-offset-2 hover:underline whitespace-nowrap cursor-pointer"
                         >
@@ -456,14 +517,13 @@ export function HeroSection({
                           <span>Completed Safely · Zero Unchecked Outputs</span>
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs text-[#3D434D]">
+                          <span className="text-xs text-[#424752]">
                             Want this level of control in your business?
                           </span>
                           <button
                             type="button"
-                            data-cursor="AUDIT"
                             onClick={() => onNavigate('#contact')}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0F1115] transition-colors hover:text-[#E6482E] whitespace-nowrap shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0E1014] transition-colors hover:text-[#E6482E] whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <span>Book a Process Audit</span>
                             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -474,15 +534,15 @@ export function HeroSection({
                   </div>
                 </div>
 
-                {/* Active Scenario Decision Rows */}
+                {/* Active Scenario Decision Breakdown */}
                 <div
                   role="tabpanel"
                   id={`triage-panel-${activeScenario.id}`}
                   aria-labelledby={`triage-tab-${activeScenario.id}`}
-                  className="divide-y divide-black/[0.06]"
+                  className="divide-y divide-[#0E1014]/[0.07]"
                 >
-                  <div className="bg-[#F1F3F6]/45 px-5 py-2.5">
-                    <p className="text-xs leading-relaxed text-[#3D434D]">
+                  <div className="bg-[#F5F4F0]/75 px-5 py-2.5">
+                    <p className="text-xs leading-relaxed text-[#424752]">
                       {activeScenario.contextLine}
                     </p>
                   </div>
@@ -500,14 +560,14 @@ export function HeroSection({
                         >
                           {step.tag}
                         </span>
-                        <span className="font-mono text-[11px] text-[#3D434D]">
+                        <span className="font-mono text-[11px] text-[#424752]">
                           {step.roleLabel}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-sm font-semibold text-[#0F1115]">
+                      <p className="mt-1.5 text-sm font-semibold text-[#0E1014]">
                         {step.action}
                       </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#3D434D]">
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#424752]">
                         {step.rationale}
                       </p>
                     </div>
@@ -516,14 +576,14 @@ export function HeroSection({
               </div>
 
               {/* Card Bottom Lens Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] bg-white/60 px-5 py-3 font-mono text-[10px] tracking-[0.06em] text-[#3D434D] uppercase">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0E1014]/[0.08] bg-[#ECEAE4]/55 px-5 py-3 font-mono text-[10px] tracking-[0.06em] text-[#424752] uppercase">
                 <span>Decision Lens</span>
-                <span className="font-semibold text-[#0F1115]">
+                <span className="font-semibold text-[#0E1014]">
                   ELIMINATE · AUTOMATE · HUMAN-IN-THE-LOOP
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

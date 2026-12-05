@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackgroundSection } from './components/BackgroundSection';
+import { BottleneckSearchBar } from './components/BottleneckSearchBar';
 import { CaseStudyDrawer } from './components/CaseStudyDrawer';
 import { ContactSection } from './components/ContactSection';
-import { EditorialCursor } from './components/EditorialCursor';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HowIOperateSection } from './components/HowIOperateSection';
@@ -10,7 +10,6 @@ import { ScrollWorkflowSpine } from './components/ScrollWorkflowSpine';
 import { StackSection } from './components/StackSection';
 import { SystemsSection } from './components/SystemsSection';
 import { Toast, type ToastMessage } from './components/Toast';
-import { WorkflowLoader } from './components/WorkflowLoader';
 import {
   PROFILE,
   type CaseStudy,
@@ -75,6 +74,15 @@ export default function App() {
     [handleNavigate, showToast]
   );
 
+  const handleAuditSimilarSystem = useCallback(
+    (study: CaseStudy) => {
+      handleAuditProcess(
+        `Interested in auditing a workflow similar to ${study.title} (${study.category}).`
+      );
+    },
+    [handleAuditProcess]
+  );
+
   const handleCopyEmail = useCallback(async () => {
     const ok = await copyTextToClipboard(PROFILE.email);
     if (ok) {
@@ -105,70 +113,46 @@ export default function App() {
   }, [showToast]);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#F1F3F6] text-[#0F1115]">
-      {/* Static Ambient Radial Light Canvas behind Liquid Glass layers (strictly clipped) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div
-          className="absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full opacity-70"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(226, 232, 240, 0.9) 0%, rgba(226, 232, 240, 0) 70%)',
-          }}
-        />
-        <div
-          className="absolute top-[18%] -right-28 h-[560px] w-[560px] rounded-full opacity-55"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(230, 72, 46, 0.11) 0%, rgba(230, 72, 46, 0) 68%)',
-          }}
-        />
-        <div
-          className="absolute bottom-[-120px] left-[22%] h-[540px] w-[640px] rounded-full opacity-75"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(203, 213, 225, 0.65) 0%, rgba(203, 213, 225, 0) 72%)',
-          }}
-        />
-      </div>
-
-      {/* Once-per-session ~0.95s n8n-style Workflow Loader */}
-      <WorkflowLoader />
-
-      {/* Live Scroll-Synced 6-Node Desktop Workflow Spine + Mobile 2px Progress Wire */}
+    <div className="relative min-h-screen overflow-x-clip bg-[#F5F4F0] text-[#0E1014]">
+      {/* Polarity-Adaptive Live Scroll-Synced 6-Node Workflow Spine + Mobile 2px Progress Wire */}
       <ScrollWorkflowSpine onNavigate={handleNavigate} />
-
-      {/* Subtle Zero-Lag Desktop Editorial Cursor */}
-      <EditorialCursor />
 
       {/* Content wrapper with left clearance on xl so Workflow Spine never overlaps copy/cards */}
       <div className="relative z-10 xl:pl-32 2xl:pl-0">
         <Header onNavigate={handleNavigate} />
 
         <main>
+          {/* Chapter 01 — Warm Architectural Paper Hero */}
           <HeroSection
             onNavigate={handleNavigate}
             onCopyEmail={handleCopyEmail}
             emailCopied={emailCopied}
+          />
+
+          {/* Dedicated Dark-Ink Bottleneck Diagnosis Band */}
+          <BottleneckSearchBar
             onOpenCaseStudy={setSelectedCaseStudy}
             onAuditProcess={handleAuditProcess}
           />
 
+          {/* Chapter 02 — Warm Paper Operating Philosophy (Sticky Left Thesis) */}
           <HowIOperateSection />
 
+          {/* Chapter 03 — Monumental Dark Ink Systems Showcase */}
           <SystemsSection
             activeCategory={activeCategory}
             onSelectCategory={setActiveCategory}
             onSelectCaseStudy={setSelectedCaseStudy}
           />
 
+          {/* Chapter 04 — Warm Paper Swiss Tabular Technical Stack */}
           <StackSection />
 
+          {/* Chapter 05 — Warm Paper Background & Sticky Portrait Monograph */}
           <BackgroundSection />
         </main>
 
+        {/* Chapter 06 — Warm Paper Thesis + Dark Ink Process Audit Finale */}
         <ContactSection
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
@@ -180,10 +164,12 @@ export default function App() {
         />
       </div>
 
+      {/* Full-Bleed Dual-Polarity Case Study Monograph Modal */}
       <CaseStudyDrawer
         caseStudy={selectedCaseStudy}
+        onSelectCaseStudy={setSelectedCaseStudy}
         onClose={() => setSelectedCaseStudy(null)}
-        onStartConversation={() => handleNavigate('#contact')}
+        onAuditSimilar={handleAuditSimilarSystem}
       />
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />

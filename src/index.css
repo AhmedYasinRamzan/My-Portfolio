@@ -4,17 +4,26 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #F1F3F6;
-  --color-surface: #FFFFFF;
-  --color-ink: #0F1115;
-  --color-muted: #3D434D;
-  --color-hairline: #E5E5E0;
+  /* Warm Architectural Paper Polarity */
+  --color-paper: #F5F4F0;
+  --color-paper-surface: #FFFFFF;
+  --color-paper-stone: #ECEAE4;
+  --color-ink: #0E1014;
+  --color-graphite: #424752;
+
+  /* Obsidian Dark Ink Polarity */
+  --color-obsidian: #0C0E12;
+  --color-carbon: #14171E;
+  --color-carbon-elevated: #1A1E27;
+  --color-silver: #A1A7B3;
+
+  /* Surgical Accent */
   --color-vermilion: #E6482E;
 }
 
 @layer base {
   html {
-    background-color: var(--color-canvas);
+    background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     scroll-padding-top: 6rem;
@@ -38,72 +47,43 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Light Liquid Glass Surface System (60fps: capped blur, zero SVG turbulence) */
-.glass-panel {
-  background-color: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+/* Ultra-subtle static architectural paper micro-grid (zero GPU cost) */
+.paper-grid-bg {
+  background-color: #F5F4F0;
+  background-image:
+    linear-gradient(to right, rgba(14, 16, 20, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 16, 20, 0.032) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Dark Ink architectural grid for showcase chapters */
+.ink-grid-bg {
+  background-color: #0C0E12;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Restrained Optical Glass — reserved exclusively for floating chrome */
+.chrome-glass-light {
+  background-color: rgba(245, 244, 240, 0.84);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(14, 16, 20, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 0 0 1px rgba(15, 23, 42, 0.06),
-    0 8px 30px rgba(15, 23, 42, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 10px 30px rgba(14, 16, 20, 0.07);
 }
 
-.glass-panel-strong {
-  background-color: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px) saturate(155%);
-  -webkit-backdrop-filter: blur(16px) saturate(155%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+.chrome-glass-dark {
+  background-color: rgba(16, 19, 25, 0.82);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 0 0 1px rgba(15, 23, 42, 0.06),
-    0 14px 40px rgba(15, 23, 42, 0.08);
-}
-
-.glass-surface-lite {
-  background-color: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 0 0 1px rgba(15, 23, 42, 0.06),
-    0 4px 16px rgba(15, 23, 42, 0.04);
-}
-
-/* GPU-only Border Beam Animation for Bottleneck Search Pill */
-@keyframes border-beam-spin {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.border-beam-rotator {
-  animation: border-beam-spin 5.5s linear infinite;
-  will-change: transform;
-}
-
-@keyframes wire-pulse-x {
-  0% {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-
-.wire-pulse-animate {
-  animation: wire-pulse-x 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 /* Crisp SVG Perimeter Beam Animation (zero subpixel bleed in Chrome) */
@@ -117,7 +97,7 @@
 }
 
 .border-beam-svg-dash {
-  animation: border-beam-dash 4.8s linear infinite;
+  animation: border-beam-dash 4.6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,9 +105,7 @@
     scroll-behavior: auto;
   }
 
-  .border-beam-rotator,
-  .border-beam-svg-dash,
-  .wire-pulse-animate {
+  .border-beam-svg-dash {
     animation: none !important;
   }
 

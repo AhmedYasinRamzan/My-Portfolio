@@ -14,7 +14,6 @@ interface BottleneckSearchBarProps {
 function matchCaseStudyForQuery(rawQuery: string): CaseStudy {
   const q = rawQuery.toLowerCase();
 
-  // Score each case study deterministically based on founder bottleneck vocabulary
   if (
     /crm|ghl|gohighlevel|frappe|ticket|duplicate|lead|report|follow|remind|schedul|showing|ops|admin/.test(
       q
@@ -45,7 +44,6 @@ function matchCaseStudyForQuery(rawQuery: string): CaseStudy {
     );
   }
 
-  // Default / AI, RAG, prompt, SOP, policy, hallucination, knowledge
   return (
     CASE_STUDIES.find((c) => c.id === 'ai-prompt-builder') ?? CASE_STUDIES[0]
   );
@@ -83,151 +81,172 @@ export function BottleneckSearchBar({
   };
 
   return (
-    <div className="mt-7 max-w-[600px]">
-      {/* Border Beam Liquid Glass Pill — crisp SVG perimeter stroke (zero bleed in Chrome) */}
-      <div className="relative h-12 rounded-full bg-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_8px_28px_rgba(15,23,42,0.07)]">
-        {/* Vector Perimeter Beam */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          fill="none"
-        >
-          <defs>
-            <linearGradient
-              id="bottleneck-beam-grad"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="0%"
-            >
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
-              <stop offset="45%" stopColor="#E6482E" stopOpacity="1" />
-              <stop offset="100%" stopColor="#FDBA74" stopOpacity="0.9" />
-            </linearGradient>
-          </defs>
+    <section
+      id="diagnose-band"
+      data-theme="dark"
+      aria-label="Bottleneck diagnosis router"
+      className="ink-grid-bg border-b border-white/[0.08] py-12 text-[#F5F4F0] sm:py-16"
+    >
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Left: Concise Editorial Prompt */}
+          <div className="lg:col-span-5">
+            <p className="font-mono text-[11px] font-semibold tracking-[0.1em] text-[#E6482E] uppercase">
+              Live Bottleneck Router
+            </p>
+            <h2 className="mt-2.5 text-2xl font-bold leading-[1.16] tracking-[-0.02em] text-[#F5F4F0] sm:text-[28px]">
+              Where is manual work slowing your team down?
+            </h2>
+            <p className="mt-2.5 max-w-[44ch] text-sm leading-relaxed text-[#A1A7B3]">
+              Type a workflow friction point or pick a common bottleneck to jump straight
+              to a matching production architecture or pre-fill your free Process Audit.
+            </p>
+          </div>
 
-          {/* Base hairline pill border */}
-          <rect
-            x="1"
-            y="1"
-            rx="23"
-            ry="23"
-            stroke="rgba(15, 23, 42, 0.1)"
-            strokeWidth="1"
-            style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }}
-          />
+          {/* Right: Luminous Dark-Ink SVG Perimeter Beam Pill + Chips + Match */}
+          <div className="lg:col-span-7">
+            {/* Crisp SVG Perimeter Beam Pill (zero Chrome subpixel bleed) */}
+            <div className="relative h-13 rounded-full bg-[#14171E] shadow-[0_14px_40px_rgba(0,0,0,0.45)]">
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                fill="none"
+              >
+                <defs>
+                  <linearGradient
+                    id="dark-bottleneck-beam-grad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor="#F5F4F0" stopOpacity="0.15" />
+                    <stop offset="48%" stopColor="#E6482E" stopOpacity="1" />
+                    <stop offset="100%" stopColor="#FDBA74" stopOpacity="0.95" />
+                  </linearGradient>
+                </defs>
 
-          {/* Gliding Signal Vermilion border beam */}
-          <rect
-            x="1"
-            y="1"
-            rx="23"
-            ry="23"
-            pathLength={100}
-            stroke="url(#bottleneck-beam-grad)"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeDasharray="18 82"
-            className="border-beam-svg-dash"
-            style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }}
-          />
-        </svg>
+                {/* Base hairline border */}
+                <rect
+                  x="1"
+                  y="1"
+                  rx="25"
+                  ry="25"
+                  stroke="rgba(255, 255, 255, 0.14)"
+                  strokeWidth="1"
+                  style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }}
+                />
 
-        {/* Inner Search Input */}
-        <div className="relative z-10 flex h-full items-center gap-2.5 rounded-full px-4 sm:px-5">
-          <Search
-            className="h-4 w-4 shrink-0 text-[#E6482E]"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => handleInputChange(e.target.value)}
-            aria-label="Describe a manual operational bottleneck"
-            placeholder="Describe a manual bottleneck (e.g. CRM duplicates, slow reporting, AI outputs)..."
-            className="w-full min-w-0 bg-transparent text-xs font-medium text-[#0F1115] placeholder:text-[#3D434D]/70 focus:outline-none sm:text-[13px]"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setSelectedChipLabel(null);
-              }}
-              aria-label="Clear bottleneck search"
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#3D434D] transition-colors hover:bg-black/5 hover:text-[#0F1115] cursor-pointer"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </div>
+                {/* Gliding Signal Vermilion perimeter beam */}
+                <rect
+                  x="1"
+                  y="1"
+                  rx="25"
+                  ry="25"
+                  pathLength={100}
+                  stroke="url(#dark-bottleneck-beam-grad)"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeDasharray="18 82"
+                  className="border-beam-svg-dash"
+                  style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }}
+                />
+              </svg>
 
-      {/* 3 Quick-Click Glass Chips */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[10px] font-medium tracking-[0.06em] text-[#3D434D] uppercase">
-          Common bottlenecks:
-        </span>
-        {BOTTLENECK_CHIPS.map((chip) => {
-          const active = selectedChipLabel === chip.label;
-          return (
-            <button
-              key={chip.label}
-              type="button"
-              onClick={() => handleChipClick(chip.label, chip.query)}
-              className={`rounded-full px-3 py-1 font-mono text-[11px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
-                active
-                  ? 'bg-[#0F1115] text-white shadow-sm'
-                  : 'glass-surface-lite text-[#3D434D] hover:border-[#0F1115]/25 hover:text-[#0F1115]'
-              }`}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Instant Match + 1-Click Audit Handoff Drawer */}
-      {matchedStudy && (
-        <div className="glass-panel mt-3.5 rounded-2xl p-4 transition-[transform,opacity] duration-200">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.07em] text-[#E6482E] uppercase">
-                <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>Matching Production System</span>
+              {/* Inner Input */}
+              <div className="relative z-10 flex h-full items-center gap-3 rounded-full px-5">
+                <Search
+                  className="h-4 w-4 shrink-0 text-[#E6482E]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => handleInputChange(e.target.value)}
+                  aria-label="Describe a manual operational bottleneck"
+                  placeholder="Describe a manual bottleneck (e.g. CRM duplicates, slow comps, inconsistent AI)..."
+                  className="w-full min-w-0 bg-transparent text-xs font-medium text-[#F5F4F0] placeholder:text-[#A1A7B3]/75 focus:outline-none sm:text-sm"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      setSelectedChipLabel(null);
+                    }}
+                    aria-label="Clear bottleneck search"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#A1A7B3] transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
               </div>
-              <p className="mt-1 text-sm font-bold text-[#0F1115]">
-                {matchedStudy.title}
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#3D434D]">
-                {matchedStudy.summary}
-              </p>
             </div>
-          </div>
 
-          <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-3">
-            <button
-              type="button"
-              data-cursor="INSPECT"
-              onClick={() => onOpenCaseStudy(matchedStudy)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 bg-white/90 px-3.5 font-mono text-[11px] font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115] hover:bg-white whitespace-nowrap cursor-pointer"
-            >
-              <span>View Matching System</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            {/* 3 Quick-Click Bottleneck Chips */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] font-medium tracking-[0.07em] text-[#A1A7B3] uppercase">
+                Common bottlenecks:
+              </span>
+              {BOTTLENECK_CHIPS.map((chip) => {
+                const active = selectedChipLabel === chip.label;
+                return (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => handleChipClick(chip.label, chip.query)}
+                    className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                      active
+                        ? 'border-[#E6482E] bg-[#E6482E] text-white'
+                        : 'border-white/12 bg-[#14171E] text-[#A1A7B3] hover:border-white/30 hover:text-[#F5F4F0]'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
 
-            <button
-              type="button"
-              data-cursor="AUDIT"
-              onClick={() => onAuditProcess(trimmed)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#E6482E] px-4 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#0F1115] whitespace-nowrap cursor-pointer"
-            >
-              <span>Audit This Process</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            {/* Instant Matched Production System Panel */}
+            {matchedStudy && (
+              <div className="mt-4 rounded-2xl border border-white/12 bg-[#14171E] p-4 sm:p-5">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                    <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>Matching Production System</span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-[#F5F4F0] sm:text-base">
+                    {matchedStudy.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#A1A7B3] sm:text-[13px]">
+                    {matchedStudy.summary}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-white/[0.08] pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenCaseStudy(matchedStudy)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 font-mono text-[11px] font-semibold text-[#F5F4F0] transition-colors hover:border-white/40 hover:bg-white/12 whitespace-nowrap cursor-pointer"
+                  >
+                    <span>View Matching System</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onAuditProcess(trimmed)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#E6482E] px-4 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#F5F4F0] hover:text-[#0E1014] whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Audit This Process</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   );
 }

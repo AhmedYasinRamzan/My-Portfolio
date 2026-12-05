@@ -29,7 +29,7 @@ export function MaskedHeadline({
         initial={{ y: 20, opacity: 0 }}
         animate={isInView ? { y: 0, opacity: 1 } : { y: 20, opacity: 0 }}
         transition={{
-          duration: 0.6,
+          duration: 0.62,
           delay,
           ease: EDITORIAL_EASE,
         }}
@@ -43,21 +43,25 @@ export function MaskedHeadline({
 interface HairlineRuleProps {
   className?: string;
   delay?: number;
+  tone?: 'light' | 'dark';
 }
 
 export function HairlineRule({
   className = '',
   delay = 0,
+  tone = 'light',
 }: HairlineRuleProps) {
   const prefersReduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, amount: 'some' });
 
+  const lineColor = tone === 'dark' ? 'bg-white/[0.12]' : 'bg-[#0E1014]/[0.10]';
+
   if (prefersReduced) {
     return (
       <div
         aria-hidden="true"
-        className={`h-px w-full bg-black/[0.08] ${className}`}
+        className={`h-px w-full ${lineColor} ${className}`}
       />
     );
   }
@@ -68,27 +72,27 @@ export function HairlineRule({
         initial={{ scaleX: 0 }}
         animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
         transition={{
-          duration: 0.7,
+          duration: 0.72,
           delay,
           ease: EDITORIAL_EASE,
         }}
-        className="h-px w-full origin-left bg-black/[0.08]"
+        className={`h-px w-full origin-left ${lineColor}`}
       />
     </div>
   );
 }
 
-interface GlassCardRevealProps {
+interface EditorialRevealProps {
   children: ReactNode;
   className?: string;
   index?: number;
 }
 
-export function GlassCardReveal({
+export function EditorialReveal({
   children,
   className = '',
   index = 0,
-}: GlassCardRevealProps) {
+}: EditorialRevealProps) {
   const prefersReduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, amount: 'some' });
@@ -100,12 +104,8 @@ export function GlassCardReveal({
   return (
     <div ref={containerRef} className={className}>
       <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.985 }}
-        animate={
-          isInView
-            ? { opacity: 1, y: 0, scale: 1 }
-            : { opacity: 0, y: 20, scale: 0.985 }
-        }
+        initial={{ opacity: 0, y: 18 }}
+        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
         transition={{
           duration: 0.55,
           delay: index * 0.07,
