@@ -84,26 +84,57 @@ export function BottleneckSearchBar({
 
   return (
     <div className="mt-7 max-w-[600px]">
-      {/* Border Beam Liquid Glass Pill — strictly clipped to prevent any arc bleed */}
-      <div
-        className="relative isolate overflow-hidden rounded-full bg-black/[0.07] p-[1.5px] shadow-[0_8px_28px_rgba(15,23,42,0.07)]"
-        style={{
-          clipPath: 'inset(0 round 9999px)',
-          WebkitMaskImage: '-webkit-radial-gradient(white, black)',
-        }}
-      >
-        {/* Continuous Rotating Signal Vermilion -> Warm White Luminous Beam */}
-        <div
+      {/* Border Beam Liquid Glass Pill — crisp SVG perimeter stroke (zero bleed in Chrome) */}
+      <div className="relative h-12 rounded-full bg-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_8px_28px_rgba(15,23,42,0.07)]">
+        {/* Vector Perimeter Beam */}
+        <svg
           aria-hidden="true"
-          className="border-beam-rotator pointer-events-none absolute top-1/2 left-1/2 h-[220%] w-[220%]"
-          style={{
-            background:
-              'conic-gradient(from 0deg, transparent 0deg, transparent 275deg, rgba(255,255,255,0.98) 308deg, #E6482E 336deg, rgba(255,255,255,0.98) 354deg, transparent 360deg)',
-          }}
-        />
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          fill="none"
+        >
+          <defs>
+            <linearGradient
+              id="bottleneck-beam-grad"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="0%"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+              <stop offset="45%" stopColor="#E6482E" stopOpacity="1" />
+              <stop offset="100%" stopColor="#FDBA74" stopOpacity="0.9" />
+            </linearGradient>
+          </defs>
 
-        {/* Opaque/Frosted Inner Search Bar */}
-        <div className="relative z-10 flex items-center gap-2.5 rounded-full bg-white/95 px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)] sm:px-5">
+          {/* Base hairline pill border */}
+          <rect
+            x="1"
+            y="1"
+            rx="23"
+            ry="23"
+            stroke="rgba(15, 23, 42, 0.1)"
+            strokeWidth="1"
+            style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }}
+          />
+
+          {/* Gliding Signal Vermilion border beam */}
+          <rect
+            x="1"
+            y="1"
+            rx="23"
+            ry="23"
+            pathLength={100}
+            stroke="url(#bottleneck-beam-grad)"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeDasharray="18 82"
+            className="border-beam-svg-dash"
+            style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }}
+          />
+        </svg>
+
+        {/* Inner Search Input */}
+        <div className="relative z-10 flex h-full items-center gap-2.5 rounded-full px-4 sm:px-5">
           <Search
             className="h-4 w-4 shrink-0 text-[#E6482E]"
             aria-hidden="true"

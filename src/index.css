@@ -106,12 +106,27 @@
   animation: wire-pulse-x 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Crisp SVG Perimeter Beam Animation (zero subpixel bleed in Chrome) */
+@keyframes border-beam-dash {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.border-beam-svg-dash {
+  animation: border-beam-dash 4.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .border-beam-rotator,
+  .border-beam-svg-dash,
   .wire-pulse-animate {
     animation: none !important;
   }

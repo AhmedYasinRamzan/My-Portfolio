@@ -208,9 +208,9 @@ export function HeroSection({
             />
           </div>
 
-          {/* Right Column: Interactive Liquid-Glass Mini-Workflow Triage Card (strictly overflow-hidden & isolated) */}
+          {/* Right Column: Interactive Liquid-Glass Mini-Workflow Triage Card (static outer backdrop-blur, zero inner blur/layout shifts) */}
           <div className="flex flex-col lg:col-span-5">
-            <div className="glass-panel isolate flex flex-col justify-between overflow-hidden rounded-3xl">
+            <div className="glass-panel flex flex-col justify-between overflow-hidden rounded-3xl [transform:translateZ(0)]">
               <div>
                 {/* Card Header */}
                 <div className="flex items-center justify-between border-b border-black/[0.06] bg-white/60 px-5 py-3.5">
@@ -226,7 +226,7 @@ export function HeroSection({
                 <div
                   role="tablist"
                   aria-label="Operational automation scenarios"
-                  className="grid grid-cols-3 border-b border-black/[0.06] bg-[#F1F3F6]/65"
+                  className="grid grid-cols-3 border-b border-black/[0.06] bg-[#F1F3F6]/70"
                 >
                   {TRIAGE_SCENARIOS.map((scenario) => {
                     const isActive = scenario.id === activeScenario.id;
@@ -242,7 +242,7 @@ export function HeroSection({
                         className={`relative flex min-h-[48px] items-center justify-center border-r border-black/[0.06] px-2.5 py-2.5 text-center font-mono text-[11px] leading-snug transition-colors duration-150 last:border-r-0 cursor-pointer sm:px-3 ${
                           isActive
                             ? 'bg-white/95 font-semibold text-[#0F1115]'
-                            : 'text-[#3D434D] hover:bg-white/60 hover:text-[#0F1115]'
+                            : 'text-[#3D434D] hover:bg-white/65 hover:text-[#0F1115]'
                         }`}
                       >
                         <span>{scenario.tabLabel}</span>
@@ -257,8 +257,8 @@ export function HeroSection({
                   })}
                 </div>
 
-                {/* Live 3-Node Mini n8n Workflow Strip (strictly clipped, opacity & border-color transitions only) */}
-                <div className="overflow-hidden border-b border-black/[0.06] bg-white/60 px-5 py-4">
+                {/* Live 3-Node Mini n8n Workflow Strip (pure opacity, border-color, background-color transitions only) */}
+                <div className="border-b border-black/[0.06] bg-white/70 px-5 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#3D434D] uppercase">
                       Interactive Execution Preview
@@ -270,7 +270,7 @@ export function HeroSection({
                           type="button"
                           onClick={handleResetWorkflow}
                           aria-label="Reset workflow preview"
-                          className="inline-flex h-8 items-center gap-1 rounded-full border border-black/10 bg-white/90 px-2.5 font-mono text-[10px] font-medium text-[#3D434D] transition-colors hover:border-[#0F1115] hover:text-[#0F1115] cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1 rounded-full border border-black/10 bg-white px-2.5 font-mono text-[10px] font-medium text-[#3D434D] transition-colors hover:border-[#0F1115] hover:text-[#0F1115] cursor-pointer"
                         >
                           <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
                           <span>Reset</span>
@@ -290,7 +290,7 @@ export function HeroSection({
                       )}
 
                       {isRunning && (
-                        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#E6482E]/30 bg-[#E6482E]/10 px-3 font-mono text-[10px] font-semibold text-[#C6351E] whitespace-nowrap">
+                        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#E6482E]/30 bg-[#FFF5F3] px-3 font-mono text-[10px] font-semibold text-[#C6351E] whitespace-nowrap">
                           <Loader2
                             className="h-3 w-3 shrink-0 animate-spin"
                             aria-hidden="true"
@@ -312,14 +312,14 @@ export function HeroSection({
                     </div>
                   </div>
 
-                  {/* 3-Node Horizontal Flow — equal inner padding & crisp clipped wires */}
+                  {/* 3-Node Horizontal Flow — equal inner padding & pure color/opacity transitions */}
                   <div className="mt-3.5 grid grid-cols-[1fr_14px_1fr_14px_1fr] items-center sm:grid-cols-[1fr_18px_1fr_18px_1fr]">
                     {/* Node 1: ELIMINATE */}
                     <div
                       className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node1Done
                           ? 'border-black/15 bg-[#F1F3F6] text-[#3D434D]'
-                          : 'border-black/[0.08] bg-white/95 text-[#0F1115]'
+                          : 'border-black/[0.08] bg-white text-[#0F1115]'
                       }`}
                     >
                       <p className="truncate font-mono text-[9px] font-semibold tracking-[0.05em] text-[#3D434D] uppercase">
@@ -335,7 +335,7 @@ export function HeroSection({
                     </div>
 
                     {/* Wire 1 */}
-                    <div className="relative h-[2px] w-full overflow-hidden bg-black/15">
+                    <div className="relative h-[2px] w-full bg-black/15">
                       <span
                         className={`absolute inset-0 bg-[#E6482E] transition-opacity duration-200 ${
                           node1Done ? 'opacity-100' : 'opacity-0'
@@ -348,7 +348,7 @@ export function HeroSection({
                       className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node2Active
                           ? 'border-[#0F1115] bg-[#0F1115] text-white'
-                          : 'border-black/[0.08] bg-white/95 text-[#0F1115]'
+                          : 'border-black/[0.08] bg-white text-[#0F1115]'
                       }`}
                     >
                       <p
@@ -364,7 +364,7 @@ export function HeroSection({
                     </div>
 
                     {/* Wire 2 */}
-                    <div className="relative h-[2px] w-full overflow-hidden bg-black/15">
+                    <div className="relative h-[2px] w-full bg-black/15">
                       <span
                         className={`absolute inset-0 bg-[#E6482E] transition-opacity duration-200 ${
                           node3Paused || node3Approved ? 'opacity-100' : 'opacity-0'
@@ -379,7 +379,7 @@ export function HeroSection({
                           ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950'
                           : node3Paused
                             ? 'border-[#E6482E] bg-[#FFF5F3] text-[#0F1115]'
-                            : 'border-black/[0.08] bg-white/95 text-[#0F1115]'
+                            : 'border-black/[0.08] bg-white text-[#0F1115]'
                       }`}
                     >
                       <p
@@ -403,52 +403,75 @@ export function HeroSection({
                     </div>
                   </div>
 
-                  {/* Paused Gate Callout */}
-                  {node3Paused && (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6482E]/30 bg-[#FFF5F3] px-3.5 py-2.5">
-                      <div className="flex items-center gap-2 text-xs text-[#0F1115]">
-                        <ShieldAlert
-                          className="h-3.5 w-3.5 shrink-0 text-[#E6482E]"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          Execution paused at <strong>Human Gate</strong> awaiting sign-off.
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        data-cursor="APPROVE"
-                        onClick={handleApproveGate}
-                        className="font-mono text-[11px] font-semibold text-[#E6482E] underline-offset-2 hover:underline whitespace-nowrap cursor-pointer"
-                      >
-                        Approve →
-                      </button>
-                    </div>
-                  )}
+                  {/* Stable-Height Execution Status Slot (prevents outer glass card resize & backdrop-blur flash) */}
+                  <div
+                    className={`mt-3 flex min-h-[64px] flex-col justify-center rounded-xl border px-3.5 py-2.5 transition-[border-color,background-color] duration-200 ${
+                      node3Approved
+                        ? 'border-emerald-500/25 bg-emerald-50/95'
+                        : node3Paused
+                          ? 'border-[#E6482E]/35 bg-[#FFF5F3]'
+                          : 'border-black/[0.06] bg-[#F1F3F6]/70'
+                    }`}
+                  >
+                    {workflowState === 'idle' && (
+                      <p className="text-xs leading-relaxed text-[#3D434D]">
+                        Click <strong className="font-semibold text-[#0F1115]">Run Triage</strong> to watch wasted steps get cut, deterministic work run, and execution pause for human sign-off.
+                      </p>
+                    )}
 
-                  {/* Completed Banner + Cleanly Stacked Conversion CTA */}
-                  {node3Approved && (
-                    <div className="mt-3 space-y-2 rounded-xl border border-emerald-500/25 bg-emerald-50/90 px-3.5 py-3">
-                      <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-emerald-800">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Completed Safely · Zero Unchecked Outputs</span>
-                      </div>
-                      <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-                        <span className="text-xs text-[#3D434D]">
-                          Want this level of control in your business?
-                        </span>
+                    {isRunning && (
+                      <p className="font-mono text-[11px] text-[#3D434D]">
+                        {workflowState === 'eliminating'
+                          ? '01 / Stripping redundant manual step…'
+                          : '02 / Running deterministic pipeline & routing to Human Gate…'}
+                      </p>
+                    )}
+
+                    {node3Paused && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs text-[#0F1115]">
+                          <ShieldAlert
+                            className="h-3.5 w-3.5 shrink-0 text-[#E6482E]"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Paused at <strong>Human Gate</strong> awaiting sign-off.
+                          </span>
+                        </div>
                         <button
                           type="button"
-                          data-cursor="AUDIT"
-                          onClick={() => onNavigate('#contact')}
-                          className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0F1115] transition-colors hover:text-[#E6482E] whitespace-nowrap shrink-0 cursor-pointer"
+                          data-cursor="APPROVE"
+                          onClick={handleApproveGate}
+                          className="font-mono text-[11px] font-semibold text-[#E6482E] underline-offset-2 hover:underline whitespace-nowrap cursor-pointer"
                         >
-                          <span>Book a Process Audit</span>
-                          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          Approve →
                         </button>
                       </div>
-                    </div>
-                  )}
+                    )}
+
+                    {node3Approved && (
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-emerald-800">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Completed Safely · Zero Unchecked Outputs</span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs text-[#3D434D]">
+                            Want this level of control in your business?
+                          </span>
+                          <button
+                            type="button"
+                            data-cursor="AUDIT"
+                            onClick={() => onNavigate('#contact')}
+                            className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0F1115] transition-colors hover:text-[#E6482E] whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            <span>Book a Process Audit</span>
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Active Scenario Decision Rows */}
