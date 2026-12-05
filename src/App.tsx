@@ -6,6 +6,7 @@ import { EditorialCursor } from './components/EditorialCursor';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HowIOperateSection } from './components/HowIOperateSection';
+import { ScrollWorkflowSpine } from './components/ScrollWorkflowSpine';
 import { StackSection } from './components/StackSection';
 import { SystemsSection } from './components/SystemsSection';
 import { Toast, type ToastMessage } from './components/Toast';
@@ -53,7 +54,7 @@ export default function App() {
   }, []);
 
   const handleNavigate = useCallback((href: string) => {
-    if (href === '#top') {
+    if (href === '#top' || href === '#hero') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -104,8 +105,8 @@ export default function App() {
   }, [showToast]);
 
   return (
-    <div className="relative min-h-screen bg-[#F1F3F6] text-[#0F1115]">
-      {/* Static Ambient Radial Light Canvas behind Liquid Glass layers (60fps, zero GPU churn) */}
+    <div className="relative min-h-screen overflow-x-clip bg-[#F1F3F6] text-[#0F1115]">
+      {/* Static Ambient Radial Light Canvas behind Liquid Glass layers (strictly clipped) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -136,10 +137,14 @@ export default function App() {
       {/* Once-per-session ~0.95s n8n-style Workflow Loader */}
       <WorkflowLoader />
 
+      {/* Live Scroll-Synced 6-Node Desktop Workflow Spine + Mobile 2px Progress Wire */}
+      <ScrollWorkflowSpine onNavigate={handleNavigate} />
+
       {/* Subtle Zero-Lag Desktop Editorial Cursor */}
       <EditorialCursor />
 
-      <div className="relative z-10">
+      {/* Content wrapper with left clearance on xl so Workflow Spine never overlaps copy/cards */}
+      <div className="relative z-10 xl:pl-32 2xl:pl-0">
         <Header onNavigate={handleNavigate} />
 
         <main>

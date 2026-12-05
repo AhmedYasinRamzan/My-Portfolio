@@ -42,6 +42,7 @@ export function EditorialCursor() {
       if (!root || visibleRef.current === show) return;
       visibleRef.current = show;
       root.style.opacity = show ? '1' : '0';
+      root.style.visibility = show ? 'visible' : 'hidden';
     };
 
     const setCursorLabel = (label: string) => {
@@ -56,13 +57,13 @@ export function EditorialCursor() {
       if (label) {
         pill.textContent = label;
         pill.style.opacity = '1';
-        pill.style.transform = 'translate3d(14px, -12px, 0) scale(1)';
-        ring.style.transform = 'translate3d(-50%, -50%, 0) scale(1.25)';
+        pill.style.transform = 'translate3d(18px, 18px, 0) scale(1)';
+        ring.style.transform = 'translate3d(-50%, -50%, 0) scale(1.2)';
         ring.style.borderColor = 'rgba(230, 72, 46, 0.55)';
         dot.style.transform = 'translate3d(-50%, -50%, 0) scale(0.85)';
       } else {
         pill.style.opacity = '0';
-        pill.style.transform = 'translate3d(10px, -12px, 0) scale(0.92)';
+        pill.style.transform = 'translate3d(18px, 14px, 0) scale(0.92)';
         ring.style.transform = 'translate3d(-50%, -50%, 0) scale(1)';
         ring.style.borderColor = 'rgba(17, 17, 17, 0.28)';
         dot.style.transform = 'translate3d(-50%, -50%, 0) scale(1)';
@@ -78,7 +79,20 @@ export function EditorialCursor() {
       const root = rootRef.current;
       if (!root) return;
 
-      // Pure GPU-composited transform update on pointermove (zero rAF idle loop, zero top/left)
+      // Hide cleanly if pointer is at or past viewport edges to prevent clipped edge artifacts
+      const margin = 4;
+      if (
+        event.clientX <= margin ||
+        event.clientY <= margin ||
+        event.clientX >= window.innerWidth - margin ||
+        event.clientY >= window.innerHeight - margin
+      ) {
+        setCursorVisibility(false);
+        setCursorLabel('');
+        return;
+      }
+
+      // Pure GPU-composited transform update on pointermove (zero idle rAF loop, zero top/left)
       root.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
 
       if (isNativeInputTarget(event.target)) {
@@ -102,13 +116,24 @@ export function EditorialCursor() {
       setCursorLabel('');
     };
 
+    const handleMouseOut = (event: MouseEvent) => {
+      if (!event.relatedTarget) {
+        setCursorVisibility(false);
+        setCursorLabel('');
+      }
+    };
+
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('pointerleave', handlePointerLeave);
+    document.documentElement.addEventListener('pointerleave', handlePointerLeave);
+    window.addEventListener('mouseout', handleMouseOut);
     window.addEventListener('blur', handlePointerLeave);
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('pointerleave', handlePointerLeave);
+      document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('mouseout', handleMouseOut);
       window.removeEventListener('blur', handlePointerLeave);
     };
   }, [enabled]);
@@ -120,7 +145,10 @@ export function EditorialCursor() {
       ref={rootRef}
       aria-hidden="true"
       className="pointer-events-none fixed top-0 left-0 z-[65] opacity-0 transition-opacity duration-150 will-change-transform"
-      style={{ transform: 'translate3d(-100px, -100px, 0)' }}
+      style={{
+        transform: 'translate3d(-120px, -120px, 0)',
+        visibility: 'hidden',
+      }}
     >
       {/* 22px hairline ring */}
       <span
@@ -136,11 +164,11 @@ export function EditorialCursor() {
         style={{ transform: 'translate3d(-50%, -50%, 0)' }}
       />
 
-      {/* Context-aware frosted hairline cue pill (no backdrop-filter for zero-lag compositing) */}
+      {/* Context-aware cue pill strictly offset below-right (+18px, +18px) so it never covers button labels */}
       <span
         ref={pillRef}
-        className="absolute top-0 left-0 rounded-full border border-[#0F1115]/15 bg-white/95 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#0F1115] shadow-sm whitespace-nowrap opacity-0 transition-[transform,opacity] duration-150 ease-out"
-        style={{ transform: 'translate3d(10px, -12px, 0) scale(0.92)' }}
+        className="absolute top-0 left-0 rounded-full border border-[#0F1115]/15 bg-white/95 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#0F1115] shadow-sm whitespace-nowrap opacity-0 transition-[transform,opacity] duration-150 ease-out"
+        style={{ transform: 'translate3d(18px, 14px, 0) scale(0.92)' }}
       />
     </div>
   );

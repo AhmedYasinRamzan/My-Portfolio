@@ -7,6 +7,7 @@ import {
   Copy,
   Github,
   Linkedin,
+  Loader2,
   Play,
   RotateCcw,
   ShieldAlert,
@@ -116,7 +117,7 @@ export function HeroSection({
 
   return (
     <section
-      id="top"
+      id="hero"
       className="relative overflow-hidden border-b border-black/[0.06] py-12 sm:py-16 lg:py-20"
     >
       {/* Ambient Floating Paths behind Hero glass panels */}
@@ -150,7 +151,7 @@ export function HeroSection({
               <button
                 type="button"
                 data-cursor="AUDIT"
-                onClick={() => onNavigate('#how-i-operate')}
+                onClick={() => onNavigate('#operate')}
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-[#E6482E] px-6 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(230,72,46,0.24)] transition-colors duration-150 hover:bg-[#0F1115] hover:shadow-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>See How I Operate</span>
@@ -207,12 +208,12 @@ export function HeroSection({
             />
           </div>
 
-          {/* Right Column: Interactive Liquid-Glass Mini-Workflow Triage Card */}
+          {/* Right Column: Interactive Liquid-Glass Mini-Workflow Triage Card (strictly overflow-hidden & isolated) */}
           <div className="flex flex-col lg:col-span-5">
-            <div className="glass-panel flex flex-col justify-between overflow-hidden rounded-3xl">
+            <div className="glass-panel isolate flex flex-col justify-between overflow-hidden rounded-3xl">
               <div>
                 {/* Card Header */}
-                <div className="flex items-center justify-between border-b border-black/[0.06] bg-white/50 px-5 py-3.5">
+                <div className="flex items-center justify-between border-b border-black/[0.06] bg-white/60 px-5 py-3.5">
                   <h2 className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#0F1115] uppercase">
                     HOW I DECIDE WHAT TO AUTOMATE
                   </h2>
@@ -221,7 +222,7 @@ export function HeroSection({
                   </span>
                 </div>
 
-                {/* 3 Scenario Tabs */}
+                {/* 3 Scenario Tabs — vertically centered & evenly aligned */}
                 <div
                   role="tablist"
                   aria-label="Operational automation scenarios"
@@ -238,10 +239,10 @@ export function HeroSection({
                         aria-selected={isActive}
                         aria-controls={`triage-panel-${scenario.id}`}
                         onClick={() => handleSelectScenario(scenario.id)}
-                        className={`relative border-r border-black/[0.06] px-2.5 py-3 text-left font-mono text-[11px] leading-snug transition-colors duration-150 last:border-r-0 cursor-pointer sm:px-3 ${
+                        className={`relative flex min-h-[48px] items-center justify-center border-r border-black/[0.06] px-2.5 py-2.5 text-center font-mono text-[11px] leading-snug transition-colors duration-150 last:border-r-0 cursor-pointer sm:px-3 ${
                           isActive
-                            ? 'bg-white/90 font-semibold text-[#0F1115]'
-                            : 'text-[#3D434D] hover:bg-white/55 hover:text-[#0F1115]'
+                            ? 'bg-white/95 font-semibold text-[#0F1115]'
+                            : 'text-[#3D434D] hover:bg-white/60 hover:text-[#0F1115]'
                         }`}
                       >
                         <span>{scenario.tabLabel}</span>
@@ -256,8 +257,8 @@ export function HeroSection({
                   })}
                 </div>
 
-                {/* Live 3-Node Mini n8n Workflow Strip */}
-                <div className="border-b border-black/[0.06] bg-white/55 px-4 py-4 sm:px-5">
+                {/* Live 3-Node Mini n8n Workflow Strip (strictly clipped, opacity & border-color transitions only) */}
+                <div className="overflow-hidden border-b border-black/[0.06] bg-white/60 px-5 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#3D434D] uppercase">
                       Interactive Execution Preview
@@ -269,9 +270,9 @@ export function HeroSection({
                           type="button"
                           onClick={handleResetWorkflow}
                           aria-label="Reset workflow preview"
-                          className="inline-flex h-8 items-center gap-1 rounded-full border border-black/10 bg-white/80 px-2.5 font-mono text-[10px] font-medium text-[#3D434D] transition-colors hover:border-[#0F1115] hover:text-[#0F1115] cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1 rounded-full border border-black/10 bg-white/90 px-2.5 font-mono text-[10px] font-medium text-[#3D434D] transition-colors hover:border-[#0F1115] hover:text-[#0F1115] cursor-pointer"
                         >
-                          <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                          <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
                           <span>Reset</span>
                         </button>
                       )}
@@ -281,16 +282,20 @@ export function HeroSection({
                           type="button"
                           data-cursor="RUN"
                           onClick={handleRunTriage}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0F1115] px-3.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#E6482E] cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0F1115] px-3.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#E6482E] whitespace-nowrap cursor-pointer"
                         >
-                          <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                          <Play className="h-3 w-3 shrink-0 fill-current" aria-hidden="true" />
                           <span>Run Triage</span>
                         </button>
                       )}
 
                       {isRunning && (
-                        <span className="inline-flex h-8 items-center rounded-full border border-[#E6482E]/30 bg-[#E6482E]/10 px-3 font-mono text-[10px] font-semibold text-[#C6351E]">
-                          Running…
+                        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#E6482E]/30 bg-[#E6482E]/10 px-3 font-mono text-[10px] font-semibold text-[#C6351E] whitespace-nowrap">
+                          <Loader2
+                            className="h-3 w-3 shrink-0 animate-spin"
+                            aria-hidden="true"
+                          />
+                          <span>Running…</span>
                         </span>
                       )}
 
@@ -299,7 +304,7 @@ export function HeroSection({
                           type="button"
                           data-cursor="APPROVE"
                           onClick={handleApproveGate}
-                          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#E6482E] px-3.5 font-mono text-[11px] font-semibold text-white shadow-[0_4px_14px_rgba(230,72,46,0.3)] transition-colors hover:bg-[#0F1115] cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#E6482E] px-3.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#0F1115] whitespace-nowrap cursor-pointer"
                         >
                           <span>Approve →</span>
                         </button>
@@ -307,17 +312,17 @@ export function HeroSection({
                     </div>
                   </div>
 
-                  {/* 3-Node Horizontal Flow */}
-                  <div className="mt-3.5 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 sm:gap-1.5">
+                  {/* 3-Node Horizontal Flow — equal inner padding & crisp clipped wires */}
+                  <div className="mt-3.5 grid grid-cols-[1fr_14px_1fr_14px_1fr] items-center sm:grid-cols-[1fr_18px_1fr_18px_1fr]">
                     {/* Node 1: ELIMINATE */}
                     <div
-                      className={`rounded-xl border px-2 py-2.5 transition-colors duration-200 sm:px-2.5 ${
+                      className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node1Done
-                          ? 'border-black/15 bg-[#F1F3F6]/90 text-[#3D434D]'
-                          : 'border-black/[0.08] bg-white/85 text-[#0F1115]'
+                          ? 'border-black/15 bg-[#F1F3F6] text-[#3D434D]'
+                          : 'border-black/[0.08] bg-white/95 text-[#0F1115]'
                       }`}
                     >
-                      <p className="font-mono text-[9px] font-semibold tracking-[0.06em] text-[#3D434D] uppercase">
+                      <p className="truncate font-mono text-[9px] font-semibold tracking-[0.05em] text-[#3D434D] uppercase">
                         {node1Done ? 'ELIMINATED' : '01 ELIMINATE'}
                       </p>
                       <p
@@ -330,25 +335,24 @@ export function HeroSection({
                     </div>
 
                     {/* Wire 1 */}
-                    <div className="relative h-[2px] w-3 overflow-hidden bg-black/15 sm:w-5">
-                      {node1Done && (
-                        <span className="wire-pulse-animate absolute inset-0 bg-[#E6482E]" />
-                      )}
-                      {node2Active && (
-                        <span className="absolute inset-0 bg-[#0F1115]/70" />
-                      )}
+                    <div className="relative h-[2px] w-full overflow-hidden bg-black/15">
+                      <span
+                        className={`absolute inset-0 bg-[#E6482E] transition-opacity duration-200 ${
+                          node1Done ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
                     </div>
 
                     {/* Node 2: AUTOMATE */}
                     <div
-                      className={`rounded-xl border px-2 py-2.5 transition-colors duration-200 sm:px-2.5 ${
+                      className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node2Active
                           ? 'border-[#0F1115] bg-[#0F1115] text-white'
-                          : 'border-black/[0.08] bg-white/85 text-[#0F1115]'
+                          : 'border-black/[0.08] bg-white/95 text-[#0F1115]'
                       }`}
                     >
                       <p
-                        className={`font-mono text-[9px] font-semibold tracking-[0.06em] uppercase ${
+                        className={`truncate font-mono text-[9px] font-semibold tracking-[0.05em] uppercase ${
                           node2Active ? 'text-white/75' : 'text-[#3D434D]'
                         }`}
                       >
@@ -360,27 +364,26 @@ export function HeroSection({
                     </div>
 
                     {/* Wire 2 */}
-                    <div className="relative h-[2px] w-3 overflow-hidden bg-black/15 sm:w-5">
-                      {workflowState === 'automating' && (
-                        <span className="wire-pulse-animate absolute inset-0 bg-[#E6482E]" />
-                      )}
-                      {(node3Paused || node3Approved) && (
-                        <span className="absolute inset-0 bg-[#E6482E]" />
-                      )}
+                    <div className="relative h-[2px] w-full overflow-hidden bg-black/15">
+                      <span
+                        className={`absolute inset-0 bg-[#E6482E] transition-opacity duration-200 ${
+                          node3Paused || node3Approved ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
                     </div>
 
                     {/* Node 3: HUMAN GATE */}
                     <div
-                      className={`rounded-xl border px-2 py-2.5 transition-colors duration-200 sm:px-2.5 ${
+                      className={`min-w-0 rounded-xl border px-2.5 py-2.5 transition-[border-color,background-color,color] duration-200 ${
                         node3Approved
-                          ? 'border-emerald-600/40 bg-emerald-50/90 text-emerald-950'
+                          ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950'
                           : node3Paused
-                            ? 'border-[#E6482E] bg-[#FFF5F3] text-[#0F1115] shadow-[0_0_0_2px_rgba(230,72,46,0.14)]'
-                            : 'border-black/[0.08] bg-white/85 text-[#0F1115]'
+                            ? 'border-[#E6482E] bg-[#FFF5F3] text-[#0F1115]'
+                            : 'border-black/[0.08] bg-white/95 text-[#0F1115]'
                       }`}
                     >
                       <p
-                        className={`font-mono text-[9px] font-semibold tracking-[0.06em] uppercase ${
+                        className={`truncate font-mono text-[9px] font-semibold tracking-[0.05em] uppercase ${
                           node3Approved
                             ? 'text-emerald-700'
                             : node3Paused
@@ -402,7 +405,7 @@ export function HeroSection({
 
                   {/* Paused Gate Callout */}
                   {node3Paused && (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6482E]/30 bg-[#FFF5F3] px-3 py-2">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6482E]/30 bg-[#FFF5F3] px-3.5 py-2.5">
                       <div className="flex items-center gap-2 text-xs text-[#0F1115]">
                         <ShieldAlert
                           className="h-3.5 w-3.5 shrink-0 text-[#E6482E]"
@@ -416,31 +419,34 @@ export function HeroSection({
                         type="button"
                         data-cursor="APPROVE"
                         onClick={handleApproveGate}
-                        className="font-mono text-[11px] font-semibold text-[#E6482E] underline-offset-2 hover:underline cursor-pointer"
+                        className="font-mono text-[11px] font-semibold text-[#E6482E] underline-offset-2 hover:underline whitespace-nowrap cursor-pointer"
                       >
                         Approve →
                       </button>
                     </div>
                   )}
 
-                  {/* Completed Banner + Conversion Link */}
+                  {/* Completed Banner + Cleanly Stacked Conversion CTA */}
                   {node3Approved && (
-                    <div className="mt-3 space-y-2 rounded-xl border border-emerald-500/25 bg-emerald-50/80 px-3.5 py-2.5">
+                    <div className="mt-3 space-y-2 rounded-xl border border-emerald-500/25 bg-emerald-50/90 px-3.5 py-3">
                       <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-emerald-800">
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Completed Safely · Zero Unchecked Outputs</span>
                       </div>
-                      <button
-                        type="button"
-                        data-cursor="AUDIT"
-                        onClick={() => onNavigate('#contact')}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F1115] transition-colors hover:text-[#E6482E] cursor-pointer"
-                      >
-                        <span>
-                          Want this level of control in your business? → Book a Process Audit
+                      <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-xs text-[#3D434D]">
+                          Want this level of control in your business?
                         </span>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </button>
+                        <button
+                          type="button"
+                          data-cursor="AUDIT"
+                          onClick={() => onNavigate('#contact')}
+                          className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0F1115] transition-colors hover:text-[#E6482E] whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <span>Book a Process Audit</span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -487,7 +493,7 @@ export function HeroSection({
               </div>
 
               {/* Card Bottom Lens Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] bg-white/55 px-5 py-3 font-mono text-[10px] tracking-[0.06em] text-[#3D434D] uppercase">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] bg-white/60 px-5 py-3 font-mono text-[10px] tracking-[0.06em] text-[#3D434D] uppercase">
                 <span>Decision Lens</span>
                 <span className="font-semibold text-[#0F1115]">
                   ELIMINATE · AUTOMATE · HUMAN-IN-THE-LOOP

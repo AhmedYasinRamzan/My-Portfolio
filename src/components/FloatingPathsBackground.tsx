@@ -8,13 +8,14 @@ interface PathLayerProps {
 }
 
 function FloatingPathSet({ position, reducedMotion, subtle }: PathLayerProps) {
-  // 14 curated layered Bezier workflow curves per mirrored side (high visual depth, 60fps friendly)
+  // 14 curated layered Bezier workflow curves per mirrored side (#64748B 0.18-0.32 + 2 subtle Vermilion 0.22)
   const paths = Array.from({ length: 14 }, (_, index) => {
     const i = index * 2.2;
-    const isVermilion = index === 4 || (position === -1 && index === 10);
-    const baseOpacity = subtle
-      ? 0.08 + index * 0.011
-      : 0.12 + index * 0.012;
+    const isVermilion =
+      (position === 1 && index === 4) || (position === -1 && index === 9);
+    const slateOpacity = subtle
+      ? Math.min(0.15 + index * 0.01, 0.26)
+      : Math.min(0.18 + index * 0.011, 0.32);
 
     return {
       id: `${position}-${index}`,
@@ -25,9 +26,9 @@ function FloatingPathSet({ position, reducedMotion, subtle }: PathLayerProps) {
       } ${343 - i * 6}C${616 - i * 5 * position} ${470 - i * 6} ${
         684 - i * 5 * position
       } ${875 - i * 6} ${684 - i * 5 * position} ${875 - i * 6}`,
-      stroke: isVermilion ? '#E6482E' : '#1E293B',
-      width: isVermilion ? 1.15 : 0.65 + index * 0.04,
-      opacity: isVermilion ? (subtle ? 0.16 : 0.24) : Math.min(baseOpacity, 0.28),
+      stroke: isVermilion ? '#E6482E' : '#64748B',
+      width: isVermilion ? 1.35 : 0.75 + index * 0.045,
+      opacity: isVermilion ? (subtle ? 0.18 : 0.22) : slateOpacity,
       duration: 22 + (index % 5) * 4,
     };
   });
@@ -56,10 +57,10 @@ function FloatingPathSet({ position, reducedMotion, subtle }: PathLayerProps) {
             stroke={path.stroke}
             strokeWidth={path.width}
             strokeOpacity={path.opacity}
-            initial={{ pathLength: 0.35, opacity: path.opacity * 0.75 }}
+            initial={{ pathLength: 0.4, opacity: path.opacity * 0.85 }}
             animate={{
               pathLength: 1,
-              opacity: [path.opacity * 0.65, path.opacity, path.opacity * 0.65],
+              opacity: [path.opacity * 0.78, path.opacity, path.opacity * 0.78],
               pathOffset: [0, 1, 0],
             }}
             transition={{

@@ -117,7 +117,7 @@ export const BOTTLENECK_CHIPS: BottleneckChip[] = [
 ];
 
 export const NAV_LINKS = [
-  { label: 'How I Operate', href: '#how-i-operate' },
+  { label: 'How I Operate', href: '#operate' },
   { label: 'Systems', href: '#systems' },
   { label: 'Stack', href: '#stack' },
   { label: 'Background', href: '#background' },

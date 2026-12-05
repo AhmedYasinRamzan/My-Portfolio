@@ -15,6 +15,11 @@ import {
   type InquirySubmissionResult,
 } from '../lib/inquirySubmit';
 import { FloatingPathsBackground } from './FloatingPathsBackground';
+import {
+  GlassCardReveal,
+  HairlineRule,
+  MaskedHeadline,
+} from './ScrollReveal';
 
 interface ContactSectionProps {
   onCopyEmail: () => Promise<void>;
@@ -72,7 +77,9 @@ export function ContactSection({
     setErrorMessage(null);
 
     if (!name.trim() || !email.trim() || !bottleneck.trim()) {
-      setErrorMessage('Please fill in your name, work email, and the manual process you want audited.');
+      setErrorMessage(
+        'Please fill in your name, work email, and the manual process you want audited.'
+      );
       return;
     }
 
@@ -128,15 +135,17 @@ export function ContactSection({
 
       <div className="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Strategic Closing Headline + Action Row */}
+          {/* Left Column: Strategic Closing Headline + Balanced 2x2 Action Grid */}
           <div className="flex flex-col justify-between lg:col-span-6">
             <div>
               <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#E6482E] uppercase">
                 05 · Free Process Audit
               </p>
-              <h2 className="mt-4 text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-[#0F1115] sm:text-4xl">
-                &ldquo;{PROFILE.closingHeadline}&rdquo;
-              </h2>
+              <MaskedHeadline className="mt-4">
+                <h2 className="text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-[#0F1115] sm:text-4xl">
+                  &ldquo;{PROFILE.closingHeadline}&rdquo;
+                </h2>
+              </MaskedHeadline>
               <p className="mt-5 max-w-[50ch] text-sm leading-[1.68] text-[#3D434D] sm:text-[15px]">
                 Tell me which manual workflow is slowing your team down. I&apos;ll map
                 what should be eliminated, what belongs in a tested AI pipeline, and
@@ -144,28 +153,28 @@ export function ContactSection({
               </p>
             </div>
 
-            {/* Direct Action Row */}
+            {/* Direct Action Grid (Balanced 2x2 so GitHub never orphans alone) */}
             <div className="mt-8 space-y-4">
               <p className="font-mono text-xs text-[#3D434D]">
                 Direct email:{' '}
                 <span className="font-semibold text-[#0F1115]">{PROFILE.email}</span>
               </p>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="grid max-w-[440px] grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <button
                   type="button"
                   data-cursor="COPY"
                   onClick={() => void onCopyEmail()}
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#0F1115] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#E6482E] whitespace-nowrap cursor-pointer"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0F1115] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#E6482E] whitespace-nowrap cursor-pointer"
                 >
                   {emailCopied ? (
                     <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
+                      <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Copy Email</span>
                     </>
                   )}
@@ -175,9 +184,9 @@ export function ContactSection({
                   type="button"
                   onClick={() => void onDownloadCv()}
                   disabled={cvDownloading}
-                  className="glass-surface-lite inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115]/30 hover:bg-white disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                  className="glass-surface-lite inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115]/30 hover:bg-white disabled:opacity-60 whitespace-nowrap cursor-pointer"
                 >
-                  <Download className="h-4 w-4 text-[#3D434D]" aria-hidden="true" />
+                  <Download className="h-4 w-4 shrink-0 text-[#3D434D]" aria-hidden="true" />
                   <span>{cvDownloading ? 'Checking PDF...' : 'Download Profile / CV'}</span>
                 </button>
 
@@ -185,29 +194,29 @@ export function ContactSection({
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="glass-surface-lite inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115]/30 hover:bg-white hover:text-[#E6482E] whitespace-nowrap"
+                  className="glass-surface-lite inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115]/30 hover:bg-white hover:text-[#E6482E] whitespace-nowrap"
                 >
-                  <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Linkedin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>LinkedIn</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
 
                 <a
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="glass-surface-lite inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115]/30 hover:bg-white hover:text-[#E6482E] whitespace-nowrap"
+                  className="glass-surface-lite inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#0F1115] transition-colors hover:border-[#0F1115]/30 hover:bg-white hover:text-[#E6482E] whitespace-nowrap"
                 >
-                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>GitHub</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </div>
           </div>
 
           {/* Right Column: Request a Free Process Audit Liquid Glass Form */}
-          <div className="lg:col-span-6">
+          <GlassCardReveal index={1} className="lg:col-span-6">
             <div className="glass-panel rounded-3xl p-6 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] pb-4">
                 <h3 className="font-mono text-xs font-semibold tracking-[0.08em] text-[#0F1115] uppercase">
@@ -361,11 +370,13 @@ export function ContactSection({
                 </form>
               )}
             </div>
-          </div>
+          </GlassCardReveal>
         </div>
 
+        <HairlineRule className="mt-16" />
+
         {/* Minimal Footer Bar */}
-        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-black/[0.08] pt-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 pt-6 sm:flex-row sm:items-center">
           <p className="font-mono text-xs text-[#3D434D]">{PROFILE.footerNote}</p>
           <p className="font-mono text-xs text-[#3D434D]">
             © {new Date().getFullYear()} {PROFILE.name}

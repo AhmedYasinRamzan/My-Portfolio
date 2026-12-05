@@ -84,20 +84,26 @@ export function BottleneckSearchBar({
 
   return (
     <div className="mt-7 max-w-[600px]">
-      {/* Border Beam Liquid Glass Pill */}
-      <div className="relative overflow-hidden rounded-full p-[1.5px] shadow-[0_8px_28px_rgba(15,23,42,0.07)]">
+      {/* Border Beam Liquid Glass Pill — strictly clipped to prevent any arc bleed */}
+      <div
+        className="relative isolate overflow-hidden rounded-full bg-black/[0.07] p-[1.5px] shadow-[0_8px_28px_rgba(15,23,42,0.07)]"
+        style={{
+          clipPath: 'inset(0 round 9999px)',
+          WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+        }}
+      >
         {/* Continuous Rotating Signal Vermilion -> Warm White Luminous Beam */}
         <div
           aria-hidden="true"
-          className="border-beam-rotator pointer-events-none absolute top-1/2 left-1/2 h-[320%] w-[320%]"
+          className="border-beam-rotator pointer-events-none absolute top-1/2 left-1/2 h-[220%] w-[220%]"
           style={{
             background:
-              'conic-gradient(from 0deg, transparent 0deg, transparent 255deg, rgba(255,255,255,0.95) 295deg, #E6482E 330deg, rgba(255,255,255,0.95) 352deg, transparent 360deg)',
+              'conic-gradient(from 0deg, transparent 0deg, transparent 275deg, rgba(255,255,255,0.98) 308deg, #E6482E 336deg, rgba(255,255,255,0.98) 354deg, transparent 360deg)',
           }}
         />
 
-        {/* Inner Frosted Search Bar */}
-        <div className="relative flex items-center gap-2.5 rounded-full bg-white/85 px-4 py-2.5 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] sm:px-5">
+        {/* Opaque/Frosted Inner Search Bar */}
+        <div className="relative z-10 flex items-center gap-2.5 rounded-full bg-white/95 px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)] sm:px-5">
           <Search
             className="h-4 w-4 shrink-0 text-[#E6482E]"
             aria-hidden="true"

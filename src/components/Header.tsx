@@ -16,14 +16,14 @@ export function Header({ onNavigate }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
-      <div className="glass-panel mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 rounded-full px-4 sm:h-16 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 rounded-full border border-white/90 bg-white/[0.88] px-4 ring-1 ring-black/[0.06] backdrop-blur-xl backdrop-saturate-[1.8] shadow-[inset_0_1px_0_rgba(255,255,255,0.96),0_8px_30px_rgba(15,23,42,0.08)] sm:h-16 sm:px-6">
         {/* Left: Monospaced Brand + Emerald Liquid Glass Status Pill */}
         <div className="flex min-w-0 items-center gap-3">
           <a
-            href="#top"
+            href="#hero"
             onClick={(e) => {
               e.preventDefault();
-              handleLinkClick('#top');
+              handleLinkClick('#hero');
             }}
             className="font-mono text-xs font-semibold tracking-[0.08em] text-[#0F1115] uppercase whitespace-nowrap shrink-0 transition-colors hover:text-[#E6482E] sm:text-[13px]"
           >
