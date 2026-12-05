@@ -81,6 +81,7 @@ export const PROFILE = {
   githubUrl: 'https://github.com/AhmedYasinRamzan',
   cvPath: '/Ahmed_Yasin_CV_Professional.pdf',
   cvFileName: 'Ahmed_Yasin_CV_Professional.pdf',
+  portraitUrl: '/assets/aistudio/1782385885719_ec9b1b2f.jpg',
   closingHeadline:
     "Not sure what should be automated in your business yet? That's where I start.",
   footerNote: 'Multan, Pakistan · Working Remotely Worldwide',
@@ -218,32 +219,32 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: 'ai-prompt-builder',
     diagramId: 'prompt-builder',
-    title: 'AI Prompt Builder & RAG Engine',
+    title: 'AI Prompt Builder & Internal Knowledge Assistant',
     category: 'AI & RAG',
     isFlagship: true,
     summary:
-      'Domain-agnostic 13-node n8n + RAG system that turns internal company docs into validated, model-ready prompts—without hallucinating missing context.',
-    specs: ['13-Node n8n', 'RAG', '18/18 E2E Checks'],
+      'Eliminates inconsistent staff AI outputs by checking company policies first and asking 1–3 clarifying questions instead of guessing.',
+    specs: ['13-Node n8n', 'RAG Knowledge Base', '18/18 E2E Checks'],
     bottleneck:
-      'Teams repeatedly wrote ad-hoc prompts without grounding them in internal SOPs or domain documents, causing inconsistent model outputs and silent hallucinations whenever key context was missing.',
+      'Staff were writing ad-hoc AI prompts without checking internal SOPs or company policies, producing inconsistent outputs and silent hallucinations whenever key business details were missing.',
     strategicDecision: {
       eliminated:
-        'Manual copy-pasting of company files into chat windows and blind single-shot prompt generation when inputs are incomplete.',
+        'Manual copy-pasting of company files into chat windows and blind single-shot AI responses when request details are incomplete.',
       automated:
-        'Multi-format document ingestion (PDF, CSV, TXT, Markdown) into a vector knowledge base, mandatory retrieval before generation, and schema-validated JSON/XML prompt formatting for ChatGPT, Gemini, and Claude.',
+        'Domain-agnostic RAG ingestion of internal PDF, CSV, TXT, and Markdown documents into a vector knowledge base, mandatory policy retrieval before generation, and schema-validated JSON/XML prompt formatting for ChatGPT, Gemini, and Claude.',
       keptHuman:
-        'The deliberate needs_info clarification gate asks 1–3 targeted questions when retrieved context is thin, keeping the human operator in control of final strategic direction.',
+        'Pauses at a deliberate needs_info clarification gate to ask 1–3 targeted questions whenever context is missing—keeping the human operator in control of final strategic direction.',
     },
     architectureSummary:
-      'A deterministic 13-node n8n workflow separating knowledge ingestion from query-time RAG retrieval, enforcing a strict context-sufficiency branch before emitting target-model JSON/XML schemas.',
+      'A 13-node n8n RAG pipeline that enforces mandatory policy lookup against internal documentation, branches through a needs_info clarification gate when evidence is thin, and validates structured JSON/XML outputs for ChatGPT, Gemini, and Claude.',
     architectureHighlights: [
-      'Ingests PDF, CSV, TXT, and Markdown files into a domain-agnostic vector knowledge base.',
-      'Enforces mandatory vector retrieval prior to any prompt synthesis step.',
-      'Branches through a needs_info clarification gate (1–3 targeted questions) whenever evidence coverage is insufficient.',
-      'Validates output structure against model-specific JSON/XML prompt contracts for ChatGPT, Gemini, and Claude.',
+      'Ingests internal PDF, CSV, TXT, and Markdown documents into a domain-agnostic vector knowledge base.',
+      'Enforces mandatory policy retrieval before any generation step runs.',
+      'Pauses at a needs_info clarification gate (1–3 targeted questions) instead of guessing when context is missing.',
+      'Validates structured JSON/XML prompt outputs tailored for ChatGPT, Gemini, and Claude.',
     ],
     verificationSummary:
-      'Every transformation branch and schema validator was verified through automated regression runs before production handoff.',
+      'Every transformation branch, retrieval gate, and output schema was verified with automated checks before handoff.',
     verificationMetrics: [
       { label: 'Code-Node Checks', value: '9 / 9 Passing' },
       { label: 'End-to-End Checks', value: '18 / 18 Passing' },
@@ -257,65 +258,65 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: 'Comps Scout — Automated Underwriting Engine',
     category: 'Data Pipelines',
     summary:
-      '37-node multi-source analysis pipeline combining automated data aggregation with strict statistical guardrails and mandatory human approval.',
-    specs: ['37-Node n8n', 'Human-in-the-Loop', '19/19 Tests Passing'],
+      'Cut property valuation error from 12.3% to 5.6% across a 142-sale benchmark while keeping a mandatory human sign-off gate before external dispatch.',
+    specs: ['12.3% → 5.6% Error', 'Human-in-the-Loop', '19/19 Tests Passing'],
     bottleneck:
-      'Manual comparable-sales underwriting required cross-checking fragmented real estate portals and state tax rolls, burning hours per parcel while risking unverified pricing errors on edge cases.',
+      'Manual multi-site research across Realtor, Zillow, Redfin, and NY State tax records consumed hours per property and left high-stakes valuations vulnerable to inconsistent comps and pricing drift.',
     strategicDecision: {
       eliminated:
-        'Manual tab-switching across Realtor, Zillow, Redfin, and public tax portals to assemble baseline spreadsheets.',
+        'Manual multi-tab property research and ad-hoc spreadsheet formulas across four separate listing and tax portals.',
       automated:
-        'Multi-source property and NY State tax data extraction into structured Google Sheets, enforcing a 3-comp minimum, ±10% lot-size adjustment caps, and Q1–Q3 interquartile median banding.',
+        'A 37-step automated analysis workflow pulling Realtor, Zillow, Redfin, and NY State tax records into Google Sheets—enforcing 3-comp minimums, ±10% lot-size adjustment caps, and Q1–Q3 median banding.',
       keptHuman:
-        'Deliberately pauses execution at a mandatory Wait + Human Approval gate so high-stakes underwriting decisions and atypical parcel edge cases are never rubber-stamped blindly.',
+        'Deliberately pauses at a Wait + human approval gate before external dispatch so high-stakes numbers and atypical parcels are never sent blindly.',
     },
     architectureSummary:
-      'A 37-node n8n orchestration pipeline joining four external property/tax sources into a statistical guardrail engine that halts at an explicit human approval checkpoint before finalizing valuations.',
+      'A 37-node multi-source n8n underwriting workflow joining four property and public tax sources into deterministic statistical guardrails, halting at an explicit Wait + Human Approval checkpoint before release.',
     architectureHighlights: [
-      'Aggregates Realtor, Zillow, Redfin, and NY State public tax records into a normalized Google Sheets model.',
-      'Enforces deterministic statistical rules: 3-comp minimum threshold, ±10% lot-size adjustment caps, and Q1–Q3 median banding.',
-      'Halts automatically on a Wait + Human-in-the-Loop approval gate before final underwriting sign-off.',
+      'Pulls Realtor, Zillow, Redfin, and NY State tax records automatically into structured Google Sheets.',
+      'Enforces deterministic valuation guardrails: 3-comp minimums, ±10% adjustment caps, and Q1–Q3 median banding.',
+      'Halts execution at a mandatory Wait + human approval gate before any external dispatch.',
     ],
     verificationSummary:
-      'Validated across edge-case parcels, insufficient-comp fallbacks, and boundary adjustment conditions.',
+      'Benchmarked across 142 closed sales, cutting valuation error from 12.3% to 5.6% with all 19 automated tests passing.',
     verificationMetrics: [
+      { label: '142-Sale Benchmark', value: '12.3% → 5.6% Error' },
       { label: 'Automated Test Suite', value: '19 / 19 Passing' },
-      { label: 'Workflow Architecture', value: '37 n8n Nodes' },
-      { label: 'Statistical Guardrail', value: '3-Comp Min · ±10% Cap' },
-      { label: 'Decision Control', value: 'Wait + Human Approval' },
+      { label: 'Statistical Guardrail', value: '3-Comp · ±10% · Q1–Q3' },
+      { label: 'Decision Control', value: 'Wait + Human Sign-Off' },
     ],
   },
   {
     id: 'scraper101',
     diagramId: 'scraper101',
-    title: 'Scraper101 — Async Multi-Source Data Pipeline',
+    title: 'Scraper101 — Self-Serve Deal Sourcing Pipeline',
     category: 'Data Pipelines',
     summary:
-      '37-node n8n backend with a React/TypeScript frontend orchestrating parallel scrapers without silently dropping high-value leads.',
+      'Replaced hours of manual commercial listing research with an automated search portal that enriches missing specs, removes duplicates, and exports clean spreadsheets.',
     specs: ['37-Node n8n', 'React + TypeScript', 'Apify'],
     bottleneck:
-      'Solved a costly business-data blind spot: raw listing search cards routinely omit technical specs, so naive hard-filtering during initial scraping silently discarded high-value deals before analysts ever saw them.',
+      'Solved a costly blind spot where raw search cards omit key specs and naive filters silently discard valid commercial deals—forcing analysts back into hours of manual listing checks.',
     strategicDecision: {
       eliminated:
-        'Fragile synchronous scrapes that time out on large queries and premature hard-filtering on incomplete summary cards.',
+        'Hours of repetitive commercial listing research, brittle synchronous scrapes, and premature hard-filtering on incomplete search cards.',
       automated:
-        'Async job runner backed by n8n Data Tables with polling webhooks, parallel Apify actors, full detail-page enrichment, regex description parsing, USPS address deduplication, and automated Google Sheets export.',
+        'Async job runner built with n8n Data Tables, polling webhooks, parallel Apify actors, detail-page enrichment, regex description parsing, USPS address deduplication, and automated Google Sheets export.',
       keptHuman:
-        'Operators configure search parameters via a clean React/TypeScript interface and review enriched, deduplicated deal lists with full spec visibility.',
+        'Team members launch searches through a self-serve React + TypeScript portal and review clean, enriched, deduplicated deal spreadsheets.',
     },
     architectureSummary:
-      'A decoupled React/TypeScript control frontend paired with a 37-node async n8n backend using n8n Data Tables for job state, polling webhooks, parallel Apify enrichment, regex parsing, and USPS deduplication.',
+      'A self-serve React/TypeScript search portal backed by a 37-node async n8n pipeline using Data Tables, polling webhooks, parallel Apify actors, detail-page enrichment, regex parsing, and USPS address deduplication.',
     architectureHighlights: [
-      'React + TypeScript frontend dispatches non-blocking scraping jobs and tracks live status via polling webhooks.',
-      'n8n Data Tables manage async job state across parallel Apify actor executions.',
-      'Performs detail-page enrichment and regex description parsing before applying business filters so valid deals are never silently dropped.',
-      'Normalizes and deduplicates records via USPS address matching prior to automated Google Sheets export.',
+      'Self-serve React + TypeScript portal dispatches async jobs and tracks live progress via polling webhooks.',
+      'Coordinates parallel Apify actors through n8n Data Tables without blocking or timing out.',
+      'Enriches full detail pages with regex parsing before filtering so high-value deals are never silently dropped.',
+      'Deduplicates listings via USPS address matching and exports clean deal spreadsheets automatically.',
     ],
     verificationSummary:
-      'Hardened against timeout failures, duplicate listing records, and missing search-card attributes across parallel runs.',
+      'Hardened against scrape timeouts, duplicate listings, and missing search-card specs across parallel runs.',
     verificationMetrics: [
       { label: 'Backend Engine', value: '37 n8n Nodes' },
-      { label: 'Control Interface', value: 'React + TypeScript' },
+      { label: 'Search Portal', value: 'React + TypeScript' },
       { label: 'Deduplication', value: 'USPS Address Match' },
       { label: 'Execution Model', value: 'Async + Polling Hooks' },
     ],
@@ -326,33 +327,33 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: 'CRM & Internal Operations Suite',
     category: 'Operations & CRM',
     summary:
-      'Connected ticketing, daily reporting, and CRM workflows that remove repetitive admin work so teams stay focused on revenue-generating conversations.',
+      'Removed manual ticket chasing, duplicate CRM leads, and fragmented daily reporting so teams stay focused on client conversations.',
     specs: ['Frappe', 'GoHighLevel', 'Webhooks'],
     bottleneck:
-      'Fragmented helpdesk tickets, duplicate CRM webhook entries, manual daily status chasing, and inconsistent showing vs. meeting reminders drained operator hours every week.',
+      'Manual ticket chasing, duplicate CRM webhook leads, fragmented daily reporting, and inconsistent client appointment reminders drained team bandwidth every day.',
     strategicDecision: {
       eliminated:
-        'Manual duplicate contact cleanup, ad-hoc daily status chasing across channels, and repetitive reminder follow-ups.',
+        'Manual ticket follow-ups, duplicate CRM lead cleanup, and ad-hoc daily status chasing across disconnected tools.',
       automated:
-        'Frappe Helpdesk & Insights ticketing and daily reporting, GoHighLevel (GHL) webhook integrations with duplicate prevention, Outscraper prospecting pipelines, and branched meeting vs. showing scheduling and reminders.',
+        'Internal Frappe Helpdesk & Insights ticketing and daily executive reporting, GoHighLevel webhook deduplication, Outscraper prospecting, and automated client scheduling and reminder workflows.',
       keptHuman:
-        'Actual client conversations, deal negotiations, and relationship-sensitive escalations remain 100% human-led.',
+        'Client conversations, negotiations, and high-trust relationship management remain entirely human-led.',
     },
     architectureSummary:
-      'An event-driven internal operations fabric connecting Outscraper lead ingestion, GoHighLevel webhook deduplication, calendar-branched reminders, and Frappe Helpdesk & Insights daily operational digests.',
+      'An integrated operations layer combining Frappe Helpdesk & Insights daily executive reporting, deduplicated GoHighLevel webhooks, Outscraper prospecting pipelines, and automated client scheduling reminders.',
     architectureHighlights: [
-      'Internal Frappe Helpdesk & Insights ticketing system with automated daily operational reporting.',
-      'GoHighLevel (GHL) webhook integrations hardened with deterministic duplicate prevention.',
-      'Outscraper prospecting pipelines feeding clean, structured records directly into CRM stages.',
-      'Automated meeting vs. showing scheduling branches with tailored reminder sequences.',
+      'Deployed internal Frappe Helpdesk & Insights ticketing and daily executive reporting.',
+      'Hardened GoHighLevel (GHL) webhook integrations with deterministic duplicate prevention.',
+      'Connected Outscraper prospecting directly into clean, deduplicated CRM lead stages.',
+      'Automated client scheduling and meeting vs. showing reminder workflows.',
     ],
     verificationSummary:
-      'Verified webhook idempotency under duplicate payloads, accurate meeting/showing branch routing, and scheduled daily digest delivery.',
+      'Verified webhook idempotency under duplicate events, reliable daily executive reporting, and accurate client reminder routing.',
     verificationMetrics: [
-      { label: 'Internal Ops', value: 'Frappe Helpdesk + Insights' },
+      { label: 'Ticketing & Reporting', value: 'Frappe Helpdesk + Insights' },
       { label: 'CRM Integrity', value: 'GHL Deduplicated Hooks' },
-      { label: 'Prospecting', value: 'Outscraper Pipeline' },
-      { label: 'Scheduling', value: 'Meeting vs. Showing Logic' },
+      { label: 'Lead Sourcing', value: 'Outscraper Pipeline' },
+      { label: 'Client Comms', value: 'Automated Reminders' },
     ],
   },
 ];
@@ -400,25 +401,34 @@ export const STACK_GROUPS: StackGroup[] = [
 export const EXPERIENCE_ITEMS: ExperienceItem[] = [
   {
     index: '01',
-    role: 'IT Intern — AI & Automation',
+    role: 'IT & Automation Intern',
     company: 'Emlak Realty',
-    locationNote: 'Remote · US',
+    locationNote: 'Remote · US · Current',
     description:
-      'Diagnosing operational bottlenecks and shipping production n8n, Apify, RAG, Frappe, and GoHighLevel automation systems.',
+      'Diagnosing operational bottlenecks and shipping tested AI, RAG, CRM, and n8n automation systems that cut manual work and protect high-stakes decisions.',
   },
   {
     index: '02',
-    role: 'Digital Marketing & Lead Generation',
-    company: 'Zen Digitizing',
+    role: 'Digital Strategy & Business Analysis Intern',
+    company: 'Emlak Realty',
+    locationNote: 'Remote · US',
     description:
-      'Built hands-on business intuition across acquisition funnels, lead quality, and digital growth operations.',
+      "Audited the brokerage's full digital footprint across website, LinkedIn, and social channels through a business-analysis lens, delivering an executive roadmap of prioritized growth, positioning, and process-automation fixes.",
   },
   {
     index: '03',
+    role: 'Digital Marketing & Lead Generation',
+    company: 'Zen Digitizing',
+    description:
+      'Drove digital acquisition and lead generation workflows, building practical judgment across funnels, lead quality, and revenue operations.',
+  },
+  {
+    index: '04',
     role: 'Web Development Intern',
     company: 'S3DR',
+    locationNote: 'Lahore · Jun 2025',
     description:
-      'Contributed to web application development and frontend implementation.',
+      'Shipped responsive client web features using HTML, CSS, JavaScript, and collaborative Git workflows.',
   },
 ];
 
