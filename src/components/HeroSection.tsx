@@ -40,9 +40,9 @@ interface HeroSectionProps {
 const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 const HERO_PROOF_METRICS = [
-  { value: '04', label: 'Production Systems' },
-  { value: '12.3% → 5.6%', label: 'Underwriting Error' },
-  { value: '18 / 18', label: 'RAG E2E Checks' },
+  { value: '04', label: 'Live Client Systems' },
+  { value: '12.3% → 5.6%', label: 'Valuation Error Cut' },
+  { value: '18 / 18', label: 'Verified AI Checks' },
 ] as const;
 
 export function HeroSection({
@@ -152,7 +152,7 @@ export function HeroSection({
               {PROFILE.eyebrow}
             </motion.p>
 
-            <h1 className="mt-5 text-[clamp(2.85rem,5.7vw,4.95rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#0E1014]">
+            <h1 className="mt-5 text-[clamp(2.5rem,4.9vw,4.35rem)] font-bold leading-[1.02] tracking-[-0.035em] text-[#0E1014]">
               <motion.span
                 style={enableScrollMotion ? { x: line1X } : undefined}
                 className="block will-change-transform"
@@ -163,7 +163,7 @@ export function HeroSection({
                   transition={{ duration: 0.55, delay: 0.05, ease: EDITORIAL_EASE }}
                   className="block"
                 >
-                  Better Processes.
+                  Fix the process first.
                 </motion.span>
               </motion.span>
               <motion.span
@@ -176,7 +176,7 @@ export function HeroSection({
                   transition={{ duration: 0.55, delay: 0.14, ease: EDITORIAL_EASE }}
                   className="block text-[#0E1014]"
                 >
-                  Better Business<span className="text-[#E6482E]">.</span>
+                  Automate only what pays off<span className="text-[#E6482E]">.</span>
                 </motion.span>
               </motion.span>
             </h1>
@@ -196,9 +196,8 @@ export function HeroSection({
               transition={{ duration: 0.5, delay: 0.28, ease: EDITORIAL_EASE }}
               className="mt-4 max-w-[56ch] font-mono text-xs leading-relaxed text-[#424752]"
             >
-              Software engineering, business analysis, and workflow automation — building
-              AI, data, and independent product systems anchored in real ROI and human
-              oversight.
+              For business owners and agencies — software engineering, business analysis,
+              and workflow automation built around real ROI and human oversight.
             </motion.p>
 
             {/* Primary & Direct Action Row */}
@@ -314,7 +313,7 @@ export function HeroSection({
                     Try a Live Process Triage
                   </h2>
                   <p className="mt-0.5 text-xs text-[#424752]">
-                    Pick an example, then press the button below.
+                    Pick a real bottleneck, then run the 3-step triage.
                   </p>
                 </div>
                 {workflowState !== 'idle' && (

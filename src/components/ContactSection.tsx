@@ -57,6 +57,12 @@ const AUDIT_DELIVERABLES = [
   },
 ] as const;
 
+const ENGAGEMENT_STANDARDS = [
+  'Honest call on whether automation is worth it',
+  'You own 100% of accounts & code',
+  'Plain-English handover, zero black boxes',
+] as const;
+
 export function ContactSection({
   onCopyEmail,
   emailCopied,
@@ -237,7 +243,7 @@ export function ContactSection({
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
           <span className="font-mono text-[11px] font-medium tracking-[0.09em] text-[#424752] uppercase">
-            Operational Diagnostic · Zero Technical Brief Required
+            Free Process Audit · For Business Owners &amp; Agencies
           </span>
           <span className="font-mono text-[11px] text-[#424752]">
             Direct review by Ahmed Yasin Ramzan
@@ -258,8 +264,9 @@ export function ContactSection({
                 </h2>
               </MaskedHeadline>
               <p className="mt-4 text-sm leading-[1.72] text-[#424752] sm:text-[15px]">
-                Pick the area slowing your team down most—I&apos;ll review it through a
-                business-analysis lens and send back a clear breakdown.
+                Whether you&apos;re a business owner fixing an internal bottleneck or an
+                agency needing a dependable technical partner—pick what&apos;s slowing
+                things down and I&apos;ll send back a plain-English breakdown.
               </p>
 
               {/* What You Receive in Your Free Audit */}
@@ -282,6 +289,27 @@ export function ContactSection({
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Engagement Standards */}
+              <div className="mt-6 space-y-2 border-t border-[#0E1014]/[0.10] pt-5">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#424752] uppercase">
+                  Engagement Standards
+                </p>
+                <ul className="space-y-1.5">
+                  {ENGAGEMENT_STANDARDS.map((standard) => (
+                    <li
+                      key={standard}
+                      className="flex items-center gap-2 text-xs font-medium text-[#0E1014]"
+                    >
+                      <Check
+                        className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                      <span>{standard}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 

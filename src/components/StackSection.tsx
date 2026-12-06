@@ -92,19 +92,19 @@ export function StackSection() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <p className="font-mono text-xs font-medium tracking-[0.1em] text-[#E6482E] uppercase">
-              03 · Capabilities &amp; Implementation Stack
+              03 · Capabilities &amp; Architecture
             </p>
             <MaskedHeadline className="mt-3">
               <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0E1014] sm:text-4xl lg:text-[42px]">
-                What I Solve—And How It&apos;s Engineered
+                What I Solve—And the Stack Behind It
               </h2>
             </MaskedHeadline>
           </div>
           <div className="md:col-span-5">
             <p className="text-sm leading-[1.7] text-[#424752] sm:text-[15px]">
-              Select a capability below to lock its implementation stack in the
-              architecture hub. On desktop, hovering or focusing previews a
-              capability without changing your current selection.
+              Whether you run an operations-heavy business or an agency delivering
+              for clients, select a capability below to inspect the exact tools,
+              guardrails, and verified outcomes behind it.
             </p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export function StackSection() {
         <EditorialReveal index={0} className="mt-10">
           <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#424752] uppercase">
-              Part 1 · What Business Problems I Solve
+              Part 1 · Core Operational Capabilities
             </span>
             <span className="font-mono text-[10px] text-[#424752]">
               Click or press Enter to select · Hover or Tab to preview
@@ -256,7 +256,7 @@ export function StackSection() {
               <div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.09em] uppercase">
                   <span className="text-[#424752]">
-                    Part 2 · How It&apos;s Implemented
+                    Part 2 · How It&apos;s Engineered &amp; Guardrailed
                   </span>
                   <span aria-hidden="true" className="text-[#0E1014]/25">
                     ·

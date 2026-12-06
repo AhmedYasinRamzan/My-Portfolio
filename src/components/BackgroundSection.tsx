@@ -34,23 +34,34 @@ export function BackgroundSection() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <p className="font-mono text-xs font-medium tracking-[0.1em] text-[#E6482E] uppercase">
-              04 · Operational Roots
+              04 · Track Record
             </p>
             <MaskedHeadline className="mt-3">
               <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0E1014] sm:text-4xl lg:text-[42px]">
-                Experience Across Strategy &amp; Systems
+                Experience Across Engineering, Analysis &amp; Ops
               </h2>
             </MaskedHeadline>
           </div>
           <div className="md:col-span-5">
             <p className="text-sm leading-[1.7] text-[#424752] sm:text-[15px]">
-              Hands-on progression across web engineering, lead-generation funnels,
-              digital strategy analysis, and US remote AI automation systems.
+              Hands-on delivery across software engineering, lead-generation
+              operations, digital strategy, and US remote automation systems.
             </p>
           </div>
         </div>
 
         <HairlineRule className="mt-9" />
+
+        {/* Senior-Consultant Positioning Note */}
+        <div className="mt-8 rounded-2xl border border-[#0E1014]/[0.11] border-l-[3px] border-l-[#E6482E] bg-white px-5 py-4 sm:px-7 sm:py-5">
+          <p className="text-sm leading-[1.72] text-[#0E1014] sm:text-[15px]">
+            Most automation builders only connect tools, and most business analysts
+            never ship production code. My background combines software engineering,
+            business analysis, and marketing/lead-gen operations—so every system is
+            designed around commercial reality first and built to hold up in
+            production.
+          </p>
+        </div>
 
         {/* Streamlined Full-Width 4-Role Editorial Experience Timeline with Scroll-Drawn Spine */}
         <div ref={timelineRef} className="relative mt-10 lg:pl-8">

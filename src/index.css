@@ -2,31 +2,26 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Warm Architectural Paper Polarity */
-  --color-paper: #F5F4F0;
-  --color-paper-surface: #FFFFFF;
-  --color-paper-stone: #ECEAE4;
-  --color-ink: #0E1014;
-  --color-graphite: #424752;
-
-  /* Obsidian Dark Ink Polarity */
-  --color-obsidian: #0C0E12;
-  --color-carbon: #14171E;
-  --color-carbon-elevated: #1A1E27;
-  --color-silver: #A1A7B3;
-
-  /* Surgical Accent */
-  --color-vermilion: #E6482E;
+  /* Living Execution Canvas Palette */
+  --color-void: #06070A;
+  --color-surface: #0C0E13;
+  --color-surface-elevated: #12151D;
+  --color-bone: #F3F2EE;
+  --color-muted: #8A909E;
+  --color-signal: #FF4F2B;
+  --color-verified: #22C55E;
 }
 
 @layer base {
   html {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: var(--color-void);
+    color: var(--color-bone);
     font-family: var(--font-sans);
-    scroll-padding-top: 6rem;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   h1,
@@ -39,7 +34,7 @@
   a,
   input,
   textarea {
-    outline-color: var(--color-vermilion);
+    outline-color: var(--color-signal);
   }
 }
 
@@ -47,105 +42,78 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Ultra-subtle static architectural paper micro-grid (zero GPU cost) */
-.paper-grid-bg {
-  background-color: #F5F4F0;
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Living Architectural Dot-Grid Canvas (zero GPU cost) */
+.canvas-dot-grid {
+  background-color: #06070A;
   background-image:
-    linear-gradient(to right, rgba(14, 16, 20, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(14, 16, 20, 0.032) 1px, transparent 1px);
-  background-size: 64px 64px;
+    radial-gradient(circle, rgba(243, 242, 238, 0.085) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-/* Dark Ink architectural grid for showcase chapters */
-.ink-grid-bg {
-  background-color: #0C0E12;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Subtle atmospheric radial depth for hero & terminal chapters */
+.canvas-ambient-top {
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 0%, rgba(255, 79, 43, 0.09), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 80% 20%, rgba(243, 242, 238, 0.04), transparent 70%);
 }
 
-/* Smooth Floating Optical Glass — reserved for floating chrome with 500ms color shift */
-.chrome-glass-light {
-  background-color: rgba(245, 244, 240, 0.78);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(14, 16, 20, 0.09);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 12px 32px rgba(14, 16, 20, 0.07);
+.canvas-ambient-bottom {
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 100%, rgba(34, 197, 94, 0.085), transparent 70%);
 }
 
+/* Floating optical glass reserved strictly for top chrome & toast */
 .chrome-glass-dark {
-  background-color: rgba(14, 17, 23, 0.78);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  background-color: rgba(10, 12, 17, 0.72);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(243, 242, 238, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 14px 36px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 16px 40px rgba(0, 0, 0, 0.55);
 }
 
-/* 60fps CSS-variable Mouse-Tracking Spotlight Hover Layer */
-.spotlight-overlay-light {
-  background: radial-gradient(
-    420px circle at var(--spot-x, -300px) var(--spot-y, -300px),
-    rgba(230, 72, 46, 0.085),
-    transparent 62%
-  );
-}
-
+/* 60fps CSS-variable Mouse Spotlight */
 .spotlight-overlay-dark {
   background: radial-gradient(
-    460px circle at var(--spot-x, -300px) var(--spot-y, -300px),
-    rgba(230, 72, 46, 0.15),
-    rgba(245, 244, 240, 0.04) 40%,
-    transparent 68%
+    520px circle at var(--spot-x, -400px) var(--spot-y, -400px),
+    rgba(255, 79, 43, 0.11),
+    rgba(243, 242, 238, 0.025) 40%,
+    transparent 70%
   );
 }
 
-/* Animated SVG Light Beam Flow (Toolkit Hub & Loader) */
-@keyframes beam-travel {
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.65);
+  }
+}
+
+.signal-pulse-ring {
+  animation: signal-pulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes dash-flow {
   from {
-    stroke-dashoffset: 100;
+    stroke-dashoffset: 24;
   }
   to {
     stroke-dashoffset: 0;
   }
 }
 
-.beam-travel-animate {
-  animation: beam-travel 2.2s linear infinite;
-}
-
-.beam-travel-animate-delayed {
-  animation: beam-travel 2.2s linear 0.7s infinite;
-}
-
-/* Crisp SVG Perimeter Beam Animation (retained for modular BottleneckSearchBar) */
-@keyframes border-beam-dash {
-  from {
-    stroke-dashoffset: 100;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.border-beam-svg-dash {
-  animation: border-beam-dash 4.6s linear infinite;
-}
-
-/* Capabilities Vertical Curtain-Reveal Layer (compositor-only GPU transform) */
-.capability-curtain-front {
-  transform: translateY(0%);
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-.capability-curtain-front.is-revealed {
-  transform: translateY(-102%);
-  pointer-events: none;
+.dash-flow-animate {
+  animation: dash-flow 1.4s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -153,14 +121,9 @@
     scroll-behavior: auto;
   }
 
-  .border-beam-svg-dash,
-  .beam-travel-animate,
-  .beam-travel-animate-delayed {
+  .signal-pulse-ring,
+  .dash-flow-animate {
     animation: none !important;
-  }
-
-  .capability-curtain-front {
-    transition: none !important;
   }
 
   *,

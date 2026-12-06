@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackgroundSection } from './components/BackgroundSection';
+import { CanvasHero } from './components/CanvasHero';
+import { CanvasNavbar } from './components/CanvasNavbar';
 import { CaseStudyDrawer } from './components/CaseStudyDrawer';
-import { ContactSection } from './components/ContactSection';
-import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
-import { HowIOperateSection } from './components/HowIOperateSection';
-import { ScrollWorkflowSpine } from './components/ScrollWorkflowSpine';
-import { StackSection } from './components/StackSection';
-import { SystemsSection } from './components/SystemsSection';
+import { CircuitConnector } from './components/CircuitConnector';
+import { EditorialSystemsSection } from './components/EditorialSystemsSection';
+import { EngageTerminalSection } from './components/EngageTerminalSection';
+import { ProtocolSection } from './components/ProtocolSection';
+import { ScrollDiagnosticEngine } from './components/ScrollDiagnosticEngine';
 import { Toast, type ToastMessage } from './components/Toast';
-import { WorkflowLoader } from './components/WorkflowLoader';
 import {
   PROFILE,
   type CaseStudy,
@@ -70,12 +68,12 @@ export default function App() {
   const handleAuditSimilarSystem = useCallback(
     (study: CaseStudy) => {
       setPrefilledBottleneck(
-        `Interested in auditing a workflow similar to ${study.title}.`
+        `Interested in reviewing a workflow similar to ${study.title}.`
       );
       setPrefilledCaseStudyId(study.id);
       setPrefillNonce((n) => n + 1);
       handleNavigate('#contact');
-      showToast('Case study context pre-filled in Step 1 of your audit.', 'success');
+      showToast('Case study context pre-filled in your review request.', 'success');
     },
     [handleNavigate, showToast]
   );
@@ -110,47 +108,57 @@ export default function App() {
   }, [showToast]);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#F5F4F0] text-[#0E1014]">
-      {/* 1.2s Once-Per-Session Workflow-Completion Loader */}
-      <WorkflowLoader />
+    <div className="canvas-dot-grid relative min-h-screen overflow-x-clip text-[#F3F2EE]">
+      <CanvasNavbar onNavigate={handleNavigate} />
 
-      {/* Polarity-Adaptive Live Scroll-Synced 6-Node Desktop Workflow Spine */}
-      <ScrollWorkflowSpine onNavigate={handleNavigate} />
+      <main>
+        {/* NODE 00 — Full-Viewport Editorial Hero */}
+        <CanvasHero
+          onNavigate={handleNavigate}
+          onCopyEmail={handleCopyEmail}
+          emailCopied={emailCopied}
+        />
 
-      {/* Content wrapper with left clearance on xl so Workflow Spine never overlaps copy/cards */}
-      <div className="relative z-10 xl:pl-32 2xl:pl-0">
-        <Header onNavigate={handleNavigate} />
+        <CircuitConnector
+          fromNode="00"
+          toNode="01"
+          signalLabel="AUDIT BEFORE BUILDING"
+        />
 
-        <main>
-          {/* Chapter 01 — Warm Architectural Paper Hero + Simplified Visual Triage */}
-          <HeroSection
-            onNavigate={handleNavigate}
-            onCopyEmail={handleCopyEmail}
-            emailCopied={emailCopied}
-          />
+        {/* NODE 01 — Apple-Style Scroll-Pinned 3-Way Diagnostic Engine */}
+        <ScrollDiagnosticEngine />
 
-          {/* Note: BottleneckSearchBar.tsx is preserved modularly for future re-installation */}
+        <CircuitConnector
+          fromNode="01"
+          toNode="02"
+          signalLabel="VERIFIED PRODUCTION PROOF"
+        />
 
-          {/* Chapter 02 — Business-First Analysis Interactive Toggle */}
-          <HowIOperateSection />
+        {/* NODE 02 — Duo-Studio Style Editorial Systems Showcase */}
+        <EditorialSystemsSection
+          activeCategory={activeCategory}
+          onSelectCategory={setActiveCategory}
+          onSelectCaseStudy={setSelectedCaseStudy}
+        />
 
-          {/* Chapter 03 — Monumental Dark Ink Systems Showcase */}
-          <SystemsSection
-            activeCategory={activeCategory}
-            onSelectCategory={setActiveCategory}
-            onSelectCaseStudy={setSelectedCaseStudy}
-            onAuditSimilar={handleAuditSimilarSystem}
-          />
+        <CircuitConnector
+          fromNode="02"
+          toNode="03"
+          signalLabel="PROTOCOL & CLIENT OWNERSHIP"
+        />
 
-          {/* Chapter 04 — Interactive Animated Beam Hub Toolkit */}
-          <StackSection />
+        {/* NODE 03 — Working Protocol & Track Record */}
+        <ProtocolSection />
 
-          {/* Chapter 05 — Streamlined 4-Role Editorial Experience Timeline */}
-          <BackgroundSection />
-        </main>
+        <CircuitConnector
+          fromNode="03"
+          toNode="04"
+          signalLabel="WORKFLOW COMPLETE"
+          isFinal
+        />
 
-        {/* Chapter 06 — Warm Paper + Dark Ink Guided 2-Step Free Process Audit */}
-        <ContactSection
+        {/* NODE 04 — Terminal Engage & 2-Step Review Builder */}
+        <EngageTerminalSection
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
           onDownloadCv={handleDownloadCvClick}
@@ -160,9 +168,9 @@ export default function App() {
           prefilledCaseStudyId={prefilledCaseStudyId}
           prefillNonce={prefillNonce}
         />
-      </div>
+      </main>
 
-      {/* Full-Bleed Dual-Polarity Case Study Monograph Modal */}
+      {/* Dark Monograph Case Study Modal */}
       <CaseStudyDrawer
         caseStudy={selectedCaseStudy}
         onSelectCaseStudy={setSelectedCaseStudy}

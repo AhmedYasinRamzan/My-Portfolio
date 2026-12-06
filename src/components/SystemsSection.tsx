@@ -101,17 +101,17 @@ export function SystemsSection({
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-mono text-xs font-medium tracking-[0.1em] text-[#E6482E] uppercase">
-              02 · Production Systems
+              02 · Verified Systems
             </p>
             <MaskedHeadline className="mt-3">
               <h2 className="text-3xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-4xl lg:text-[42px]">
-                Selected Systems &amp; Case Studies
+                Production Systems Built for Real Operations
               </h2>
             </MaskedHeadline>
             <p className="mt-3.5 max-w-[60ch] text-sm leading-relaxed text-[#A1A7B3] sm:text-[15px]">
-              Select any production system to inspect its operational problem,
-              verified architecture flow, and proof metrics—or open the full
-              monograph for node-by-node inspection.
+              Real engagements delivered for business owners and agency teams.
+              Select any system to inspect the operational problem, architecture
+              flow, and verified results—or open the full breakdown.
             </p>
           </div>
 
@@ -163,7 +163,7 @@ export function SystemsSection({
             <div className="lg:col-span-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#A1A7B3] uppercase">
-                  Systems Index · Click to Inspect
+                  Systems Index · Select to Inspect
                 </span>
                 <span className="font-mono text-[10px] text-[#A1A7B3] swiss-tabular">
                   {filteredSystems.length} of {CASE_STUDIES.length} shown
