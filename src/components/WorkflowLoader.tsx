@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Check, Cpu, SearchCheck, Zap } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
@@ -13,6 +13,8 @@ const WORKFLOW_NODES = [
 
 export function WorkflowLoader() {
   const prefersReduced = useReducedMotion();
+  const shouldReduceMotion = Boolean(prefersReduced);
+
   const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -26,18 +28,18 @@ export function WorkflowLoader() {
   });
   const [activeStep, setActiveStep] = useState(0);
 
-  const dismissLoader = () => {
+  const dismissLoader = useCallback(() => {
     try {
       window.sessionStorage.setItem(LOADER_SESSION_KEY, '1');
     } catch {
       // Ignore storage access errors in restricted iframes
     }
     setVisible(false);
-  };
+  }, []);
 
   useEffect(() => {
-    if (prefersReduced) {
-      setVisible(false);
+    if (shouldReduceMotion) {
+      dismissLoader();
       return;
     }
     if (!visible) return;
@@ -67,7 +69,7 @@ export function WorkflowLoader() {
       window.clearTimeout(t4);
       window.removeEventListener('keydown', handleKey);
     };
-  }, [visible, prefersReduced]);
+  }, [visible, shouldReduceMotion, dismissLoader]);
 
   const progressPercent = (activeStep / (WORKFLOW_NODES.length - 1)) * 100;
   const isComplete = activeStep === 3;
@@ -78,11 +80,13 @@ export function WorkflowLoader() {
         <motion.div
           role="status"
           aria-live="polite"
+          aria-busy={!isComplete}
           aria-label="Workflow completion intro animation"
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
             y: -14,
+            pointerEvents: 'none',
             transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] },
           }}
           className="ink-grid-bg fixed inset-0 z-[70] flex flex-col items-center justify-center px-6 text-[#F5F4F0]"
@@ -91,6 +95,7 @@ export function WorkflowLoader() {
           <button
             type="button"
             onClick={dismissLoader}
+            aria-label="Skip workflow intro animation"
             className="absolute top-6 right-6 inline-flex h-9 items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 font-mono text-[11px] font-medium text-[#A1A7B3] transition-colors hover:border-white/35 hover:text-white cursor-pointer"
           >
             Skip

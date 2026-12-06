@@ -94,14 +94,14 @@ export interface AuditPainOption {
 export const PROFILE = {
   name: 'AHMED YASIN RAMZAN',
   statusLabel: 'Available for New Projects',
-  eyebrow: 'AI AUTOMATION STRATEGIST · BUSINESS SYSTEMS ARCHITECT · REMOTE',
+  eyebrow: 'SOFTWARE ENGINEER · BUSINESS ANALYST · AI & AUTOMATION SYSTEMS · REMOTE',
   headline: 'Better Processes. Better Business.',
   subheadline:
-    'Most business automations fail because they speed up broken workflows. I start by analyzing how your operations actually work—removing manual friction first, keeping your team in control of key calls, and building tested AI systems only where they create measurable leverage.',
+    'Most business automations fail because they speed up broken workflows. I start by analyzing how your operations actually work—removing manual friction first, keeping your team in control of key calls, and building tested software, data, and AI systems only where they create measurable leverage.',
   email: 'ahmedyasinkamboh@gmail.com',
   linkedinUrl: 'https://linkedin.com/in/ahmedyasinramzan',
   githubUrl: 'https://github.com/AhmedYasinRamzan',
-  cvPath: '/Ahmed_Yasin_CV_Professional.pdf',
+  cvPath: '/assets/aistudio/AhmedYasinCVProfessional_eff66ce5.pdf',
   cvFileName: 'Ahmed_Yasin_CV_Professional.pdf',
   portraitUrl: '/assets/aistudio/1782385885719_ec9b1b2f.jpg',
   closingHeadline:
@@ -512,9 +512,9 @@ export const EXPERIENCE_ITEMS: ExperienceItem[] = [
     index: '01',
     role: 'IT & Automation Intern',
     company: 'Emlak Realty',
-    locationNote: 'Remote · US · Current',
+    locationNote: 'Remote · US · Oct–Nov 2026',
     description:
-      'Diagnosing operational bottlenecks and shipping tested AI, RAG, CRM, and n8n automation systems that cut manual work and protect high-stakes decisions.',
+      'Diagnosed operational bottlenecks and shipped tested AI, RAG, CRM, and n8n automation systems that cut manual work and protected high-stakes decisions.',
   },
   {
     index: '02',

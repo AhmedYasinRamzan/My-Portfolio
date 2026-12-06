@@ -8,13 +8,18 @@ import {
   Download,
   Github,
   Linkedin,
+  Mail,
   Send,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AUDIT_PAIN_OPTIONS, PROFILE } from '../data/portfolioData';
 import { copyTextToClipboard } from '../lib/clipboard';
 import {
+  formatInquirySummary,
+  isWebhookConfigured,
+  openMailtoDraft,
   submitInquiry,
+  validateInquiryPayload,
   type InquirySubmissionResult,
 } from '../lib/inquirySubmit';
 import {
@@ -68,6 +73,7 @@ export function ContactSection({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [failedSummary, setFailedSummary] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<InquirySubmissionResult | null>(null);
   const [briefCopied, setBriefCopied] = useState(false);
@@ -143,55 +149,71 @@ export function ContactSection({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     setErrorMessage(null);
+    setFailedSummary(null);
 
     const combinedBottleneck = buildCombinedBottleneck();
-    if (!name.trim() || !email.trim()) {
-      setErrorMessage('Please enter your name and work email so I can send your audit.');
-      return;
-    }
+    const payload = {
+      name,
+      email,
+      bottleneck: combinedBottleneck,
+    };
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setErrorMessage('Please enter a valid work email address.');
-      return;
-    }
-
-    if (!combinedBottleneck) {
-      setStep(1);
-      setErrorMessage('Please choose a bottleneck focus area first.');
+    const validationError = validateInquiryPayload(payload);
+    if (validationError) {
+      if (!combinedBottleneck) {
+        setStep(1);
+      }
+      setErrorMessage(validationError);
       return;
     }
 
     setSubmitting(true);
     try {
-      const submission = await submitInquiry({
-        name,
-        email,
-        bottleneck: combinedBottleneck,
-      });
+      const submission = await submitInquiry(payload);
       setResult(submission);
+      setFailedSummary(null);
       onNotify(
         submission.mode === 'webhook'
           ? 'Process audit request sent directly to Ahmed.'
-          : 'Audit brief opened in your mail app—ready to send.'
+          : 'Email draft prepared—send it in your mail app or copy the brief below.'
       );
     } catch {
+      setFailedSummary(formatInquirySummary(payload));
       setErrorMessage(
-        'Could not send automatically. Please copy the email address directly.'
+        'Automatic submission failed. Your brief is preserved below—copy it to send directly or open a pre-filled email draft.'
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleCopyBrief = async () => {
-    if (!result) return;
-    const ok = await copyTextToClipboard(result.formattedSummary);
+  const handleCopyBrief = async (textOverride?: string) => {
+    const summaryText = textOverride ?? result?.formattedSummary ?? failedSummary;
+    if (!summaryText) return;
+    const ok = await copyTextToClipboard(summaryText);
     if (ok) {
       setBriefCopied(true);
       onNotify('Process audit brief copied to clipboard.');
       window.setTimeout(() => setBriefCopied(false), 2000);
+    } else {
+      onNotify(`Could not access clipboard—email ${PROFILE.email} directly.`);
     }
+  };
+
+  const handleOpenMailFallback = () => {
+    const combinedBottleneck = buildCombinedBottleneck();
+    const payload = {
+      name,
+      email,
+      bottleneck: combinedBottleneck,
+    };
+    const mailtoResult = openMailtoDraft(payload);
+    setResult(mailtoResult);
+    setErrorMessage(null);
+    setFailedSummary(null);
+    onNotify('Email draft prepared—send it in your mail app or copy the brief below.');
   };
 
   const handleResetForm = () => {
@@ -202,6 +224,7 @@ export function ContactSection({
     setName('');
     setEmail('');
     setErrorMessage(null);
+    setFailedSummary(null);
     setBriefCopied(false);
   };
 
@@ -324,7 +347,9 @@ export function ContactSection({
                   </h3>
                   <p className="mt-1 text-xs text-[#A1A7B3]">
                     {result
-                      ? 'Audit summary ready'
+                      ? result.mode === 'webhook'
+                        ? 'Audit request sent'
+                        : 'Email draft prepared — send from your mail app'
                       : step === 1
                         ? 'Step 1 of 2 · Tap what is slowing your team down'
                         : 'Step 2 of 2 · Where should I send your audit?'}
@@ -335,8 +360,13 @@ export function ContactSection({
                   <div className="flex items-center gap-1.5" aria-label="Audit form step">
                     <button
                       type="button"
-                      onClick={() => setStep(1)}
-                      className={`h-2 w-8 rounded-full transition-colors duration-300 cursor-pointer ${
+                      disabled={submitting}
+                      onClick={() => {
+                        setErrorMessage(null);
+                        setFailedSummary(null);
+                        setStep(1);
+                      }}
+                      className={`h-2 w-8 rounded-full transition-colors duration-300 disabled:opacity-50 cursor-pointer ${
                         step === 1 ? 'bg-[#E6482E]' : 'bg-emerald-400'
                       }`}
                       aria-label="Go to Step 1"
@@ -352,9 +382,23 @@ export function ContactSection({
 
               {result ? (
                 <div className="mt-6 space-y-4">
-                  <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-4">
-                    <p className="font-mono text-xs font-semibold text-emerald-300 uppercase">
-                      Audit Request Prepared
+                  <div
+                    className={`rounded-xl border p-4 ${
+                      result.mode === 'webhook'
+                        ? 'border-emerald-400/25 bg-emerald-500/10'
+                        : 'border-amber-400/30 bg-amber-500/10'
+                    }`}
+                  >
+                    <p
+                      className={`font-mono text-xs font-semibold uppercase ${
+                        result.mode === 'webhook'
+                          ? 'text-emerald-300'
+                          : 'text-amber-300'
+                      }`}
+                    >
+                      {result.mode === 'webhook'
+                        ? 'Audit Request Sent'
+                        : 'Email Draft Prepared — Not Yet Sent'}
                     </p>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#F5F4F0]">
                       {result.message}
@@ -383,6 +427,17 @@ export function ContactSection({
                         </>
                       )}
                     </button>
+
+                    {result.mode === 'mailto' && (
+                      <button
+                        type="button"
+                        onClick={handleOpenMailFallback}
+                        className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-transparent px-4 text-xs font-semibold text-[#F5F4F0] transition-colors hover:border-white/45 cursor-pointer"
+                      >
+                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Open Mail Draft Again</span>
+                      </button>
+                    )}
 
                     <button
                       type="button"
@@ -525,11 +580,13 @@ export function ContactSection({
                           </span>
                           <button
                             type="button"
+                            disabled={submitting}
                             onClick={() => {
                               setErrorMessage(null);
+                              setFailedSummary(null);
                               setStep(1);
                             }}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#A1A7B3] transition-colors hover:text-[#F5F4F0] cursor-pointer"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#A1A7B3] transition-colors hover:text-[#F5F4F0] disabled:opacity-50 cursor-pointer"
                           >
                             <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                             <span>Edit</span>
@@ -563,10 +620,14 @@ export function ContactSection({
                             name="name"
                             type="text"
                             required
+                            disabled={submitting}
                             value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            onChange={(e) => {
+                              setErrorMessage(null);
+                              setName(e.target.value);
+                            }}
                             placeholder="Jane Cooper"
-                            className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none"
+                            className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none disabled:opacity-60"
                           />
                         </div>
 
@@ -582,21 +643,54 @@ export function ContactSection({
                             name="email"
                             type="email"
                             required
+                            disabled={submitting}
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => {
+                              setErrorMessage(null);
+                              setEmail(e.target.value);
+                            }}
                             placeholder="jane@company.com"
-                            className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none"
+                            className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none disabled:opacity-60"
                           />
                         </div>
                       </div>
 
                       {errorMessage && (
-                        <p
+                        <div
                           role="alert"
-                          className="rounded-xl border border-[#E6482E]/40 bg-[#E6482E]/12 px-3.5 py-2.5 text-xs font-medium text-[#FCA5A5]"
+                          className="space-y-3 rounded-xl border border-[#E6482E]/40 bg-[#E6482E]/12 px-3.5 py-3 text-xs font-medium text-[#FCA5A5]"
                         >
-                          {errorMessage}
-                        </p>
+                          <p>{errorMessage}</p>
+                          {failedSummary && (
+                            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyBrief(failedSummary)}
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#E6482E] px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#F5F4F0] hover:text-[#0E1014] cursor-pointer"
+                              >
+                                {briefCopied ? (
+                                  <>
+                                    <Check className="h-3 w-3" aria-hidden="true" />
+                                    <span>Brief Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3 w-3" aria-hidden="true" />
+                                    <span>Copy Inquiry Brief</span>
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleOpenMailFallback}
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3.5 text-[11px] font-semibold text-[#F5F4F0] transition-colors hover:border-white/45 cursor-pointer"
+                              >
+                                <Mail className="h-3 w-3" aria-hidden="true" />
+                                <span>Open in Mail App</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       )}
 
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -610,7 +704,11 @@ export function ContactSection({
                         >
                           <Send className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
-                            {submitting ? 'Preparing...' : 'Request Free Process Audit'}
+                            {submitting
+                              ? isWebhookConfigured()
+                                ? 'Sending...'
+                                : 'Preparing...'
+                              : 'Request Free Process Audit'}
                           </span>
                         </button>
                       </div>

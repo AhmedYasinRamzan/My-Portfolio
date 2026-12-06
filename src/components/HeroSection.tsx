@@ -158,8 +158,9 @@ export function HeroSection({
               transition={{ duration: 0.5, delay: 0.28, ease: EDITORIAL_EASE }}
               className="mt-4 max-w-[56ch] font-mono text-xs leading-relaxed text-[#424752]"
             >
-              Business-first workflow analysis paired with tested AI &amp; automation
-              systems — anchored in real ROI, clear guardrails, and human oversight.
+              Software engineering, business analysis, and workflow automation — building
+              AI, data, and independent product systems anchored in real ROI and human
+              oversight.
             </motion.p>
 
             {/* Primary & Direct Action Row */}
