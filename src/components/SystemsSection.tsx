@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -32,6 +32,7 @@ export function SystemsSection({
   const [selectedSystemId, setSelectedSystemId] = useState<string>(
     CASE_STUDIES[0].id
   );
+  const projectTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const prefersReduced = useReducedMotion();
 
   const filteredSystems =
@@ -62,6 +63,33 @@ export function SystemsSection({
     }
   };
 
+  const handleProjectTabKeyDown = (
+    idx: number,
+    event: KeyboardEvent<HTMLButtonElement>
+  ) => {
+    const count = filteredSystems.length;
+    if (count === 0) return;
+
+    let nextIdx: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIdx = (idx + 1) % count;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIdx = (idx - 1 + count) % count;
+    } else if (event.key === 'Home') {
+      nextIdx = 0;
+    } else if (event.key === 'End') {
+      nextIdx = count - 1;
+    }
+
+    if (nextIdx === null) return;
+    event.preventDefault();
+    const nextStudy = filteredSystems[nextIdx];
+    if (nextStudy) {
+      setSelectedSystemId(nextStudy.id);
+      projectTabRefs.current[nextIdx]?.focus();
+    }
+  };
+
   return (
     <section
       id="systems"
@@ -87,9 +115,9 @@ export function SystemsSection({
             </p>
           </div>
 
-          {/* Single-Row Dark Carbon Filter Tabs */}
+          {/* Single-Row Dark Carbon Category Filter Group */}
           <div
-            role="tablist"
+            role="group"
             aria-label="Filter systems by category"
             className="flex flex-wrap items-center gap-1 rounded-2xl border border-white/[0.10] bg-[#14171E] p-1.5 sm:rounded-full lg:flex-nowrap lg:shrink-0"
           >
@@ -104,10 +132,9 @@ export function SystemsSection({
                 <button
                   key={category}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => handleCategoryChange(category)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 font-mono text-xs transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 font-mono text-xs transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#E6482E] focus-visible:outline-none whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-[#F5F4F0] font-semibold text-[#0E1014]'
                       : 'text-[#A1A7B3] hover:bg-white/[0.08] hover:text-[#F5F4F0]'
@@ -148,7 +175,7 @@ export function SystemsSection({
                 aria-label="Select a production system to preview"
                 className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1"
               >
-                {filteredSystems.map((study) => {
+                {filteredSystems.map((study, idx) => {
                   const globalIdx =
                     CASE_STUDIES.findIndex((c) => c.id === study.id) + 1;
                   const formattedIdx = `0${globalIdx}`;
@@ -158,12 +185,17 @@ export function SystemsSection({
                   return (
                     <button
                       key={study.id}
+                      ref={(el) => {
+                        projectTabRefs.current[idx] = el;
+                      }}
                       type="button"
                       role="tab"
                       id={`system-tab-${study.id}`}
                       aria-selected={isSelected}
-                      aria-controls={`system-panel-${study.id}`}
+                      aria-controls="systems-preview-panel"
+                      tabIndex={isSelected ? 0 : -1}
                       onClick={() => setSelectedSystemId(study.id)}
+                      onKeyDown={(e) => handleProjectTabKeyDown(idx, e)}
                       className={`group flex min-h-[56px] w-full flex-col justify-between rounded-xl border p-4 text-left transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#E6482E] focus-visible:outline-none cursor-pointer sm:p-5 ${
                         isSelected
                           ? 'border-[#E6482E] bg-[#1A1E27] shadow-[0_14px_34px_rgba(0,0,0,0.38)]'
@@ -242,9 +274,10 @@ export function SystemsSection({
             <div className="lg:col-span-7">
               <div
                 role="tabpanel"
-                id={`system-panel-${activeStudy.id}`}
+                id="systems-preview-panel"
                 aria-labelledby={`system-tab-${activeStudy.id}`}
-                className="overflow-hidden rounded-2xl border border-white/[0.12] bg-[#14171E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.42)] sm:p-7 lg:p-8"
+                tabIndex={0}
+                className="overflow-hidden rounded-2xl border border-white/[0.12] bg-[#14171E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.42)] focus-visible:ring-2 focus-visible:ring-[#E6482E] focus-visible:outline-none sm:p-7 lg:p-8"
               >
                 <AnimatePresence mode="wait">
                   <motion.div

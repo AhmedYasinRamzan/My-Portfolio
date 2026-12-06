@@ -1,4 +1,9 @@
-import { useState, type PointerEvent } from 'react';
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -25,6 +30,7 @@ export function StackSection() {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   // Temporary hover or keyboard-focus preview (clears cleanly on mouse leave / blur)
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const hubTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const prefersReduced = useReducedMotion();
 
   const activeIndex = previewIndex ?? selectedIndex;
@@ -49,6 +55,30 @@ export function StackSection() {
   const handleSelectCapability = (idx: number) => {
     setSelectedIndex(idx);
     setPreviewIndex(null);
+  };
+
+  const handleHubTabKeyDown = (
+    idx: number,
+    event: KeyboardEvent<HTMLButtonElement>
+  ) => {
+    const count = CAPABILITY_PILLARS.length;
+    if (count === 0) return;
+
+    let nextIdx: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIdx = (idx + 1) % count;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIdx = (idx - 1 + count) % count;
+    } else if (event.key === 'Home') {
+      nextIdx = 0;
+    } else if (event.key === 'End') {
+      nextIdx = count - 1;
+    }
+
+    if (nextIdx === null) return;
+    event.preventDefault();
+    handleSelectCapability(nextIdx);
+    hubTabRefs.current[nextIdx]?.focus();
   };
 
   return (
@@ -121,7 +151,10 @@ export function StackSection() {
                   }`}
                 >
                   {/* REAR REVEALED LAYER — Obsidian Dark Ink (In document flow to size card cleanly) */}
-                  <div className="flex h-full min-h-[300px] flex-col justify-between bg-[#0C0E12] p-6 text-[#F5F4F0] sm:p-7">
+                  <div
+                    aria-hidden={!isRevealed}
+                    className="flex h-full min-h-[300px] flex-col justify-between bg-[#0C0E12] p-6 text-[#F5F4F0] sm:p-7"
+                  >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
@@ -250,11 +283,18 @@ export function StackSection() {
                   return (
                     <button
                       key={`hub-tab-${pillar.id}`}
+                      ref={(el) => {
+                        hubTabRefs.current[idx] = el;
+                      }}
                       type="button"
                       role="tab"
+                      id={`beam-hub-tab-${pillar.id}`}
                       aria-selected={isCommitted}
+                      aria-controls="beam-hub-panel"
+                      tabIndex={isCommitted ? 0 : -1}
                       onClick={() => handleSelectCapability(idx)}
-                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 font-mono text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      onKeyDown={(e) => handleHubTabKeyDown(idx, e)}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 font-mono text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#E6482E] focus-visible:outline-none whitespace-nowrap cursor-pointer ${
                         isActiveTab
                           ? 'bg-[#0E1014] text-white shadow-sm'
                           : 'text-[#424752] hover:text-[#0E1014]'
@@ -274,6 +314,13 @@ export function StackSection() {
               </div>
             </div>
 
+            <div
+              role="tabpanel"
+              id="beam-hub-panel"
+              aria-labelledby={`beam-hub-tab-${activePillar.id}`}
+              tabIndex={0}
+              className="rounded-xl focus-visible:ring-2 focus-visible:ring-[#E6482E] focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
             {/* Desktop Synchronized Horizontal Animated Beam Architecture (lg+) */}
             <div className="mt-6 hidden lg:block">
               <AnimatePresence mode="wait">
@@ -404,9 +451,14 @@ export function StackSection() {
                     <p className="mt-2 text-xs leading-relaxed text-[#424752]">
                       {activeStackGroup.outcomeDescription}
                     </p>
-                    <p className="mt-3 border-t border-emerald-700/15 pt-2.5 font-mono text-[10.5px] font-semibold text-emerald-800 uppercase">
-                      Proven via: {activeStackGroup.outcomeMetric}
-                    </p>
+                    <div className="mt-3 border-t border-emerald-700/15 pt-2.5">
+                      <p className="font-mono text-[9.5px] font-semibold tracking-[0.07em] text-emerald-900 uppercase">
+                        Verified Project Examples
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] font-medium leading-relaxed text-emerald-900">
+                        {activeStackGroup.outcomeMetric}
+                      </p>
+                    </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -460,10 +512,16 @@ export function StackSection() {
                 <p className="mt-1.5 text-xs leading-relaxed text-[#424752]">
                   {activeStackGroup.outcomeDescription}
                 </p>
-                <p className="mt-2 font-mono text-[10px] font-semibold text-emerald-800 uppercase">
-                  Proven via: {activeStackGroup.outcomeMetric}
-                </p>
+                <div className="mt-2.5 border-t border-emerald-700/15 pt-2">
+                  <p className="font-mono text-[9.5px] font-semibold tracking-[0.07em] text-emerald-900 uppercase">
+                    Verified Project Examples
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] font-medium leading-relaxed text-emerald-900">
+                    {activeStackGroup.outcomeMetric}
+                  </p>
+                </div>
               </div>
+            </div>
             </div>
           </div>
         </EditorialReveal>

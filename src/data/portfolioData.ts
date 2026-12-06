@@ -593,7 +593,8 @@ export const STACK_GROUPS: StackGroup[] = [
     outcomeTitle: 'Protected Decisions & Clear Visibility',
     outcomeDescription:
       'Replaces ad-hoc guesswork with benchmarked underwriting limits, policy checkpoints, and automated daily reporting.',
-    outcomeMetric: '142-sale benchmark & executive roadmap',
+    outcomeMetric:
+      'Comps Scout (142-sale underwriting benchmark) · Emlak Realty (executive roadmap)',
     items: [
       'Process Auditing',
       'Human-in-the-Loop Gates',
@@ -610,7 +611,8 @@ export const STACK_GROUPS: StackGroup[] = [
     outcomeTitle: 'Eliminates Repetitive Admin',
     outcomeDescription:
       'Replaces manual copy-pasting, duplicate CRM records, and daily status chasing with tested background workflows.',
-    outcomeMetric: '37-node async & deduplicated CRM pipelines',
+    outcomeMetric:
+      'Scraper101 (37-node async n8n) · CRM & Ops Suite (deduplicated GHL webhooks & Frappe reporting)',
     items: [
       'n8n',
       'Apify',
@@ -629,7 +631,8 @@ export const STACK_GROUPS: StackGroup[] = [
     outcomeTitle: 'Grounded AI & Decision-Ready Data',
     outcomeDescription:
       'Stops silent AI guesswork and turns multi-site research into accurate, duplicate-free sheets and internal portals.',
-    outcomeMetric: '18/18 RAG checks · 12.3% → 5.6% error',
+    outcomeMetric:
+      'AI Prompt Builder (18/18 E2E RAG checks) · Comps Scout (12.3% → 5.6% error across 142 sales)',
     items: [
       'n8n',
       'RAG Pipelines',
