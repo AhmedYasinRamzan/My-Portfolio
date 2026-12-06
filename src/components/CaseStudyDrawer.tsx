@@ -149,12 +149,9 @@ export function CaseStudyDrawer({
         </div>
 
         {/* Scrollable 2-Column Dual-Polarity Monograph Body */}
-        <div
-          ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto"
-        >
+        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
           <div className="grid min-h-full grid-cols-1 lg:grid-cols-12">
-            {/* Left Column: Warm Architectural Paper Narrative & Verification Pane */}
+            {/* Left Column: Plain-English Business Story (Problem -> Analysis -> System Made) */}
             <div className="bg-[#F5F4F0] px-5 py-7 text-[#0E1014] sm:px-8 sm:py-9 lg:col-span-5 lg:border-r lg:border-white/10">
               <div className="space-y-8">
                 {/* Title & Specs */}
@@ -180,58 +177,64 @@ export function CaseStudyDrawer({
                   </div>
                 </div>
 
-                {/* 01 / Business Bottleneck */}
+                {/* 01 / The Problem */}
                 <section className="border-t border-[#0E1014]/[0.10] pt-6">
                   <p className="font-mono text-[11px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
-                    01 / Business Bottleneck
+                    01 · The Problem
                   </p>
                   <p className="mt-2.5 text-sm leading-[1.72] text-[#0E1014] sm:text-[15px]">
-                    {caseStudy.bottleneck}
+                    {caseStudy.plainProblem}
                   </p>
                 </section>
 
-                {/* 02 / Strategic Decision */}
+                {/* 02 / How I Analyzed It */}
                 <section className="border-t border-[#0E1014]/[0.10] pt-6">
                   <p className="font-mono text-[11px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
-                    02 / Strategic Decision — Automated vs. Kept Human
+                    02 · How I Analyzed It
+                  </p>
+                  <p className="mt-2.5 text-sm leading-[1.72] text-[#0E1014] sm:text-[15px]">
+                    {caseStudy.howIAnalyzed}
                   </p>
 
                   <div className="mt-4 divide-y divide-[#0E1014]/[0.08] overflow-hidden rounded-xl border border-[#0E1014]/[0.12] bg-white">
                     {caseStudy.strategicDecision.eliminated && (
                       <div className="bg-[#ECEAE4]/55 p-4">
-                        <span className="inline-block rounded-full border border-[#0E1014]/15 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#424752] uppercase">
-                          Eliminated
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#424752] uppercase">
+                          Removed First
                         </span>
-                        <p className="mt-2 text-sm leading-relaxed text-[#424752]">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#424752]">
                           {caseStudy.strategicDecision.eliminated}
                         </p>
                       </div>
                     )}
 
                     <div className="bg-white p-4">
-                      <span className="inline-block rounded-full bg-[#0E1014] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-white uppercase">
+                      <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#0E1014] uppercase">
                         Automated
                       </span>
-                      <p className="mt-2 text-sm leading-relaxed text-[#0E1014]">
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#0E1014]">
                         {caseStudy.strategicDecision.automated}
                       </p>
                     </div>
 
                     <div className="bg-[#FFF5F3] p-4">
-                      <span className="inline-block rounded-full border border-[#E6482E]/35 bg-[#E6482E]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#C6351E] uppercase">
+                      <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#C6351E] uppercase">
                         Kept Human
                       </span>
-                      <p className="mt-2 text-sm leading-relaxed text-[#0E1014]">
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#0E1014]">
                         {caseStudy.strategicDecision.keptHuman}
                       </p>
                     </div>
                   </div>
                 </section>
 
-                {/* 04 / Verification Proof */}
+                {/* 03 / How the System Was Made & Verified */}
                 <section className="border-t border-[#0E1014]/[0.10] pt-6">
                   <p className="font-mono text-[11px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
-                    04 / Verification Proof
+                    03 · How the System Was Made
+                  </p>
+                  <p className="mt-2.5 text-sm leading-[1.72] text-[#0E1014] sm:text-[15px]">
+                    {caseStudy.howItWasMade}
                   </p>
 
                   <div className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#0E1014]/[0.12] bg-[#0E1014]/[0.10] sm:grid-cols-2">
@@ -260,10 +263,10 @@ export function CaseStudyDrawer({
               </div>
             </div>
 
-            {/* Right Column: Dark Obsidian Interactive Architecture Theater */}
+            {/* Right Column: Technical Architecture & Interactive Node Inspector */}
             <div className="ink-grid-bg px-5 py-7 text-[#F5F4F0] sm:px-8 sm:py-9 lg:col-span-7">
               <p className="font-mono text-[11px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
-                03 / Interactive System Architecture
+                04 · Under the Hood — Interactive Architecture
               </p>
               <p className="mt-2.5 max-w-[62ch] text-sm leading-[1.7] text-[#A1A7B3] sm:text-[15px]">
                 {caseStudy.architectureSummary}
@@ -274,7 +277,7 @@ export function CaseStudyDrawer({
                 <SystemDiagramSvg diagramId={caseStudy.diagramId} interactive />
               </div>
 
-              {/* Architectural Highlights */}
+              {/* Deeper Technical Details */}
               <div className="mt-7 border-t border-white/[0.08] pt-6">
                 <p className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#A1A7B3] uppercase">
                   Key Engineering Decisions
@@ -297,7 +300,7 @@ export function CaseStudyDrawer({
           </div>
         </div>
 
-        {/* Sticky Monograph Bottom Action Bar (Desktop & First-Class Mobile) */}
+        {/* Sticky Monograph Bottom Action Bar */}
         <div className="flex items-center justify-between gap-3 border-t border-white/[0.10] bg-[#14171E] px-4 py-3.5 sm:px-6 lg:px-8">
           {/* Mobile Prev/Next Controls */}
           <div className="flex items-center gap-1.5 sm:hidden">
@@ -323,9 +326,8 @@ export function CaseStudyDrawer({
             )}
           </div>
 
-          {/* Desktop Hint */}
           <span className="hidden font-mono text-[11px] text-[#A1A7B3] sm:inline">
-            Use ← / → keys to cycle all {CASE_STUDIES.length} systems · ESC to close
+            Use ← / → keys to browse all {CASE_STUDIES.length} systems · ESC to close
           </span>
 
           <div className="flex items-center gap-2.5">

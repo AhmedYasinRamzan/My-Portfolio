@@ -10,7 +10,9 @@ export interface TriageStep {
 export interface TriageScenario {
   id: string;
   tabLabel: string;
+  shortTabLabel: string;
   contextLine: string;
+  simpleTakeaway: string;
   workflowSummary: {
     eliminateLabel: string;
     automateLabel: string;
@@ -30,6 +32,9 @@ export interface CaseStudy {
   category: Exclude<SystemCategory, 'All'>;
   isFlagship?: boolean;
   summary: string;
+  plainProblem: string;
+  howIAnalyzed: string;
+  howItWasMade: string;
   specs: string[];
   bottleneck: string;
   strategicDecision: {
@@ -55,8 +60,12 @@ export interface ContrastRow {
 }
 
 export interface StackGroup {
+  id: string;
   category: string;
   summary: string;
+  outcomeTitle: string;
+  outcomeDescription: string;
+  outcomeMetric: string;
   items: string[];
 }
 
@@ -74,13 +83,21 @@ export interface EducationItem {
   kind: string;
 }
 
+export interface AuditPainOption {
+  id: string;
+  title: string;
+  subtitle: string;
+  promptSnippet: string;
+  relatedCaseStudyIds: string[];
+}
+
 export const PROFILE = {
   name: 'AHMED YASIN RAMZAN',
   statusLabel: 'Available for New Projects',
   eyebrow: 'AI AUTOMATION STRATEGIST · BUSINESS SYSTEMS ARCHITECT · REMOTE',
   headline: 'Better Processes. Better Business.',
   subheadline:
-    "Most automation freelancers automate whatever you hand them—even broken processes. I audit your operations first, cut what shouldn't exist, keep your team in control of key decisions, and build tested AI systems for the rest.",
+    'Most business automations fail because they speed up broken workflows. I start by analyzing how your operations actually work—removing manual friction first, keeping your team in control of key calls, and building tested AI systems only where they create measurable leverage.',
   email: 'ahmedyasinkamboh@gmail.com',
   linkedinUrl: 'https://linkedin.com/in/ahmedyasinramzan',
   githubUrl: 'https://github.com/AhmedYasinRamzan',
@@ -119,19 +136,22 @@ export const BOTTLENECK_CHIPS: BottleneckChip[] = [
 export const NAV_LINKS = [
   { label: 'How I Operate', href: '#operate' },
   { label: 'Systems', href: '#systems' },
-  { label: 'Stack', href: '#stack' },
-  { label: 'Background', href: '#background' },
+  { label: 'Toolkit', href: '#stack' },
+  { label: 'Experience', href: '#background' },
 ] as const;
 
 export const TRIAGE_SCENARIOS: TriageScenario[] = [
   {
     id: 'knowledge-prompting',
     tabLabel: 'Knowledge & Prompting',
+    shortTabLabel: 'AI & Docs',
     contextLine: 'Turning internal company documentation into reliable, model-ready prompts.',
+    simpleTakeaway:
+      'Instead of letting AI guess when details are missing, the workflow checks company rules first and pauses to ask your team.',
     workflowSummary: {
       eliminateLabel: 'Ad-hoc guessing',
-      automateLabel: 'Policy RAG + JSON',
-      gateLabel: 'needs_info Check',
+      automateLabel: 'Policy Lookup',
+      gateLabel: 'Ask 1–3 Qs',
     },
     steps: [
       {
@@ -157,11 +177,14 @@ export const TRIAGE_SCENARIOS: TriageScenario[] = [
   {
     id: 'high-stakes-analysis',
     tabLabel: 'High-Stakes Analysis',
+    shortTabLabel: 'Valuations',
     contextLine: 'Multi-source property valuation and underwriting workflows with financial exposure.',
+    simpleTakeaway:
+      'Data gathering and guardrails run automatically, while high-stakes pricing always stops for human sign-off before release.',
     workflowSummary: {
-      eliminateLabel: 'Manual tab pulls',
-      automateLabel: '4-Source + Q1–Q3',
-      gateLabel: 'Wait + Approval',
+      eliminateLabel: 'Manual tabs',
+      automateLabel: '4-Source Math',
+      gateLabel: 'Analyst Sign-Off',
     },
     steps: [
       {
@@ -187,11 +210,14 @@ export const TRIAGE_SCENARIOS: TriageScenario[] = [
   {
     id: 'messy-crm-ops',
     tabLabel: 'Messy CRM & Ops',
+    shortTabLabel: 'CRM & Ops',
     contextLine: 'Cleaning up fragmented ticketing, lead pipelines, and daily sales administration.',
+    simpleTakeaway:
+      'Duplicate data entry and status chasing are removed completely so your team spends its time on real client conversations.',
     workflowSummary: {
       eliminateLabel: 'Duplicate entry',
-      automateLabel: 'GHL + Frappe Sync',
-      gateLabel: 'Client Sign-Off',
+      automateLabel: 'Clean Sync',
+      gateLabel: 'Client Calls',
     },
     steps: [
       {
@@ -219,36 +245,36 @@ export const TRIAGE_SCENARIOS: TriageScenario[] = [
 export const OPERATING_PRINCIPLES: OperatingPrinciple[] = [
   {
     number: '01',
-    title: 'Diagnose Before Building',
+    title: 'Understand the Business First',
     description:
-      'Automating a bad workflow just produces mistakes faster. Every engagement starts with mapping the real business bottleneck, unit economics, and failure points.',
+      'Before choosing any software or AI model, I map how work actually moves through your team—where time leaks, where costly errors begin, and which bottlenecks actually affect revenue.',
   },
   {
     number: '02',
-    title: 'Protect Human Judgment',
+    title: 'Simplify Before Automating',
     description:
-      'Not everything belongs to a bot. I design deliberate needs_info and human-in-the-loop gates where context, nuance, or high-stakes sign-off matters.',
+      'Automating an unexamined process only produces friction faster. We cut unnecessary steps, standardize inputs, and separate repeatable rules from decisions that need human context.',
   },
   {
     number: '03',
-    title: 'Engineer for Production',
+    title: 'Protect Judgment & Ship Tested Systems',
     description:
-      "Built with AI and near-zero manual coding, then hardened with deduplication, schema validation, and automated test checks so systems don't break on Monday morning.",
+      'High-stakes calls stay with your team through deliberate human approval gates, while the automated layer is built with validation, deduplication, and automated checks so it holds up on Monday morning.',
   },
 ];
 
 export const CONTRAST_ROWS: ContrastRow[] = [
   {
-    typical: 'Starts with tools ("Let\'s wire up a workflow")',
-    ahmed: 'Starts with business leverage ("Should this step even exist?")',
+    typical: 'Automates existing steps as-is before checking if they are needed',
+    ahmed: 'Audits the business workflow first to cut friction before building',
   },
   {
-    typical: 'Automates end-to-end blindly',
-    ahmed: 'Separates deterministic tasks from human judgment',
+    typical: 'Runs end-to-end blindly without human checkpoints',
+    ahmed: 'Separates repeatable rules from high-stakes human judgment',
   },
   {
-    typical: 'Ships fragile happy-path demos',
-    ahmed: 'Ships tested systems with guardrails, fallbacks, and error handling',
+    typical: 'Stops once the happy path works in a demo',
+    ahmed: 'Ships hardened systems with guardrails, fallbacks, and automated tests',
   },
 ];
 
@@ -267,8 +293,14 @@ export const CASE_STUDIES: CaseStudy[] = [
     category: 'AI & RAG',
     isFlagship: true,
     summary:
-      'Eliminates inconsistent staff AI outputs by checking company policies first and asking 1–3 clarifying questions instead of guessing.',
-    specs: ['13-Node n8n', 'RAG Knowledge Base', '18/18 E2E Checks'],
+      'Stopped inconsistent, off-policy AI drafts by checking company guidelines first and asking 1–3 quick clarifying questions whenever details are missing.',
+    plainProblem:
+      'Team members were pasting partial context into AI tools without checking internal SOPs—leading to inconsistent outputs and silent guesswork whenever key business details were missing.',
+    howIAnalyzed:
+      'By auditing how staff actually used AI day to day, the core issue was clear: the model was not the problem—missing company context and single-shot guessing were. The workflow needed mandatory policy lookup and a built-in pause to ask questions instead of fabricating answers.',
+    howItWasMade:
+      'Built a 13-node n8n RAG system that reads internal PDF, CSV, TXT, and Markdown files into a searchable knowledge base, forces a policy check before drafting, pauses at a clarification gate (1–3 targeted questions) when context is thin, and outputs validated structured prompts for ChatGPT, Gemini, and Claude—backed by 9/9 code-node checks and 18/18 end-to-end checks.',
+    specs: ['13-Node n8n', 'Policy-First RAG', '18/18 E2E Checks'],
     bottleneck:
       'Staff were writing ad-hoc AI prompts without checking internal SOPs or company policies, producing inconsistent outputs and silent hallucinations whenever key business details were missing.',
     strategicDecision: {
@@ -299,11 +331,17 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: 'comps-scout',
     diagramId: 'comps-scout',
-    title: 'Comps Scout — Automated Underwriting Engine',
+    title: 'Comps Scout — Automated Property Underwriting',
     category: 'Data Pipelines',
     summary:
-      'Cut property valuation error from 12.3% to 5.6% across a 142-sale benchmark while keeping a mandatory human sign-off gate before external dispatch.',
-    specs: ['12.3% → 5.6% Error', 'HITL Gate', '19/19 Tests'],
+      'Cut property valuation error from 12.3% to 5.6% across 142 closed sales while keeping mandatory analyst approval before any numbers go out.',
+    plainProblem:
+      'Valuing a single property meant manually cross-checking four separate listing and tax websites inside spreadsheets—taking hours per deal and leaving valuations with a 12.3% average error rate.',
+    howIAnalyzed:
+      'Benchmarking against 142 closed sales showed valuation drift came from inconsistent comparable selection, extreme lot-size outliers, and manual copy-paste—yet unusual properties still needed human judgment before pricing was finalized.',
+    howItWasMade:
+      'Engineered a 37-step n8n underwriting workflow pulling Realtor, Zillow, Redfin, and NY State tax records into Google Sheets with strict math guardrails (3-comp minimums, ±10% adjustment caps, Q1–Q3 median banding), halting at a mandatory human sign-off checkpoint before release—verified with 19/19 passing tests.',
+    specs: ['12.3% → 5.6% Error', 'Human Sign-Off', '19/19 Tests'],
     bottleneck:
       'Manual multi-site research across Realtor, Zillow, Redfin, and NY State tax records consumed hours per property and left high-stakes valuations vulnerable to inconsistent comps and pricing drift.',
     strategicDecision: {
@@ -333,11 +371,17 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: 'scraper101',
     diagramId: 'scraper101',
-    title: 'Scraper101 — Self-Serve Deal Sourcing Pipeline',
+    title: 'Scraper101 — Self-Serve Commercial Deal Sourcing',
     category: 'Data Pipelines',
     summary:
-      'Replaced hours of manual commercial listing research with an automated search portal that enriches missing specs, removes duplicates, and exports clean spreadsheets.',
-    specs: ['37-Node n8n', 'React + TypeScript', 'Apify'],
+      'Replaced hours of manual commercial listing research with a self-serve search portal that uncovers hidden property details and exports duplicate-free spreadsheets.',
+    plainProblem:
+      'Deal analysts spent hours manually clicking through commercial real estate listings because standard search filters hid valid deals whenever key property specs were missing from summary cards.',
+    howIAnalyzed:
+      'Reviewing missed deals revealed a silent operational blind spot: raw listing previews often omit critical numbers that only appear inside full descriptions. Filtering too early threw away qualified opportunities.',
+    howItWasMade:
+      'Built a clean React + TypeScript self-serve search portal connected to a 37-node asynchronous n8n backend using parallel Apify actors, full detail-page enrichment, description text parsing, USPS address deduplication, and automated Google Sheets export so the team reviews clean deals instead of raw tabs.',
+    specs: ['37-Node Async', 'Self-Serve Portal', 'USPS Dedup'],
     bottleneck:
       'Solved a costly blind spot where raw search cards omit key specs and naive filters silently discard valid commercial deals—forcing analysts back into hours of manual listing checks.',
     strategicDecision: {
@@ -371,8 +415,14 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: 'CRM & Internal Operations Suite',
     category: 'Ops & CRM',
     summary:
-      'Removed manual ticket chasing, duplicate CRM leads, and fragmented daily reporting so teams stay focused on client conversations.',
-    specs: ['Frappe', 'GoHighLevel', 'Webhooks'],
+      'Cleared out duplicate CRM leads, manual ticket follow-ups, and scattered daily reporting so the team stays focused on client conversations.',
+    plainProblem:
+      'Disconnected CRM webhooks created duplicate leads, internal requests required constant manual chasing, daily management updates took manual compilation, and client appointment reminders were inconsistent.',
+    howIAnalyzed:
+      'Mapping daily team time exposed a clear boundary: administrative routing, duplicate cleanup, and reminder timing should run invisibly in the background, while every real client conversation must stay 100% human-led.',
+    howItWasMade:
+      'Connected Frappe Helpdesk & Insights for ticketing and automated daily executive digests, hardened GoHighLevel webhooks with deterministic duplicate prevention, integrated Outscraper lead pipelines, and built smart meeting vs. showing reminder workflows.',
+    specs: ['Frappe Ops', 'GoHighLevel Sync', 'Zero Duplicates'],
     bottleneck:
       'Manual ticket chasing, duplicate CRM webhook leads, fragmented daily reporting, and inconsistent client appointment reminders drained team bandwidth every day.',
     strategicDecision: {
@@ -404,8 +454,13 @@ export const CASE_STUDIES: CaseStudy[] = [
 
 export const STACK_GROUPS: StackGroup[] = [
   {
-    category: 'Automation & Orchestration',
-    summary: 'Reliable workflow engines, event routing, and operational backbones.',
+    id: 'orchestration',
+    category: 'Workflow Orchestration',
+    summary: 'Connecting CRMs, webhooks, and multi-step operational backbones cleanly.',
+    outcomeTitle: 'Eliminates Repetitive Admin',
+    outcomeDescription:
+      'Replaces manual copy-pasting, duplicate CRM records, and daily status chasing with reliable background workflows.',
+    outcomeMetric: '37-node async & CRM pipelines',
     items: [
       'n8n',
       'Apify',
@@ -417,8 +472,13 @@ export const STACK_GROUPS: StackGroup[] = [
     ],
   },
   {
-    category: 'AI & Agentic Systems',
-    summary: 'Grounded retrieval, structured contracts, and deliberate human oversight.',
+    id: 'ai-guardrails',
+    category: 'AI & Guardrails',
+    summary: 'Company-grounded knowledge retrieval, strict schemas, and human approval checkpoints.',
+    outcomeTitle: 'Prevents AI Guesswork',
+    outcomeDescription:
+      'Ensures AI checks internal company policies first and pauses to ask your team whenever context is incomplete.',
+    outcomeMetric: '18/18 verified RAG checks',
     items: [
       'RAG Pipelines',
       'Vector Knowledge Bases',
@@ -430,8 +490,13 @@ export const STACK_GROUPS: StackGroup[] = [
     ],
   },
   {
-    category: 'Data & Web',
-    summary: 'Clean interfaces, deterministic parsing, and trustworthy downstream sheets.',
+    id: 'data-interfaces',
+    category: 'Data & Interfaces',
+    summary: 'Self-serve search portals, address deduplication, and clean decision-ready spreadsheets.',
+    outcomeTitle: 'Clean, Decision-Ready Data',
+    outcomeDescription:
+      'Turns messy multi-site research into accurate, duplicate-free sheets and simple internal tools your team actually enjoys using.',
+    outcomeMetric: '12.3% → 5.6% valuation error',
     items: [
       'TypeScript',
       'React',
@@ -487,5 +552,36 @@ export const EDUCATION_ITEMS: EducationItem[] = [
     kind: 'Certification',
     title: 'HubSpot Social Media Certified',
     institution: 'HubSpot Academy',
+  },
+];
+
+export const AUDIT_PAIN_OPTIONS: AuditPainOption[] = [
+  {
+    id: 'crm-admin',
+    title: 'CRM & Manual Admin',
+    subtitle: 'Duplicate leads, manual ticket chasing, or missed follow-ups',
+    promptSnippet: 'CRM duplicates, manual admin handoffs, and follow-up chasing',
+    relatedCaseStudyIds: ['crm-ops-suite'],
+  },
+  {
+    id: 'research-valuation',
+    title: 'Slow Research & Analysis',
+    subtitle: 'Hours spent pulling multi-site data or spreadsheet errors',
+    promptSnippet: 'Slow multi-site data research, enrichment, or underwriting spreadsheets',
+    relatedCaseStudyIds: ['comps-scout', 'scraper101'],
+  },
+  {
+    id: 'team-ai',
+    title: 'Inconsistent Team AI',
+    subtitle: 'AI outputs that ignore company SOPs or guess missing facts',
+    promptSnippet: 'Inconsistent AI outputs that need company policy lookup and guardrails',
+    relatedCaseStudyIds: ['ai-prompt-builder'],
+  },
+  {
+    id: 'ops-visibility',
+    title: 'Scattered Reporting & Ops',
+    subtitle: 'Disconnected tools and manual daily or weekly status updates',
+    promptSnippet: 'Disconnected operational tools and manual daily executive reporting',
+    relatedCaseStudyIds: ['crm-ops-suite'],
   },
 ];

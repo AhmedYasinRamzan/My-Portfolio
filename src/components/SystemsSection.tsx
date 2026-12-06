@@ -10,6 +10,7 @@ import {
   HairlineRule,
   MaskedHeadline,
 } from './ScrollReveal';
+import { SpotlightCard } from './SpotlightCard';
 import { SystemDiagramSvg } from './SystemDiagramSvg';
 
 interface SystemsSectionProps {
@@ -48,9 +49,10 @@ export function SystemsSection({
                 Selected Systems &amp; Case Studies
               </h2>
             </MaskedHeadline>
-            <p className="mt-3.5 max-w-[58ch] text-sm leading-relaxed text-[#A1A7B3] sm:text-[15px]">
-              Open any monograph to step through the business bottleneck, strategic
-              human-vs-automation split, interactive node architecture, and verified results.
+            <p className="mt-3.5 max-w-[60ch] text-sm leading-relaxed text-[#A1A7B3] sm:text-[15px]">
+              Each project follows the same business-first sequence: the operational
+              problem, how I analyzed it, and how the finished system was made. Click any
+              card to inspect the full story and interactive architecture.
             </p>
           </div>
 
@@ -74,10 +76,10 @@ export function SystemsSection({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => onSelectCategory(category)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 font-mono text-xs transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 font-mono text-xs transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-[#F5F4F0] font-semibold text-[#0E1014]'
-                      : 'text-[#A1A7B3] hover:bg-white/[0.07] hover:text-[#F5F4F0]'
+                      : 'text-[#A1A7B3] hover:bg-white/[0.08] hover:text-[#F5F4F0]'
                   }`}
                 >
                   <span>{category}</span>
@@ -96,7 +98,7 @@ export function SystemsSection({
 
         <HairlineRule tone="dark" className="mt-9" />
 
-        {/* Asymmetric Editorial Showcase Grid */}
+        {/* Asymmetric Editorial Showcase Grid with Plain-English Problem -> Analysis -> System Beats */}
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {filteredSystems.map((study, index) => {
             const globalIdx =
@@ -111,97 +113,118 @@ export function SystemsSection({
                   index={index}
                   className="lg:col-span-12"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectCaseStudy(study)}
-                    className="group block w-full rounded-2xl border border-white/[0.12] bg-[#14171E] p-6 text-left transition-[border-color,background-color] duration-200 hover:border-[#E6482E]/70 hover:bg-[#171B24] focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 lg:p-10 cursor-pointer"
+                  <SpotlightCard
+                    tone="dark"
+                    className="rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
                   >
-                    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-                      {/* Left Editorial Narrative */}
-                      <div className="flex flex-col justify-between lg:col-span-6">
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                            <span className="text-[#F5F4F0] swiss-tabular">
-                              {formattedIdx}
-                            </span>
-                            <span aria-hidden="true">/</span>
-                            <span className="font-semibold text-[#E6482E]">
-                              Flagship System
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{study.category}</span>
-                          </div>
-
-                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-150 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white lg:hidden">
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                        </div>
-
-                        <h3 className="mt-5 text-2xl font-bold leading-[1.15] tracking-[-0.02em] text-[#F5F4F0] transition-colors group-hover:text-white sm:text-3xl">
-                          {study.title}
-                        </h3>
-
-                        <p className="mt-4 max-w-[52ch] text-sm leading-[1.7] text-[#A1A7B3] sm:text-[15px]">
-                          {study.summary}
-                        </p>
-
-                        {/* Monumental Proof Pair */}
-                        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
-                          <div>
-                            <p className="font-mono text-2xl font-semibold text-[#F5F4F0] swiss-tabular sm:text-[26px]">
-                              18 / 18
-                            </p>
-                            <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-[#A1A7B3] uppercase">
-                              End-to-End Checks Passing
-                            </p>
-                          </div>
-                          <div className="border-l border-white/[0.08] pl-4">
-                            <p className="font-mono text-2xl font-semibold text-[#E6482E] swiss-tabular sm:text-[26px]">
-                              9 / 9
-                            </p>
-                            <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-[#A1A7B3] uppercase">
-                              Code-Node Checks Verified
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#A1A7B3] swiss-tabular">
-                            {study.specs.map((spec, specIdx) => (
-                              <span
-                                key={spec}
-                                className="inline-flex items-center gap-2 whitespace-nowrap"
-                              >
-                                <span className="text-[#F5F4F0]">{spec}</span>
-                                {specIdx < study.specs.length - 1 && (
-                                  <span aria-hidden="true" className="text-white/25">
-                                    ·
-                                  </span>
-                                )}
+                    <button
+                      type="button"
+                      onClick={() => onSelectCaseStudy(study)}
+                      className="group block w-full p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 lg:p-10 cursor-pointer"
+                    >
+                      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+                        {/* Left Plain-English Narrative */}
+                        <div className="flex flex-col justify-between lg:col-span-6">
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
+                              <span className="text-[#F5F4F0] swiss-tabular">
+                                {formattedIdx}
                               </span>
-                            ))}
+                              <span aria-hidden="true">/</span>
+                              <span className="font-semibold text-[#E6482E]">
+                                Flagship System
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{study.category}</span>
+                            </div>
+
+                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-200 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white lg:hidden">
+                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                            </span>
                           </div>
 
-                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#E6482E] whitespace-nowrap">
-                            <span>Open Monograph</span>
-                            <ArrowUpRight
-                              className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
+                          <h3 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.02em] text-[#F5F4F0] transition-colors group-hover:text-white sm:text-3xl">
+                            {study.title}
+                          </h3>
+
+                          {/* 2-Beat Plain-English Preview */}
+                          <div className="mt-5 space-y-3 border-t border-white/[0.08] pt-4">
+                            <div>
+                              <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                                The Problem
+                              </span>
+                              <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
+                                {study.plainProblem}
+                              </p>
+                            </div>
+                            <div>
+                              <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
+                                How I Analyzed It
+                              </span>
+                              <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
+                                {study.howIAnalyzed}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Monumental Proof Pair */}
+                          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
+                            <div>
+                              <p className="font-mono text-2xl font-semibold text-[#F5F4F0] swiss-tabular sm:text-[26px]">
+                                18 / 18
+                              </p>
+                              <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-[#A1A7B3] uppercase">
+                                End-to-End Checks Passing
+                              </p>
+                            </div>
+                            <div className="border-l border-white/[0.08] pl-4">
+                              <p className="font-mono text-2xl font-semibold text-[#E6482E] swiss-tabular sm:text-[26px]">
+                                9 / 9
+                              </p>
+                              <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-[#A1A7B3] uppercase">
+                                Code-Node Checks Verified
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#A1A7B3] swiss-tabular">
+                              {study.specs.map((spec, specIdx) => (
+                                <span
+                                  key={spec}
+                                  className="inline-flex items-center gap-2 whitespace-nowrap"
+                                >
+                                  <span className="text-[#F5F4F0]">{spec}</span>
+                                  {specIdx < study.specs.length - 1 && (
+                                    <span aria-hidden="true" className="text-white/25">
+                                      ·
+                                    </span>
+                                  )}
+                                </span>
+                              ))}
+                            </div>
+
+                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#E6482E] whitespace-nowrap">
+                              <span>Read Full Case Study</span>
+                              <ArrowUpRight
+                                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Right Live Schematic Preview */}
+                        <div className="lg:col-span-6">
+                          <SystemDiagramSvg
+                            diagramId={study.diagramId}
+                            interactive={false}
+                            compactPreview
+                          />
                         </div>
                       </div>
-
-                      {/* Right Live Schematic Preview */}
-                      <div className="lg:col-span-6">
-                        <SystemDiagramSvg
-                          diagramId={study.diagramId}
-                          interactive={false}
-                          compactPreview
-                        />
-                      </div>
-                    </div>
-                  </button>
+                    </button>
+                  </SpotlightCard>
                 </EditorialReveal>
               );
             }
@@ -214,68 +237,88 @@ export function SystemsSection({
                   index={index}
                   className={isAllView ? 'lg:col-span-7' : 'lg:col-span-6'}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectCaseStudy(study)}
-                    className="group flex h-full w-full flex-col justify-between rounded-2xl border border-white/[0.12] bg-[#14171E] p-6 text-left transition-[border-color,background-color] duration-200 hover:border-[#E6482E]/70 hover:bg-[#171B24] focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
+                  <SpotlightCard
+                    tone="dark"
+                    className="h-full rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                          <span className="text-[#F5F4F0] swiss-tabular">
-                            {formattedIdx}
-                          </span>
-                          <span aria-hidden="true">/</span>
-                          <span>{study.category}</span>
-                        </div>
-                        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-150 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white">
-                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                      </div>
-
-                      {/* Monumental Verified Proof Callout */}
-                      <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-[#E6482E] pl-4">
-                        <span className="font-mono text-3xl font-semibold tracking-[-0.03em] text-[#F5F4F0] swiss-tabular sm:text-4xl">
-                          12.3% → 5.6%
-                        </span>
-                        <span className="font-mono text-[11px] tracking-[0.06em] text-[#E6482E] uppercase">
-                          Valuation Error · 142-Sale Benchmark
-                        </span>
-                      </div>
-
-                      <h3 className="mt-5 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-[24px]">
-                        {study.title}
-                      </h3>
-
-                      <p className="mt-3 text-sm leading-[1.68] text-[#A1A7B3] sm:text-[15px]">
-                        {study.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-8 w-full border-t border-white/[0.08] pt-4">
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 xl:flex-nowrap">
-                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] font-medium text-[#F5F4F0] swiss-tabular">
-                          {study.specs.map((spec, specIdx) => (
-                            <span
-                              key={spec}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                            >
-                              <span>{spec}</span>
-                              {specIdx < study.specs.length - 1 && (
-                                <span aria-hidden="true" className="text-white/25">
-                                  ·
-                                </span>
-                              )}
+                    <button
+                      type="button"
+                      onClick={() => onSelectCaseStudy(study)}
+                      className="group flex h-full w-full flex-col justify-between p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
+                            <span className="text-[#F5F4F0] swiss-tabular">
+                              {formattedIdx}
                             </span>
-                          ))}
+                            <span aria-hidden="true">/</span>
+                            <span>{study.category}</span>
+                          </div>
+                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-200 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white">
+                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                          </span>
                         </div>
 
-                        <span className="font-mono text-[11px] font-semibold text-[#A1A7B3] transition-colors group-hover:text-[#E6482E] whitespace-nowrap shrink-0">
-                          Inspect Monograph →
-                        </span>
+                        {/* Monumental Verified Proof Callout */}
+                        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <span className="font-mono text-3xl font-semibold tracking-[-0.03em] text-[#F5F4F0] swiss-tabular sm:text-4xl">
+                            12.3% → 5.6%
+                          </span>
+                          <span className="font-mono text-[11px] tracking-[0.06em] text-[#E6482E] uppercase">
+                            Valuation Error · 142-Sale Benchmark
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-[24px]">
+                          {study.title}
+                        </h3>
+
+                        <div className="mt-4 space-y-3 border-t border-white/[0.08] pt-4">
+                          <div>
+                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                              The Problem
+                            </span>
+                            <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
+                              {study.plainProblem}
+                            </p>
+                          </div>
+                          <div>
+                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
+                              How I Analyzed It
+                            </span>
+                            <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
+                              {study.howIAnalyzed}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </button>
+
+                      <div className="mt-7 w-full border-t border-white/[0.08] pt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 xl:flex-nowrap">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] font-medium text-[#F5F4F0] swiss-tabular">
+                            {study.specs.map((spec, specIdx) => (
+                              <span
+                                key={spec}
+                                className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                              >
+                                <span>{spec}</span>
+                                {specIdx < study.specs.length - 1 && (
+                                  <span aria-hidden="true" className="text-white/25">
+                                    ·
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+
+                          <span className="font-mono text-[11px] font-semibold text-[#A1A7B3] transition-colors group-hover:text-[#E6482E] whitespace-nowrap shrink-0">
+                            Read Case Study →
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  </SpotlightCard>
                 </EditorialReveal>
               );
             }
@@ -288,67 +331,87 @@ export function SystemsSection({
                   index={index}
                   className={isAllView ? 'lg:col-span-5' : 'lg:col-span-6'}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectCaseStudy(study)}
-                    className="group flex h-full w-full flex-col justify-between rounded-2xl border border-white/[0.12] bg-[#14171E] p-6 text-left transition-[border-color,background-color] duration-200 hover:border-[#E6482E]/70 hover:bg-[#171B24] focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
+                  <SpotlightCard
+                    tone="dark"
+                    className="h-full rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                          <span className="text-[#F5F4F0] swiss-tabular">
-                            {formattedIdx}
-                          </span>
-                          <span aria-hidden="true">/</span>
-                          <span>{study.category}</span>
-                        </div>
-                        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-150 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white">
-                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                      </div>
-
-                      <div className="mt-6 inline-flex items-baseline gap-2.5 border-l-2 border-white/25 pl-4">
-                        <span className="font-mono text-2xl font-semibold text-[#F5F4F0] swiss-tabular sm:text-3xl">
-                          37 Nodes
-                        </span>
-                        <span className="font-mono text-[11px] tracking-[0.06em] text-[#A1A7B3] uppercase">
-                          Async + Polling Hooks
-                        </span>
-                      </div>
-
-                      <h3 className="mt-5 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-[22px]">
-                        {study.title}
-                      </h3>
-
-                      <p className="mt-3 text-sm leading-[1.68] text-[#A1A7B3] sm:text-[15px]">
-                        {study.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-8 w-full border-t border-white/[0.08] pt-4">
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] font-medium text-[#F5F4F0] swiss-tabular">
-                          {study.specs.map((spec, specIdx) => (
-                            <span
-                              key={spec}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                            >
-                              <span>{spec}</span>
-                              {specIdx < study.specs.length - 1 && (
-                                <span aria-hidden="true" className="text-white/25">
-                                  ·
-                                </span>
-                              )}
+                    <button
+                      type="button"
+                      onClick={() => onSelectCaseStudy(study)}
+                      className="group flex h-full w-full flex-col justify-between p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
+                            <span className="text-[#F5F4F0] swiss-tabular">
+                              {formattedIdx}
                             </span>
-                          ))}
+                            <span aria-hidden="true">/</span>
+                            <span>{study.category}</span>
+                          </div>
+                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-200 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white">
+                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                          </span>
                         </div>
 
-                        <span className="font-mono text-[11px] font-semibold text-[#A1A7B3] transition-colors group-hover:text-[#E6482E] whitespace-nowrap shrink-0">
-                          Inspect Monograph →
-                        </span>
+                        <div className="mt-5 flex flex-wrap items-baseline gap-2.5">
+                          <span className="font-mono text-2xl font-semibold text-[#F5F4F0] swiss-tabular sm:text-3xl">
+                            37-Step Engine
+                          </span>
+                          <span className="font-mono text-[11px] tracking-[0.06em] text-[#A1A7B3] uppercase">
+                            Self-Serve Portal
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-[22px]">
+                          {study.title}
+                        </h3>
+
+                        <div className="mt-4 space-y-3 border-t border-white/[0.08] pt-4">
+                          <div>
+                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                              The Problem
+                            </span>
+                            <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
+                              {study.plainProblem}
+                            </p>
+                          </div>
+                          <div>
+                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
+                              How I Analyzed It
+                            </span>
+                            <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
+                              {study.howIAnalyzed}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </button>
+
+                      <div className="mt-7 w-full border-t border-white/[0.08] pt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] font-medium text-[#F5F4F0] swiss-tabular">
+                            {study.specs.map((spec, specIdx) => (
+                              <span
+                                key={spec}
+                                className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                              >
+                                <span>{spec}</span>
+                                {specIdx < study.specs.length - 1 && (
+                                  <span aria-hidden="true" className="text-white/25">
+                                    ·
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+
+                          <span className="font-mono text-[11px] font-semibold text-[#A1A7B3] transition-colors group-hover:text-[#E6482E] whitespace-nowrap shrink-0">
+                            Read Case Study →
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  </SpotlightCard>
                 </EditorialReveal>
               );
             }
@@ -360,57 +423,74 @@ export function SystemsSection({
                 index={index}
                 className="lg:col-span-12"
               >
-                <button
-                  type="button"
-                  onClick={() => onSelectCaseStudy(study)}
-                  className="group block w-full rounded-2xl border border-white/[0.12] bg-[#14171E] p-6 text-left transition-[border-color,background-color] duration-200 hover:border-[#E6482E]/70 hover:bg-[#171B24] focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
+                <SpotlightCard
+                  tone="dark"
+                  className="rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
                 >
-                  <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
-                    <div className="lg:col-span-7">
-                      <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                        <span className="text-[#F5F4F0] swiss-tabular">
-                          {formattedIdx}
-                        </span>
-                        <span aria-hidden="true">/</span>
-                        <span>{study.category}</span>
-                      </div>
-                      <h3 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-2xl">
-                        {study.title}
-                      </h3>
-                      <p className="mt-2.5 max-w-[60ch] text-sm leading-[1.68] text-[#A1A7B3] sm:text-[15px]">
-                        {study.summary}
-                      </p>
-                    </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCaseStudy(study)}
+                    className="group block w-full p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
+                  >
+                    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10">
+                      <div className="lg:col-span-7">
+                        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
+                          <span className="text-[#F5F4F0] swiss-tabular">
+                            {formattedIdx}
+                          </span>
+                          <span aria-hidden="true">/</span>
+                          <span>{study.category}</span>
+                        </div>
+                        <h3 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-2xl">
+                          {study.title}
+                        </h3>
 
-                    <div className="flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-                      <div className="grid grid-cols-2 gap-3">
-                        {study.verificationMetrics.slice(0, 4).map((m) => (
-                          <div key={m.label}>
-                            <p className="font-mono text-[9.5px] tracking-[0.06em] text-[#A1A7B3] uppercase">
-                              {m.label}
-                            </p>
-                            <p className="mt-0.5 font-mono text-xs font-semibold text-[#F5F4F0]">
-                              {m.value}
+                        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-white/[0.08] pt-4 sm:grid-cols-2">
+                          <div>
+                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                              The Problem
+                            </span>
+                            <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
+                              {study.plainProblem}
                             </p>
                           </div>
-                        ))}
+                          <div>
+                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
+                              How I Analyzed It
+                            </span>
+                            <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
+                              {study.howIAnalyzed}
+                            </p>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-white/[0.08] pt-3">
-                        <span className="font-mono text-[11px] text-[#A1A7B3]">
-                          {study.specs.join(' · ')}
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#E6482E] whitespace-nowrap">
-                          <span>Inspect Monograph</span>
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                            aria-hidden="true"
-                          />
-                        </span>
+                      <div className="flex h-full flex-col justify-between gap-4 border-t border-white/[0.08] pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+                        <div>
+                          <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#A1A7B3] uppercase">
+                            How the System Was Made
+                          </span>
+                          <p className="mt-1.5 text-sm leading-[1.65] text-[#F5F4F0]">
+                            {study.howItWasMade}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-between border-t border-white/[0.08] pt-3.5">
+                          <span className="font-mono text-[11px] text-[#A1A7B3]">
+                            {study.specs.join(' · ')}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#E6482E] whitespace-nowrap">
+                            <span>Read Case Study</span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </button>
+                  </button>
+                </SpotlightCard>
               </EditorialReveal>
             );
           })}

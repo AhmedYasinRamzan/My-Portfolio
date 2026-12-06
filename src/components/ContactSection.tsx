@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
@@ -8,7 +10,8 @@ import {
   Linkedin,
   Send,
 } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AUDIT_PAIN_OPTIONS, PROFILE } from '../data/portfolioData';
 import { copyTextToClipboard } from '../lib/clipboard';
 import {
   submitInquiry,
@@ -27,8 +30,27 @@ interface ContactSectionProps {
   cvDownloading: boolean;
   onNotify: (message: string) => void;
   prefilledBottleneck: string;
+  prefilledCaseStudyId: string | null;
   prefillNonce: number;
 }
+
+const AUDIT_DELIVERABLES = [
+  {
+    num: '01',
+    title: 'Workflow Friction Map',
+    detail: 'Identify where manual hours and avoidable errors actually originate.',
+  },
+  {
+    num: '02',
+    title: 'Cut vs. Automate Split',
+    detail: 'Clear breakdown of what to remove, automate, and keep human-led.',
+  },
+  {
+    num: '03',
+    title: 'Practical Next Steps',
+    detail: 'A concrete, no-obligation blueprint tailored to your current stack.',
+  },
+] as const;
 
 export function ContactSection({
   onCopyEmail,
@@ -37,11 +59,14 @@ export function ContactSection({
   cvDownloading,
   onNotify,
   prefilledBottleneck,
+  prefilledCaseStudyId,
   prefillNonce,
 }: ContactSectionProps) {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [selectedPainIds, setSelectedPainIds] = useState<string[]>([]);
+  const [customNote, setCustomNote] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [bottleneck, setBottleneck] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<InquirySubmissionResult | null>(null);
@@ -49,36 +74,80 @@ export function ContactSection({
   const [justPrefilled, setJustPrefilled] = useState(false);
 
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     if (prefillNonce === 0 || !prefilledBottleneck.trim()) return;
     setResult(null);
     setErrorMessage(null);
-    setBottleneck(prefilledBottleneck.trim());
-    setJustPrefilled(true);
+    setCustomNote(prefilledBottleneck.trim());
 
-    const focusTimer = window.setTimeout(() => {
-      nameInputRef.current?.focus({ preventScroll: true });
-    }, 450);
+    if (prefilledCaseStudyId) {
+      const matched = AUDIT_PAIN_OPTIONS.filter((opt) =>
+        opt.relatedCaseStudyIds.includes(prefilledCaseStudyId)
+      ).map((opt) => opt.id);
+      if (matched.length > 0) {
+        setSelectedPainIds(matched);
+      }
+    }
+
+    setStep(1);
+    setJustPrefilled(true);
 
     const clearHighlight = window.setTimeout(() => {
       setJustPrefilled(false);
-    }, 2400);
+    }, 2600);
 
     return () => {
-      window.clearTimeout(focusTimer);
       window.clearTimeout(clearHighlight);
     };
-  }, [prefilledBottleneck, prefillNonce]);
+  }, [prefilledBottleneck, prefilledCaseStudyId, prefillNonce]);
+
+  const togglePainOption = (id: string) => {
+    setErrorMessage(null);
+    setSelectedPainIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const selectedOptions = AUDIT_PAIN_OPTIONS.filter((opt) =>
+    selectedPainIds.includes(opt.id)
+  );
+
+  const buildCombinedBottleneck = (): string => {
+    const parts: string[] = [];
+    if (selectedOptions.length > 0) {
+      parts.push(
+        `Focus areas: ${selectedOptions.map((o) => o.title).join(', ')}.`
+      );
+    }
+    if (customNote.trim()) {
+      parts.push(customNote.trim());
+    }
+    return parts.join(' ');
+  };
+
+  const handleContinueToStep2 = () => {
+    setErrorMessage(null);
+    if (selectedPainIds.length === 0 && !customNote.trim()) {
+      setErrorMessage(
+        'Pick at least one focus area above or add a short note about your workflow.'
+      );
+      return;
+    }
+    setStep(2);
+    window.setTimeout(() => {
+      nameInputRef.current?.focus({ preventScroll: true });
+    }, 180);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage(null);
 
-    if (!name.trim() || !email.trim() || !bottleneck.trim()) {
-      setErrorMessage(
-        'Please fill in your name, work email, and the manual process you want audited.'
-      );
+    const combinedBottleneck = buildCombinedBottleneck();
+    if (!name.trim() || !email.trim()) {
+      setErrorMessage('Please enter your name and work email so I can send your audit.');
       return;
     }
 
@@ -87,9 +156,19 @@ export function ContactSection({
       return;
     }
 
+    if (!combinedBottleneck) {
+      setStep(1);
+      setErrorMessage('Please choose a bottleneck focus area first.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const submission = await submitInquiry({ name, email, bottleneck });
+      const submission = await submitInquiry({
+        name,
+        email,
+        bottleneck: combinedBottleneck,
+      });
       setResult(submission);
       onNotify(
         submission.mode === 'webhook'
@@ -117,9 +196,11 @@ export function ContactSection({
 
   const handleResetForm = () => {
     setResult(null);
+    setStep(1);
+    setSelectedPainIds([]);
+    setCustomNote('');
     setName('');
     setEmail('');
-    setBottleneck('');
     setErrorMessage(null);
     setBriefCopied(false);
   };
@@ -132,26 +213,47 @@ export function ContactSection({
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Warm Paper Closing Thesis + Balanced 2x2 Direct Action Grid */}
-          <div className="flex flex-col justify-between lg:col-span-6">
+          {/* Left Column: Closing Thesis + Audit Deliverables + Direct Action Grid */}
+          <div className="flex flex-col justify-between lg:col-span-5">
             <div>
               <p className="font-mono text-xs font-medium tracking-[0.1em] text-[#E6482E] uppercase">
                 05 · Free Process Audit
               </p>
               <MaskedHeadline className="mt-4">
-                <h2 className="text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-[#0E1014] sm:text-4xl lg:text-[40px]">
+                <h2 className="text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-[#0E1014] sm:text-4xl">
                   &ldquo;{PROFILE.closingHeadline}&rdquo;
                 </h2>
               </MaskedHeadline>
-              <p className="mt-5 max-w-[50ch] text-sm leading-[1.72] text-[#424752] sm:text-[15px]">
-                Tell me which manual workflow is slowing your team down. I&apos;ll map
-                what should be eliminated, what belongs in a tested AI pipeline, and
-                where your team should keep final sign-off.
+              <p className="mt-4 text-sm leading-[1.72] text-[#424752] sm:text-[15px]">
+                Pick the area slowing your team down most—I&apos;ll review it through a
+                business-analysis lens and send back a clear breakdown.
               </p>
+
+              {/* What You Receive in Your Free Audit */}
+              <div className="mt-7 space-y-3 border-t border-[#0E1014]/[0.10] pt-6">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#424752] uppercase">
+                  What You Receive
+                </p>
+                {AUDIT_DELIVERABLES.map((item) => (
+                  <div key={item.num} className="flex items-start gap-3">
+                    <span className="mt-0.5 font-mono text-xs font-semibold text-[#E6482E] swiss-tabular">
+                      {item.num}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-[#0E1014]">
+                        {item.title}
+                      </p>
+                      <p className="text-xs leading-relaxed text-[#424752]">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Direct Action Grid (Balanced 2x2) */}
-            <div className="mt-10 space-y-4">
+            <div className="mt-9 space-y-4">
               <p className="font-mono text-xs text-[#424752]">
                 Direct email:{' '}
                 <span className="font-semibold text-[#0E1014]">{PROFILE.email}</span>
@@ -161,7 +263,7 @@ export function ContactSection({
                 <button
                   type="button"
                   onClick={() => void onCopyEmail()}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0E1014] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#E6482E] whitespace-nowrap cursor-pointer"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0E1014] px-5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E6482E] whitespace-nowrap cursor-pointer"
                 >
                   {emailCopied ? (
                     <>
@@ -180,7 +282,7 @@ export function ContactSection({
                   type="button"
                   onClick={() => void onDownloadCv()}
                   disabled={cvDownloading}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#0E1014]/15 bg-white px-5 text-xs font-semibold text-[#0E1014] transition-colors hover:border-[#0E1014] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#0E1014]/15 bg-white px-5 text-xs font-semibold text-[#0E1014] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0E1014] disabled:opacity-60 whitespace-nowrap cursor-pointer"
                 >
                   <Download className="h-4 w-4 shrink-0 text-[#424752]" aria-hidden="true" />
                   <span>{cvDownloading ? 'Checking PDF...' : 'Download Profile / CV'}</span>
@@ -190,7 +292,7 @@ export function ContactSection({
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#0E1014]/15 bg-white px-4 text-xs font-semibold text-[#0E1014] transition-colors hover:border-[#0E1014] hover:text-[#E6482E] whitespace-nowrap"
+                  className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#0E1014]/15 bg-white px-4 text-xs font-semibold text-[#0E1014] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0E1014] hover:text-[#E6482E] whitespace-nowrap"
                 >
                   <Linkedin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>LinkedIn</span>
@@ -201,7 +303,7 @@ export function ContactSection({
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#0E1014]/15 bg-white px-4 text-xs font-semibold text-[#0E1014] transition-colors hover:border-[#0E1014] hover:text-[#E6482E] whitespace-nowrap"
+                  className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#0E1014]/15 bg-white px-4 text-xs font-semibold text-[#0E1014] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0E1014] hover:text-[#E6482E] whitespace-nowrap"
                 >
                   <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>GitHub</span>
@@ -211,16 +313,41 @@ export function ContactSection({
             </div>
           </div>
 
-          {/* Right Column: High-Contrast Dark Ink Process Audit Conversion Card */}
-          <EditorialReveal index={1} className="lg:col-span-6">
-            <div className="rounded-2xl border border-[#0E1014] bg-[#0C0E12] p-6 text-[#F5F4F0] shadow-[0_24px_60px_rgba(14,16,20,0.16)] sm:p-8 lg:p-9">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.10] pb-4">
-                <h3 className="font-mono text-xs font-semibold tracking-[0.09em] text-[#F5F4F0] uppercase">
-                  Request a Free Process Audit
-                </h3>
-                <span className="font-mono text-[11px] text-[#A1A7B3]">
-                  No-obligation diagnosis
-                </span>
+          {/* Right Column: Dark Ink Guided 2-Step Free Process Audit Builder */}
+          <EditorialReveal index={1} className="lg:col-span-7">
+            <div className="rounded-2xl border border-[#0E1014] bg-[#0C0E12] p-6 text-[#F5F4F0] shadow-[0_24px_60px_rgba(14,16,20,0.18)] sm:p-8 lg:p-9">
+              {/* Top Step Progress Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.10] pb-4">
+                <div>
+                  <h3 className="font-mono text-xs font-semibold tracking-[0.09em] text-[#F5F4F0] uppercase">
+                    Guided Free Process Audit
+                  </h3>
+                  <p className="mt-1 text-xs text-[#A1A7B3]">
+                    {result
+                      ? 'Audit summary ready'
+                      : step === 1
+                        ? 'Step 1 of 2 · Tap what is slowing your team down'
+                        : 'Step 2 of 2 · Where should I send your audit?'}
+                  </p>
+                </div>
+
+                {!result && (
+                  <div className="flex items-center gap-1.5" aria-label="Audit form step">
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className={`h-2 w-8 rounded-full transition-colors duration-300 cursor-pointer ${
+                        step === 1 ? 'bg-[#E6482E]' : 'bg-emerald-400'
+                      }`}
+                      aria-label="Go to Step 1"
+                    />
+                    <span
+                      className={`h-2 w-8 rounded-full transition-colors duration-300 ${
+                        step === 2 ? 'bg-[#E6482E]' : 'bg-white/15'
+                      }`}
+                    />
+                  </div>
+                )}
               </div>
 
               {result ? (
@@ -242,7 +369,7 @@ export function ContactSection({
                     <button
                       type="button"
                       onClick={() => void handleCopyBrief()}
-                      className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E6482E] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#F5F4F0] hover:text-[#0E1014] cursor-pointer"
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#E6482E] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#F5F4F0] hover:text-[#0E1014] cursor-pointer"
                     >
                       {briefCopied ? (
                         <>
@@ -260,108 +387,236 @@ export function ContactSection({
                     <button
                       type="button"
                       onClick={handleResetForm}
-                      className="inline-flex h-10 items-center rounded-full border border-white/15 bg-transparent px-4 text-xs font-semibold text-[#F5F4F0] transition-colors hover:border-white/45 cursor-pointer"
+                      className="inline-flex h-11 items-center rounded-full border border-white/15 bg-transparent px-4 text-xs font-semibold text-[#F5F4F0] transition-colors hover:border-white/45 cursor-pointer"
                     >
-                      Submit Another Process
+                      Start Another Audit
                     </button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="inquiry-name"
-                        className="block font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase"
-                      >
-                        Your Name
-                      </label>
-                      <input
-                        ref={nameInputRef}
-                        id="inquiry-name"
-                        name="name"
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Jane Cooper"
-                        className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none"
-                      />
-                    </div>
+                <AnimatePresence mode="wait">
+                  {step === 1 ? (
+                    <motion.div
+                      key="audit-step-1"
+                      initial={prefersReduced ? false : { opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={prefersReduced ? undefined : { opacity: 0, x: -10 }}
+                      transition={{ duration: 0.22 }}
+                      className="mt-6 space-y-5"
+                    >
+                      {/* 4 Clickable Pain Cards */}
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase">
+                            Select one or more focus areas
+                          </span>
+                          {justPrefilled && (
+                            <span className="font-mono text-[10px] font-semibold text-[#E6482E]">
+                              Pre-filled from case study
+                            </span>
+                          )}
+                        </div>
 
-                    <div>
-                      <label
-                        htmlFor="inquiry-email"
-                        className="block font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase"
-                      >
-                        Work Email
-                      </label>
-                      <input
-                        id="inquiry-email"
-                        name="email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="jane@company.com"
-                        className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none"
-                      />
-                    </div>
-                  </div>
+                        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {AUDIT_PAIN_OPTIONS.map((option) => {
+                            const selected = selectedPainIds.includes(option.id);
+                            return (
+                              <button
+                                key={option.id}
+                                type="button"
+                                onClick={() => togglePainOption(option.id)}
+                                aria-pressed={selected}
+                                className={`flex min-h-[84px] flex-col justify-between rounded-xl border p-4 text-left transition-all duration-200 cursor-pointer ${
+                                  selected
+                                    ? 'border-[#E6482E] bg-[#E6482E]/14 shadow-[0_0_0_1px_rgba(230,72,46,0.35)]'
+                                    : 'border-white/[0.11] bg-[#14171E] hover:border-white/30 hover:bg-[#191D26]'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-sm font-bold text-[#F5F4F0]">
+                                    {option.title}
+                                  </span>
+                                  <span
+                                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                                      selected
+                                        ? 'border-[#E6482E] bg-[#E6482E] text-white'
+                                        : 'border-white/25 bg-transparent'
+                                    }`}
+                                  >
+                                    {selected && (
+                                      <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+                                    )}
+                                  </span>
+                                </div>
+                                <p className="mt-1.5 text-xs leading-relaxed text-[#A1A7B3]">
+                                  {option.subtitle}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="inquiry-bottleneck"
-                        className="block font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase"
-                      >
-                        What manual process is costing your team the most time right now?
-                      </label>
-                      {justPrefilled && (
-                        <span className="font-mono text-[10px] font-semibold text-[#E6482E] whitespace-nowrap">
-                          Prefilled
-                        </span>
+                      {/* Optional Quick Context Field */}
+                      <div>
+                        <label
+                          htmlFor="audit-custom-note"
+                          className="block font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase"
+                        >
+                          Optional quick context
+                        </label>
+                        <textarea
+                          id="audit-custom-note"
+                          rows={2}
+                          value={customNote}
+                          onChange={(e) => {
+                            setErrorMessage(null);
+                            setCustomNote(e.target.value);
+                          }}
+                          placeholder="e.g., Roughly 10 hours a week spent cleaning CRM leads and preparing daily sheets..."
+                          className="mt-1.5 w-full resize-none rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 py-2.5 text-sm leading-relaxed text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none"
+                        />
+                      </div>
+
+                      {errorMessage && (
+                        <p
+                          role="alert"
+                          className="rounded-xl border border-[#E6482E]/40 bg-[#E6482E]/12 px-3.5 py-2.5 text-xs font-medium text-[#FCA5A5]"
+                        >
+                          {errorMessage}
+                        </p>
                       )}
-                    </div>
-                    <textarea
-                      id="inquiry-bottleneck"
-                      name="bottleneck"
-                      rows={4}
-                      required
-                      value={bottleneck}
-                      onChange={(e) => setBottleneck(e.target.value)}
-                      placeholder="e.g., Duplicate leads in CRM, hours spent pulling comps across portals, or inconsistent AI drafts..."
-                      className={`mt-1.5 w-full resize-y rounded-xl border bg-[#14171E] px-3.5 py-3 text-sm leading-relaxed text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none ${
-                        justPrefilled
-                          ? 'border-[#E6482E] ring-2 ring-[#E6482E]/25'
-                          : 'border-white/[0.12]'
-                      }`}
-                    />
-                  </div>
 
-                  {errorMessage && (
-                    <p
-                      role="alert"
-                      className="rounded-xl border border-[#E6482E]/40 bg-[#E6482E]/12 px-3.5 py-2.5 text-xs font-medium text-[#FCA5A5]"
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <span className="font-mono text-[11px] text-[#A1A7B3]">
+                          {selectedPainIds.length > 0
+                            ? `${selectedPainIds.length} focus area${selectedPainIds.length > 1 ? 's' : ''} selected`
+                            : 'Takes under 30 seconds'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleContinueToStep2}
+                          className="group inline-flex h-11 items-center gap-2 rounded-full bg-[#E6482E] px-6 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5F4F0] hover:text-[#0E1014] whitespace-nowrap cursor-pointer"
+                        >
+                          <span>Continue to Step 2</span>
+                          <ArrowRight
+                            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.form
+                      key="audit-step-2"
+                      onSubmit={handleSubmit}
+                      noValidate
+                      initial={prefersReduced ? false : { opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={prefersReduced ? undefined : { opacity: 0, x: 10 }}
+                      transition={{ duration: 0.22 }}
+                      className="mt-6 space-y-5"
                     >
-                      {errorMessage}
-                    </p>
+                      {/* Live Summary of Step 1 Selection */}
+                      <div className="rounded-xl border border-white/[0.10] bg-[#14171E] p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                            Your Audit Focus
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setErrorMessage(null);
+                              setStep(1);
+                            }}
+                            className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#A1A7B3] transition-colors hover:text-[#F5F4F0] cursor-pointer"
+                          >
+                            <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                        </div>
+
+                        {selectedOptions.length > 0 && (
+                          <p className="mt-2 text-sm font-semibold text-[#F5F4F0]">
+                            {selectedOptions.map((o) => o.title).join(' · ')}
+                          </p>
+                        )}
+                        {customNote.trim() && (
+                          <p className="mt-1 text-xs leading-relaxed text-[#A1A7B3]">
+                            {customNote.trim()}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Name & Work Email */}
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="inquiry-name"
+                            className="block font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase"
+                          >
+                            Your Name
+                          </label>
+                          <input
+                            ref={nameInputRef}
+                            id="inquiry-name"
+                            name="name"
+                            type="text"
+                            required
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Jane Cooper"
+                            className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="inquiry-email"
+                            className="block font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase"
+                          >
+                            Work Email
+                          </label>
+                          <input
+                            id="inquiry-email"
+                            name="email"
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="jane@company.com"
+                            className="mt-1.5 h-11 w-full rounded-xl border border-white/[0.12] bg-[#14171E] px-3.5 text-sm text-[#F5F4F0] placeholder:text-[#A1A7B3]/50 transition-colors focus:border-[#E6482E] focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {errorMessage && (
+                        <p
+                          role="alert"
+                          className="rounded-xl border border-[#E6482E]/40 bg-[#E6482E]/12 px-3.5 py-2.5 text-xs font-medium text-[#FCA5A5]"
+                        >
+                          {errorMessage}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <span className="font-mono text-[11px] text-[#A1A7B3]">
+                          No obligation · Replies typically within 24 hours.
+                        </span>
+                        <button
+                          type="submit"
+                          disabled={submitting}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#E6482E] px-6 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5F4F0] hover:text-[#0E1014] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                        >
+                          <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {submitting ? 'Preparing...' : 'Request Free Process Audit'}
+                          </span>
+                        </button>
+                      </div>
+                    </motion.form>
                   )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <span className="font-mono text-[11px] text-[#A1A7B3]">
-                      Replies typically within 24 hours.
-                    </span>
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#E6482E] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#F5F4F0] hover:text-[#0E1014] disabled:opacity-60 whitespace-nowrap cursor-pointer"
-                    >
-                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{submitting ? 'Preparing...' : 'Request Process Audit'}</span>
-                    </button>
-                  </div>
-                </form>
+                </AnimatePresence>
               )}
             </div>
           </EditorialReveal>

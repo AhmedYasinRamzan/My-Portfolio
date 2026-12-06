@@ -17,10 +17,10 @@ interface SpineNode {
 
 const SPINE_NODES: SpineNode[] = [
   { num: '01', label: 'AUDIT', href: '#hero', sectionId: 'hero' },
-  { num: '02', label: 'DIAGNOSE', href: '#operate', sectionId: 'operate' },
+  { num: '02', label: 'OPERATE', href: '#operate', sectionId: 'operate' },
   { num: '03', label: 'SYSTEMS', href: '#systems', sectionId: 'systems' },
-  { num: '04', label: 'STACK', href: '#stack', sectionId: 'stack' },
-  { num: '05', label: 'HUMAN', href: '#background', sectionId: 'background' },
+  { num: '04', label: 'TOOLKIT', href: '#stack', sectionId: 'stack' },
+  { num: '05', label: 'EXPERIENCE', href: '#background', sectionId: 'background' },
   { num: '06', label: 'EXECUTE', href: '#contact', sectionId: 'contact' },
 ];
 
@@ -50,7 +50,6 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
       const scrollBottom = window.scrollY + window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
-      // Detect whether the midpoint of the viewport sits over a dark-ink showcase chapter
       const midY = window.innerHeight * 0.5;
       const darkSections = document.querySelectorAll<HTMLElement>(
         '[data-theme="dark"]'
@@ -95,136 +94,122 @@ export function ScrollWorkflowSpine({ onNavigate }: ScrollWorkflowSpineProps) {
   }, []);
 
   return (
-    <>
-      {/* Mobile & Tablet (< xl): Precision 2px Signal Vermilion Scroll-Execution Wire */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none fixed top-[74px] right-4 left-4 z-30 h-[2px] overflow-hidden rounded-full sm:top-[84px] sm:right-8 sm:left-8 xl:hidden ${
-          overDark ? 'bg-white/15' : 'bg-[#0E1014]/10'
-        }`}
-      >
-        <motion.div
-          className="h-full w-full origin-left bg-[#E6482E]"
-          style={{ scaleX: prefersReduced ? scrollYProgress : smoothProgress }}
-        />
-      </div>
-
-      {/* Desktop (xl+): Polarity-Adaptive Live Scroll-Synced Vertical Workflow Spine */}
-      <aside
-        aria-label="Page workflow progress navigation"
-        className="fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 xl:flex"
-      >
-        <div className="relative flex flex-col items-start">
-          {/* Vertical SVG Connector Wire & Glowing Data-Packet Dot */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-[18px] left-[17px] w-[2px]"
-            style={{ height: `${trackHeight}px` }}
+    /* Desktop (xl+): Polarity-Adaptive Live Scroll-Synced Vertical Workflow Spine */
+    <aside
+      aria-label="Page workflow progress navigation"
+      className="fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 xl:flex"
+    >
+      <div className="relative flex flex-col items-start">
+        {/* Vertical SVG Connector Wire & Glowing Data-Packet Dot */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[18px] left-[17px] w-[2px]"
+          style={{ height: `${trackHeight}px` }}
+        >
+          <svg
+            width="2"
+            height={trackHeight}
+            viewBox={`0 0 2 ${trackHeight}`}
+            className="overflow-visible"
           >
-            <svg
-              width="2"
-              height={trackHeight}
-              viewBox={`0 0 2 ${trackHeight}`}
-              className="overflow-visible"
-            >
-              <line
-                x1="1"
-                y1="0"
-                x2="1"
-                y2={trackHeight}
-                stroke={
-                  overDark
-                    ? 'rgba(255, 255, 255, 0.16)'
-                    : 'rgba(14, 16, 20, 0.14)'
-                }
-                strokeWidth="1.5"
-              />
-            </svg>
-
-            <motion.div
-              className="absolute top-0 left-0 w-[2px] rounded-full bg-[#E6482E]"
-              style={{
-                height: prefersReduced
-                  ? `${(activeIndex / (SPINE_NODES.length - 1)) * trackHeight}px`
-                  : activeWireHeight,
-              }}
+            <line
+              x1="1"
+              y1="0"
+              x2="1"
+              y2={trackHeight}
+              stroke={
+                overDark
+                  ? 'rgba(255, 255, 255, 0.16)'
+                  : 'rgba(14, 16, 20, 0.14)'
+              }
+              strokeWidth="1.5"
+              className="transition-colors duration-500"
             />
+          </svg>
 
-            {!prefersReduced && (
-              <motion.span
-                className="absolute -left-[3px] top-0 h-2 w-2 rounded-full bg-[#E6482E] shadow-[0_0_10px_rgba(230,72,46,0.9)]"
-                style={{ y: packetY }}
-              />
-            )}
-          </div>
+          <motion.div
+            className="absolute top-0 left-0 w-[2px] rounded-full bg-gradient-to-b from-[#E6482E] via-amber-500 to-[#E6482E]"
+            style={{
+              height: prefersReduced
+                ? `${(activeIndex / (SPINE_NODES.length - 1)) * trackHeight}px`
+                : activeWireHeight,
+            }}
+          />
 
-          {/* 6 Interactive Workflow Nodes */}
-          <nav aria-label="Workflow sections" className="relative flex flex-col gap-5">
-            {SPINE_NODES.map((node, index) => {
-              const isExecuted = index < activeIndex;
-              const isActive = index === activeIndex;
+          {!prefersReduced && (
+            <motion.span
+              className="absolute -left-[3px] top-0 h-2 w-2 rounded-full bg-[#E6482E] shadow-[0_0_10px_rgba(230,72,46,0.9)]"
+              style={{ y: packetY }}
+            />
+          )}
+        </div>
 
-              const nodeCircleClasses = isActive
+        {/* 6 Interactive Workflow Nodes */}
+        <nav aria-label="Workflow sections" className="relative flex flex-col gap-5">
+          {SPINE_NODES.map((node, index) => {
+            const isExecuted = index < activeIndex;
+            const isActive = index === activeIndex;
+
+            const nodeCircleClasses = isActive
+              ? overDark
+                ? 'border-[#E6482E] bg-[#14171E] text-[#E6482E] shadow-[0_0_0_3px_rgba(230,72,46,0.22),0_8px_20px_rgba(0,0,0,0.45)]'
+                : 'border-[#E6482E] bg-white text-[#E6482E] shadow-[0_0_0_3px_rgba(230,72,46,0.16),0_6px_18px_rgba(14,16,20,0.08)]'
+              : isExecuted
                 ? overDark
-                  ? 'border-[#E6482E] bg-[#14171E] text-[#E6482E] shadow-[0_0_0_3px_rgba(230,72,46,0.22),0_8px_20px_rgba(0,0,0,0.45)]'
-                  : 'border-[#E6482E] bg-white text-[#E6482E] shadow-[0_0_0_3px_rgba(230,72,46,0.16),0_6px_18px_rgba(14,16,20,0.08)]'
-                : isExecuted
-                  ? overDark
-                    ? 'border-emerald-400/40 bg-[#14171E] text-emerald-300'
-                    : 'border-emerald-700/30 bg-white text-emerald-700'
-                  : overDark
-                    ? 'border-white/15 bg-[#14171E]/80 text-[#A1A7B3] backdrop-blur-md group-hover:border-white/45 group-hover:text-[#F5F4F0]'
-                    : 'border-[#0E1014]/12 bg-[#F5F4F0]/90 text-[#424752] backdrop-blur-md group-hover:border-[#0E1014]/45 group-hover:text-[#0E1014]';
-
-              const pillClasses = isActive
-                ? overDark
-                  ? 'chrome-glass-dark translate-x-0 opacity-100 text-[#F5F4F0]'
-                  : 'chrome-glass-light translate-x-0 opacity-100 text-[#0E1014]'
+                  ? 'border-emerald-400/40 bg-[#14171E] text-emerald-300'
+                  : 'border-emerald-700/30 bg-white text-emerald-700'
                 : overDark
-                  ? 'chrome-glass-dark pointer-events-none -translate-x-1 opacity-0 text-[#A1A7B3] group-hover:translate-x-0 group-hover:opacity-100'
-                  : 'chrome-glass-light pointer-events-none -translate-x-1 opacity-0 text-[#424752] group-hover:translate-x-0 group-hover:opacity-100';
+                  ? 'border-white/15 bg-[#14171E]/80 text-[#A1A7B3] backdrop-blur-md group-hover:border-white/45 group-hover:text-[#F5F4F0]'
+                  : 'border-[#0E1014]/12 bg-[#F5F4F0]/90 text-[#424752] backdrop-blur-md group-hover:border-[#0E1014]/45 group-hover:text-[#0E1014]';
 
-              return (
-                <button
-                  key={node.sectionId}
-                  type="button"
-                  onClick={() => onNavigate(node.href)}
-                  aria-current={isActive ? 'location' : undefined}
-                  aria-label={`Jump to ${node.num} ${node.label}`}
-                  className="group relative flex h-9 items-center gap-2.5 text-left cursor-pointer"
+            const pillClasses = isActive
+              ? overDark
+                ? 'chrome-glass-dark translate-x-0 opacity-100 text-[#F5F4F0]'
+                : 'chrome-glass-light translate-x-0 opacity-100 text-[#0E1014]'
+              : overDark
+                ? 'chrome-glass-dark pointer-events-none -translate-x-1 opacity-0 text-[#A1A7B3] group-hover:translate-x-0 group-hover:opacity-100'
+                : 'chrome-glass-light pointer-events-none -translate-x-1 opacity-0 text-[#424752] group-hover:translate-x-0 group-hover:opacity-100';
+
+            return (
+              <button
+                key={node.sectionId}
+                type="button"
+                onClick={() => onNavigate(node.href)}
+                aria-current={isActive ? 'location' : undefined}
+                aria-label={`Jump to ${node.num} ${node.label}`}
+                className="group relative flex h-9 items-center gap-2.5 text-left cursor-pointer"
+              >
+                <span
+                  className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-semibold transition-all duration-500 swiss-tabular ${nodeCircleClasses}`}
+                >
+                  {isExecuted ? (
+                    <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+                  ) : (
+                    <span>{node.num}</span>
+                  )}
+                </span>
+
+                <span
+                  className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.07em] uppercase whitespace-nowrap transition-all duration-500 ${pillClasses}`}
                 >
                   <span
-                    className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-semibold transition-[border-color,background-color,color,box-shadow] duration-200 swiss-tabular ${nodeCircleClasses}`}
+                    className={
+                      isActive
+                        ? 'text-[#E6482E]'
+                        : overDark
+                          ? 'text-[#A1A7B3]'
+                          : 'text-[#424752]'
+                    }
                   >
-                    {isExecuted ? (
-                      <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
-                    ) : (
-                      <span>{node.num}</span>
-                    )}
-                  </span>
-
-                  <span
-                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.07em] uppercase whitespace-nowrap transition-[opacity,transform,background-color,color] duration-200 ${pillClasses}`}
-                  >
-                    <span
-                      className={
-                        isActive
-                          ? 'text-[#E6482E]'
-                          : overDark
-                            ? 'text-[#A1A7B3]'
-                            : 'text-[#424752]'
-                      }
-                    >
-                      {node.num}
-                    </span>{' '}
-                    {node.label}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      </aside>
-    </>
+                    {node.num}
+                  </span>{' '}
+                  {node.label}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+    </aside>
   );
 }

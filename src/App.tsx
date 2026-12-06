@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackgroundSection } from './components/BackgroundSection';
-import { BottleneckSearchBar } from './components/BottleneckSearchBar';
 import { CaseStudyDrawer } from './components/CaseStudyDrawer';
 import { ContactSection } from './components/ContactSection';
 import { Header } from './components/Header';
@@ -10,6 +9,7 @@ import { ScrollWorkflowSpine } from './components/ScrollWorkflowSpine';
 import { StackSection } from './components/StackSection';
 import { SystemsSection } from './components/SystemsSection';
 import { Toast, type ToastMessage } from './components/Toast';
+import { WorkflowLoader } from './components/WorkflowLoader';
 import {
   PROFILE,
   type CaseStudy,
@@ -27,6 +27,9 @@ export default function App() {
   const [cvDownloading, setCvDownloading] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [prefilledBottleneck, setPrefilledBottleneck] = useState('');
+  const [prefilledCaseStudyId, setPrefilledCaseStudyId] = useState<string | null>(
+    null
+  );
   const [prefillNonce, setPrefillNonce] = useState(0);
 
   const toastTimerRef = useRef<number | null>(null);
@@ -64,23 +67,17 @@ export default function App() {
     }
   }, []);
 
-  const handleAuditProcess = useCallback(
-    (bottleneckText: string) => {
-      setPrefilledBottleneck(bottleneckText);
-      setPrefillNonce((n) => n + 1);
-      handleNavigate('#contact');
-      showToast('Bottleneck pre-filled in your Process Audit form.', 'success');
-    },
-    [handleNavigate, showToast]
-  );
-
   const handleAuditSimilarSystem = useCallback(
     (study: CaseStudy) => {
-      handleAuditProcess(
-        `Interested in auditing a workflow similar to ${study.title} (${study.category}).`
+      setPrefilledBottleneck(
+        `Interested in auditing a workflow similar to ${study.title}.`
       );
+      setPrefilledCaseStudyId(study.id);
+      setPrefillNonce((n) => n + 1);
+      handleNavigate('#contact');
+      showToast('Case study context pre-filled in Step 1 of your audit.', 'success');
     },
-    [handleAuditProcess]
+    [handleNavigate, showToast]
   );
 
   const handleCopyEmail = useCallback(async () => {
@@ -114,7 +111,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#F5F4F0] text-[#0E1014]">
-      {/* Polarity-Adaptive Live Scroll-Synced 6-Node Workflow Spine + Mobile 2px Progress Wire */}
+      {/* 1.2s Once-Per-Session Workflow-Completion Loader */}
+      <WorkflowLoader />
+
+      {/* Polarity-Adaptive Live Scroll-Synced 6-Node Desktop Workflow Spine */}
       <ScrollWorkflowSpine onNavigate={handleNavigate} />
 
       {/* Content wrapper with left clearance on xl so Workflow Spine never overlaps copy/cards */}
@@ -122,20 +122,16 @@ export default function App() {
         <Header onNavigate={handleNavigate} />
 
         <main>
-          {/* Chapter 01 — Warm Architectural Paper Hero */}
+          {/* Chapter 01 — Warm Architectural Paper Hero + Simplified Visual Triage */}
           <HeroSection
             onNavigate={handleNavigate}
             onCopyEmail={handleCopyEmail}
             emailCopied={emailCopied}
           />
 
-          {/* Dedicated Dark-Ink Bottleneck Diagnosis Band */}
-          <BottleneckSearchBar
-            onOpenCaseStudy={setSelectedCaseStudy}
-            onAuditProcess={handleAuditProcess}
-          />
+          {/* Note: BottleneckSearchBar.tsx is preserved modularly for future re-installation */}
 
-          {/* Chapter 02 — Warm Paper Operating Philosophy (Sticky Left Thesis) */}
+          {/* Chapter 02 — Business-First Analysis Interactive Toggle */}
           <HowIOperateSection />
 
           {/* Chapter 03 — Monumental Dark Ink Systems Showcase */}
@@ -145,14 +141,14 @@ export default function App() {
             onSelectCaseStudy={setSelectedCaseStudy}
           />
 
-          {/* Chapter 04 — Warm Paper Swiss Tabular Technical Stack */}
+          {/* Chapter 04 — Interactive Animated Beam Hub Toolkit */}
           <StackSection />
 
-          {/* Chapter 05 — Warm Paper Background & Sticky Portrait Monograph */}
+          {/* Chapter 05 — Streamlined 4-Role Editorial Experience Timeline */}
           <BackgroundSection />
         </main>
 
-        {/* Chapter 06 — Warm Paper Thesis + Dark Ink Process Audit Finale */}
+        {/* Chapter 06 — Warm Paper + Dark Ink Guided 2-Step Free Process Audit */}
         <ContactSection
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
@@ -160,6 +156,7 @@ export default function App() {
           cvDownloading={cvDownloading}
           onNotify={(msg) => showToast(msg, 'success')}
           prefilledBottleneck={prefilledBottleneck}
+          prefilledCaseStudyId={prefilledCaseStudyId}
           prefillNonce={prefillNonce}
         />
       </div>
