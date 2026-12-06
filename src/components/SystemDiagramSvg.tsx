@@ -15,6 +15,7 @@ interface FlowNode {
 
 interface DiagramSpec {
   caption: string;
+  previewBadge: string;
   nodes: FlowNode[];
   loopLabel?: string;
   loopFromIndex?: number;
@@ -24,6 +25,7 @@ interface DiagramSpec {
 const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
   'prompt-builder': {
     caption: '13-Node n8n RAG Pipeline · Mandatory Retrieval + needs_info Clarification Gate',
+    previewBadge: 'needs_info Gate Active',
     nodes: [
       {
         step: 'N01',
@@ -81,6 +83,7 @@ const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
   },
   'comps-scout': {
     caption: '37-Node Underwriting Pipeline · Statistical Guardrails + Mandatory Human Approval',
+    previewBadge: 'Wait + Human Approval',
     nodes: [
       {
         step: 'N01',
@@ -138,6 +141,7 @@ const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
   },
   scraper101: {
     caption: '37-Node Async Data Pipeline · Polling Webhooks + Detail Enrichment + USPS Dedup',
+    previewBadge: 'Async Polling + USPS Dedup',
     nodes: [
       {
         step: 'N01',
@@ -195,6 +199,7 @@ const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
   },
   'crm-ops': {
     caption: 'Connected Ops Suite · Deduplicated GHL Webhooks + Frappe Reporting + Human Sales',
+    previewBadge: 'Deduplicated Hooks + Human Sales',
     nodes: [
       {
         step: 'N01',
@@ -288,9 +293,8 @@ export function SystemDiagramSvg({
           <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#A1A7B3] uppercase">
             Live Architecture Schematic
           </span>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#E6482E]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#E6482E]" aria-hidden="true" />
-            needs_info Gate Active
+          <span className="font-mono text-[10px] font-medium text-[#E6482E]">
+            {spec.previewBadge}
           </span>
         </div>
 

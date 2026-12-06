@@ -1,4 +1,6 @@
-import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   CASE_STUDIES,
   SYSTEM_CATEGORIES,
@@ -10,26 +12,55 @@ import {
   HairlineRule,
   MaskedHeadline,
 } from './ScrollReveal';
-import { SpotlightCard } from './SpotlightCard';
 import { SystemDiagramSvg } from './SystemDiagramSvg';
 
 interface SystemsSectionProps {
   activeCategory: SystemCategory;
   onSelectCategory: (category: SystemCategory) => void;
   onSelectCaseStudy: (study: CaseStudy) => void;
+  onAuditSimilar: (study: CaseStudy) => void;
 }
+
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function SystemsSection({
   activeCategory,
   onSelectCategory,
   onSelectCaseStudy,
+  onAuditSimilar,
 }: SystemsSectionProps) {
+  const [selectedSystemId, setSelectedSystemId] = useState<string>(
+    CASE_STUDIES[0].id
+  );
+  const prefersReduced = useReducedMotion();
+
   const filteredSystems =
     activeCategory === 'All'
       ? CASE_STUDIES
       : CASE_STUDIES.filter((item) => item.category === activeCategory);
 
-  const isAllView = activeCategory === 'All';
+  const activeStudy =
+    filteredSystems.find((item) => item.id === selectedSystemId) ??
+    filteredSystems[0] ??
+    CASE_STUDIES[0];
+
+  const activeGlobalIndex =
+    CASE_STUDIES.findIndex((item) => item.id === activeStudy.id) + 1;
+  const formattedActiveIndex = `0${activeGlobalIndex}`;
+
+  const handleCategoryChange = (category: SystemCategory) => {
+    onSelectCategory(category);
+    const nextFiltered =
+      category === 'All'
+        ? CASE_STUDIES
+        : CASE_STUDIES.filter((item) => item.category === category);
+    if (
+      nextFiltered.length > 0 &&
+      !nextFiltered.some((item) => item.id === selectedSystemId)
+    ) {
+      setSelectedSystemId(nextFiltered[0].id);
+    }
+  };
 
   return (
     <section
@@ -38,7 +69,7 @@ export function SystemsSection({
       className="ink-grid-bg border-b border-white/[0.08] py-24 text-[#F5F4F0] sm:py-28 lg:py-32"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        {/* Section Header + Dark-Ink Filter Bar */}
+        {/* Section Header + Category Filter Bar */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-mono text-xs font-medium tracking-[0.1em] text-[#E6482E] uppercase">
@@ -50,9 +81,9 @@ export function SystemsSection({
               </h2>
             </MaskedHeadline>
             <p className="mt-3.5 max-w-[60ch] text-sm leading-relaxed text-[#A1A7B3] sm:text-[15px]">
-              Each project follows the same business-first sequence: the operational
-              problem, how I analyzed it, and how the finished system was made. Click any
-              card to inspect the full story and interactive architecture.
+              Select any production system to inspect its operational problem,
+              verified architecture flow, and proof metrics—or open the full
+              monograph for node-by-node inspection.
             </p>
           </div>
 
@@ -75,7 +106,7 @@ export function SystemsSection({
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => onSelectCategory(category)}
+                  onClick={() => handleCategoryChange(category)}
                   className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 font-mono text-xs transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-[#F5F4F0] font-semibold text-[#0E1014]'
@@ -98,403 +129,254 @@ export function SystemsSection({
 
         <HairlineRule tone="dark" className="mt-9" />
 
-        {/* Asymmetric Editorial Showcase Grid with Plain-English Problem -> Analysis -> System Beats */}
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {filteredSystems.map((study, index) => {
-            const globalIdx =
-              CASE_STUDIES.findIndex((c) => c.id === study.id) + 1;
-            const formattedIdx = `0${globalIdx}`;
+        {/* Click-Driven Split Project Explorer */}
+        <EditorialReveal index={0} className="mt-10">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-7">
+            {/* Project Index: Vertical list on Desktop (lg:col-span-5), 2x2 Grid on Tablet (sm-lg), Full-width Tabs on Mobile */}
+            <div className="lg:col-span-5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#A1A7B3] uppercase">
+                  Systems Index · Click to Inspect
+                </span>
+                <span className="font-mono text-[10px] text-[#A1A7B3] swiss-tabular">
+                  {filteredSystems.length} of {CASE_STUDIES.length} shown
+                </span>
+              </div>
 
-            // 1. Flagship Full-Width Spread (AI Prompt Builder)
-            if (study.isFlagship) {
-              return (
-                <EditorialReveal
-                  key={study.id}
-                  index={index}
-                  className="lg:col-span-12"
-                >
-                  <SpotlightCard
-                    tone="dark"
-                    className="rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onSelectCaseStudy(study)}
-                      className="group block w-full p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 lg:p-10 cursor-pointer"
-                    >
-                      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-                        {/* Left Plain-English Narrative */}
-                        <div className="flex flex-col justify-between lg:col-span-6">
-                          <div className="flex items-center justify-between gap-4">
-                            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                              <span className="text-[#F5F4F0] swiss-tabular">
-                                {formattedIdx}
-                              </span>
-                              <span aria-hidden="true">/</span>
-                              <span className="font-semibold text-[#E6482E]">
-                                Flagship System
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span>{study.category}</span>
-                            </div>
-
-                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-200 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white lg:hidden">
-                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                          </div>
-
-                          <h3 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.02em] text-[#F5F4F0] transition-colors group-hover:text-white sm:text-3xl">
-                            {study.title}
-                          </h3>
-
-                          {/* 2-Beat Plain-English Preview */}
-                          <div className="mt-5 space-y-3 border-t border-white/[0.08] pt-4">
-                            <div>
-                              <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
-                                The Problem
-                              </span>
-                              <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
-                                {study.plainProblem}
-                              </p>
-                            </div>
-                            <div>
-                              <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
-                                How I Analyzed It
-                              </span>
-                              <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
-                                {study.howIAnalyzed}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Monumental Proof Pair */}
-                          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
-                            <div>
-                              <p className="font-mono text-2xl font-semibold text-[#F5F4F0] swiss-tabular sm:text-[26px]">
-                                18 / 18
-                              </p>
-                              <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-[#A1A7B3] uppercase">
-                                End-to-End Checks Passing
-                              </p>
-                            </div>
-                            <div className="border-l border-white/[0.08] pl-4">
-                              <p className="font-mono text-2xl font-semibold text-[#E6482E] swiss-tabular sm:text-[26px]">
-                                9 / 9
-                              </p>
-                              <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-[#A1A7B3] uppercase">
-                                Code-Node Checks Verified
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#A1A7B3] swiss-tabular">
-                              {study.specs.map((spec, specIdx) => (
-                                <span
-                                  key={spec}
-                                  className="inline-flex items-center gap-2 whitespace-nowrap"
-                                >
-                                  <span className="text-[#F5F4F0]">{spec}</span>
-                                  {specIdx < study.specs.length - 1 && (
-                                    <span aria-hidden="true" className="text-white/25">
-                                      ·
-                                    </span>
-                                  )}
-                                </span>
-                              ))}
-                            </div>
-
-                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#E6482E] whitespace-nowrap">
-                              <span>Read Full Case Study</span>
-                              <ArrowUpRight
-                                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                aria-hidden="true"
-                              />
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Right Live Schematic Preview */}
-                        <div className="lg:col-span-6">
-                          <SystemDiagramSvg
-                            diagramId={study.diagramId}
-                            interactive={false}
-                            compactPreview
-                          />
-                        </div>
-                      </div>
-                    </button>
-                  </SpotlightCard>
-                </EditorialReveal>
-              );
-            }
-
-            // 2. Comps Scout — Asymmetric Featured Proof Bento Tile
-            if (study.id === 'comps-scout') {
-              return (
-                <EditorialReveal
-                  key={study.id}
-                  index={index}
-                  className={isAllView ? 'lg:col-span-7' : 'lg:col-span-6'}
-                >
-                  <SpotlightCard
-                    tone="dark"
-                    className="h-full rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onSelectCaseStudy(study)}
-                      className="group flex h-full w-full flex-col justify-between p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                            <span className="text-[#F5F4F0] swiss-tabular">
-                              {formattedIdx}
-                            </span>
-                            <span aria-hidden="true">/</span>
-                            <span>{study.category}</span>
-                          </div>
-                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-200 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white">
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                        </div>
-
-                        {/* Monumental Verified Proof Callout */}
-                        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                          <span className="font-mono text-3xl font-semibold tracking-[-0.03em] text-[#F5F4F0] swiss-tabular sm:text-4xl">
-                            12.3% → 5.6%
-                          </span>
-                          <span className="font-mono text-[11px] tracking-[0.06em] text-[#E6482E] uppercase">
-                            Valuation Error · 142-Sale Benchmark
-                          </span>
-                        </div>
-
-                        <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-[24px]">
-                          {study.title}
-                        </h3>
-
-                        <div className="mt-4 space-y-3 border-t border-white/[0.08] pt-4">
-                          <div>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
-                              The Problem
-                            </span>
-                            <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
-                              {study.plainProblem}
-                            </p>
-                          </div>
-                          <div>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
-                              How I Analyzed It
-                            </span>
-                            <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
-                              {study.howIAnalyzed}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-7 w-full border-t border-white/[0.08] pt-4">
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 xl:flex-nowrap">
-                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] font-medium text-[#F5F4F0] swiss-tabular">
-                            {study.specs.map((spec, specIdx) => (
-                              <span
-                                key={spec}
-                                className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                              >
-                                <span>{spec}</span>
-                                {specIdx < study.specs.length - 1 && (
-                                  <span aria-hidden="true" className="text-white/25">
-                                    ·
-                                  </span>
-                                )}
-                              </span>
-                            ))}
-                          </div>
-
-                          <span className="font-mono text-[11px] font-semibold text-[#A1A7B3] transition-colors group-hover:text-[#E6482E] whitespace-nowrap shrink-0">
-                            Read Case Study →
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  </SpotlightCard>
-                </EditorialReveal>
-              );
-            }
-
-            // 3. Scraper101 — Paired Right Bento Tile
-            if (study.id === 'scraper101') {
-              return (
-                <EditorialReveal
-                  key={study.id}
-                  index={index}
-                  className={isAllView ? 'lg:col-span-5' : 'lg:col-span-6'}
-                >
-                  <SpotlightCard
-                    tone="dark"
-                    className="h-full rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onSelectCaseStudy(study)}
-                      className="group flex h-full w-full flex-col justify-between p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                            <span className="text-[#F5F4F0] swiss-tabular">
-                              {formattedIdx}
-                            </span>
-                            <span aria-hidden="true">/</span>
-                            <span>{study.category}</span>
-                          </div>
-                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#F5F4F0] transition-colors duration-200 group-hover:border-[#E6482E] group-hover:bg-[#E6482E] group-hover:text-white">
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                        </div>
-
-                        <div className="mt-5 flex flex-wrap items-baseline gap-2.5">
-                          <span className="font-mono text-2xl font-semibold text-[#F5F4F0] swiss-tabular sm:text-3xl">
-                            37-Step Engine
-                          </span>
-                          <span className="font-mono text-[11px] tracking-[0.06em] text-[#A1A7B3] uppercase">
-                            Self-Serve Portal
-                          </span>
-                        </div>
-
-                        <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-[22px]">
-                          {study.title}
-                        </h3>
-
-                        <div className="mt-4 space-y-3 border-t border-white/[0.08] pt-4">
-                          <div>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
-                              The Problem
-                            </span>
-                            <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
-                              {study.plainProblem}
-                            </p>
-                          </div>
-                          <div>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
-                              How I Analyzed It
-                            </span>
-                            <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
-                              {study.howIAnalyzed}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-7 w-full border-t border-white/[0.08] pt-4">
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] font-medium text-[#F5F4F0] swiss-tabular">
-                            {study.specs.map((spec, specIdx) => (
-                              <span
-                                key={spec}
-                                className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                              >
-                                <span>{spec}</span>
-                                {specIdx < study.specs.length - 1 && (
-                                  <span aria-hidden="true" className="text-white/25">
-                                    ·
-                                  </span>
-                                )}
-                              </span>
-                            ))}
-                          </div>
-
-                          <span className="font-mono text-[11px] font-semibold text-[#A1A7B3] transition-colors group-hover:text-[#E6482E] whitespace-nowrap shrink-0">
-                            Read Case Study →
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  </SpotlightCard>
-                </EditorialReveal>
-              );
-            }
-
-            // 4. CRM & Internal Operations Suite — Balanced Full-Width Architectural Band
-            return (
-              <EditorialReveal
-                key={study.id}
-                index={index}
-                className="lg:col-span-12"
+              <div
+                role="tablist"
+                aria-label="Select a production system to preview"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1"
               >
-                <SpotlightCard
-                  tone="dark"
-                  className="rounded-2xl border border-white/[0.12] bg-[#14171E] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/70 hover:bg-[#171B24]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSelectCaseStudy(study)}
-                    className="group block w-full p-6 text-left focus-visible:ring-2 focus-visible:ring-[#E6482E] sm:p-8 cursor-pointer"
-                  >
-                    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10">
-                      <div className="lg:col-span-7">
-                        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
-                          <span className="text-[#F5F4F0] swiss-tabular">
+                {filteredSystems.map((study) => {
+                  const globalIdx =
+                    CASE_STUDIES.findIndex((c) => c.id === study.id) + 1;
+                  const formattedIdx = `0${globalIdx}`;
+                  const isSelected = study.id === activeStudy.id;
+                  const primarySpec = study.specs[0] ?? study.category;
+
+                  return (
+                    <button
+                      key={study.id}
+                      type="button"
+                      role="tab"
+                      id={`system-tab-${study.id}`}
+                      aria-selected={isSelected}
+                      aria-controls={`system-panel-${study.id}`}
+                      onClick={() => setSelectedSystemId(study.id)}
+                      className={`group flex min-h-[56px] w-full flex-col justify-between rounded-xl border p-4 text-left transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#E6482E] focus-visible:outline-none cursor-pointer sm:p-5 ${
+                        isSelected
+                          ? 'border-[#E6482E] bg-[#1A1E27] shadow-[0_14px_34px_rgba(0,0,0,0.38)]'
+                          : 'border-white/[0.10] bg-[#14171E] hover:border-[#E6482E]/45 hover:bg-[#171B24]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] tracking-[0.06em] uppercase">
+                          <span
+                            className={`font-semibold swiss-tabular ${
+                              isSelected ? 'text-[#E6482E]' : 'text-[#F5F4F0]'
+                            }`}
+                          >
                             {formattedIdx}
                           </span>
-                          <span aria-hidden="true">/</span>
-                          <span>{study.category}</span>
+                          <span aria-hidden="true" className="text-white/25">
+                            /
+                          </span>
+                          <span className="text-[#A1A7B3]">{study.category}</span>
+                          {study.isFlagship && (
+                            <>
+                              <span aria-hidden="true" className="text-white/25">
+                                ·
+                              </span>
+                              <span className="font-semibold text-[#E6482E]">
+                                Flagship
+                              </span>
+                            </>
+                          )}
                         </div>
-                        <h3 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0] sm:text-2xl">
-                          {study.title}
-                        </h3>
 
-                        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-white/[0.08] pt-4 sm:grid-cols-2">
-                          <div>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
-                              The Problem
-                            </span>
-                            <p className="mt-1 text-sm leading-[1.65] text-[#A1A7B3]">
-                              {study.plainProblem}
-                            </p>
-                          </div>
-                          <div>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
-                              How I Analyzed It
-                            </span>
-                            <p className="mt-1 text-sm leading-[1.65] text-[#D2D6DF]">
-                              {study.howIAnalyzed}
-                            </p>
-                          </div>
-                        </div>
+                        <span
+                          className={`inline-flex items-center gap-1 font-mono text-[10px] font-semibold transition-all duration-200 whitespace-nowrap ${
+                            isSelected
+                              ? 'text-[#E6482E] opacity-100'
+                              : 'text-[#A1A7B3] opacity-70 group-hover:text-[#F5F4F0] group-hover:opacity-100'
+                          }`}
+                        >
+                          <span className="hidden sm:inline">
+                            {isSelected ? 'Viewing' : 'Preview'}
+                          </span>
+                          <ArrowRight
+                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                              isSelected
+                                ? 'translate-x-0.5 text-[#E6482E]'
+                                : 'group-hover:translate-x-0.5'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </span>
                       </div>
 
-                      <div className="flex h-full flex-col justify-between gap-4 border-t border-white/[0.08] pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-                        <div>
-                          <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#A1A7B3] uppercase">
-                            How the System Was Made
-                          </span>
-                          <p className="mt-1.5 text-sm leading-[1.65] text-[#F5F4F0]">
-                            {study.howItWasMade}
-                          </p>
-                        </div>
+                      <h3
+                        className={`mt-2.5 text-base font-bold leading-snug tracking-[-0.015em] transition-colors sm:text-[17px] ${
+                          isSelected
+                            ? 'text-white'
+                            : 'text-[#F5F4F0] group-hover:text-white'
+                        }`}
+                      >
+                        {study.title}
+                      </h3>
 
-                        <div className="flex items-center justify-between border-t border-white/[0.08] pt-3.5">
-                          <span className="font-mono text-[11px] text-[#A1A7B3]">
-                            {study.specs.join(' · ')}
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-2.5 font-mono text-[11px] swiss-tabular">
+                        <span className="text-[#D2D6DF]">{primarySpec}</span>
+                        <span className="text-[#A1A7B3]">
+                          {study.specs[1] ?? ''}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Coordinated Visual Preview Stage */}
+            <div className="lg:col-span-7">
+              <div
+                role="tabpanel"
+                id={`system-panel-${activeStudy.id}`}
+                aria-labelledby={`system-tab-${activeStudy.id}`}
+                className="overflow-hidden rounded-2xl border border-white/[0.12] bg-[#14171E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.42)] sm:p-7 lg:p-8"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeStudy.id}
+                    initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                  >
+                    {/* Preview Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.07em] text-[#A1A7B3] uppercase">
+                        <span className="font-semibold text-[#F5F4F0] swiss-tabular">
+                          {formattedActiveIndex} / 0{CASE_STUDIES.length}
+                        </span>
+                        <span aria-hidden="true" className="text-white/25">
+                          ·
+                        </span>
+                        <span>{activeStudy.category}</span>
+                        {activeStudy.isFlagship && (
+                          <>
+                            <span aria-hidden="true" className="text-white/25">
+                              ·
+                            </span>
+                            <span className="font-semibold text-[#E6482E]">
+                              Flagship System
+                            </span>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#A1A7B3] swiss-tabular">
+                        {activeStudy.specs.map((spec, idx) => (
+                          <span key={spec} className="inline-flex items-center gap-2">
+                            <span className="text-[#F5F4F0]">{spec}</span>
+                            {idx < activeStudy.specs.length - 1 && (
+                              <span aria-hidden="true" className="text-white/25">
+                                ·
+                              </span>
+                            )}
                           </span>
-                          <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#E6482E] whitespace-nowrap">
-                            <span>Read Case Study</span>
-                            <ArrowUpRight
-                              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </div>
+                        ))}
                       </div>
                     </div>
-                  </button>
-                </SpotlightCard>
-              </EditorialReveal>
-            );
-          })}
-        </div>
+
+                    <h3 className="mt-3 text-2xl font-bold leading-[1.16] tracking-[-0.02em] text-[#F5F4F0] sm:text-[28px]">
+                      {activeStudy.title}
+                    </h3>
+
+                    {/* Verified Proof Metrics Pair (Strictly From Confirmed Case Study Data) */}
+                    <div className="mt-5 grid grid-cols-1 gap-3 border-y border-white/[0.08] py-4 sm:grid-cols-2 sm:gap-5">
+                      {activeStudy.verificationMetrics.slice(0, 2).map((metric, idx) => (
+                        <div
+                          key={metric.label}
+                          className={
+                            idx > 0
+                              ? 'border-t border-white/[0.08] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'
+                              : ''
+                          }
+                        >
+                          <p className="font-mono text-[10px] tracking-[0.06em] text-[#A1A7B3] uppercase">
+                            {metric.label}
+                          </p>
+                          <p className="mt-1 flex items-center gap-2 font-mono text-base font-semibold text-[#F5F4F0] swiss-tabular sm:text-lg">
+                            <CheckCircle2
+                              className="h-4 w-4 shrink-0 text-emerald-400"
+                              aria-hidden="true"
+                            />
+                            <span>{metric.value}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Live Verified 4-Node Schematic Preview */}
+                    <div className="mt-5">
+                      <SystemDiagramSvg
+                        diagramId={activeStudy.diagramId}
+                        interactive={false}
+                        compactPreview
+                      />
+                    </div>
+
+                    {/* Plain-English Operational Story: Problem & Analysis */}
+                    <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                          The Problem
+                        </p>
+                        <p className="mt-1.5 text-sm leading-[1.68] text-[#A1A7B3]">
+                          {activeStudy.plainProblem}
+                        </p>
+                      </div>
+                      <div className="border-t border-white/[0.08] pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
+                        <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#F5F4F0] uppercase">
+                          How I Analyzed It
+                        </p>
+                        <p className="mt-1.5 text-sm leading-[1.68] text-[#D2D6DF]">
+                          {activeStudy.howIAnalyzed}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Preview Stage Action Footer */}
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.10] pt-5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectCaseStudy(activeStudy)}
+                        className="group inline-flex h-11 items-center gap-2 rounded-full bg-[#E6482E] px-5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#F5F4F0] hover:text-[#0E1014] whitespace-nowrap cursor-pointer"
+                      >
+                        <span>Read Full Case Study</span>
+                        <ArrowUpRight
+                          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onAuditSimilar(activeStudy)}
+                        className="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/15 bg-transparent px-4 font-mono text-xs font-medium text-[#F5F4F0] transition-colors hover:border-white/45 hover:text-white whitespace-nowrap cursor-pointer"
+                      >
+                        <span>Audit a Similar Process</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </EditorialReveal>
       </div>
     </section>
   );

@@ -59,6 +59,28 @@ export interface ContrastRow {
   ahmed: string;
 }
 
+export interface OperateStage {
+  id: string;
+  number: string;
+  label: string;
+  title: string;
+  summary: string;
+  asIsRisk: string;
+  businessFirstApproach: string;
+  stageRule: string;
+  exitGate: string;
+}
+
+export interface CapabilityPillar {
+  id: string;
+  number: string;
+  title: string;
+  problemStatement: string;
+  targetOutcome: string;
+  deliverables: string[];
+  stackGroupId: string;
+}
+
 export interface StackGroup {
   id: string;
   category: string;
@@ -263,6 +285,65 @@ export const OPERATING_PRINCIPLES: OperatingPrinciple[] = [
   },
 ];
 
+export const OPERATE_STAGES: OperateStage[] = [
+  {
+    id: 'analyze',
+    number: '01',
+    label: 'Analyze',
+    title: 'Map the Real Operation',
+    summary:
+      'Trace how work actually moves across people, spreadsheets, and tools to find where time leaks and costly errors begin.',
+    asIsRisk:
+      'Wiring tools straight onto existing steps automates redundant handoffs and moves unclear data faster across disconnected apps.',
+    businessFirstApproach:
+      'Audit the live operational workflow first so we fix root friction before choosing any platform or AI model.',
+    stageRule: 'Never automate a bottleneck until you can name why it exists.',
+    exitGate: 'Documented friction map & prioritized fixes',
+  },
+  {
+    id: 'design',
+    number: '02',
+    label: 'Design',
+    title: 'Simplify & Set Human Boundaries',
+    summary:
+      'Remove unnecessary steps, standardize inputs, and draw an explicit boundary between repeatable rules and human judgment.',
+    asIsRisk:
+      'End-to-end automation runs blindly on edge cases, leaving your team to fix pricing mistakes or off-policy drafts after the fact.',
+    businessFirstApproach:
+      'Cut waste first, then place mandatory clarification loops and approval gates wherever financial or client risk lives.',
+    stageRule: 'Repeatable rules run automatically; high-stakes calls stay human-owned.',
+    exitGate: 'Clear cut / automate / keep-human split',
+  },
+  {
+    id: 'build',
+    number: '03',
+    label: 'Build',
+    title: 'Engineer Deterministic Systems',
+    summary:
+      'Ship maintainable workflows, data pipelines, and self-serve software interfaces engineered around idempotency and clean schemas.',
+    asIsRisk:
+      'Fragile quick-fix automations break silently on webhook retries, incomplete search cards, or missing context.',
+    businessFirstApproach:
+      'Combine deterministic math caps, USPS/webhook deduplication, async job polling, and structured schemas so the system holds up under real load.',
+    stageRule: 'Reliability comes from clear data contracts and guardrails, not prompt luck.',
+    exitGate: 'Hardened workflow & clean operator interface',
+  },
+  {
+    id: 'validate',
+    number: '04',
+    label: 'Validate',
+    title: 'Verify Edge Cases & Guardrails',
+    summary:
+      'Prove accuracy against real operational records and automated checks before the system reaches your team.',
+    asIsRisk:
+      'Stopping once the happy path works in a demo exposes operators to silent failures on Monday morning.',
+    businessFirstApproach:
+      'Verify code nodes, end-to-end paths, fallback handling, and human sign-off gates against real historical benchmarks before handoff.',
+    stageRule: 'A workflow is production-ready only after its failure modes are tested.',
+    exitGate: 'Passing automated checks & safe team handoff',
+  },
+];
+
 export const CONTRAST_ROWS: ContrastRow[] = [
   {
     typical: 'Automates existing steps as-is before checking if they are needed',
@@ -452,15 +533,84 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
 ];
 
+export const CAPABILITY_PILLARS: CapabilityPillar[] = [
+  {
+    id: 'business-analysis',
+    number: '01',
+    title: 'Business Analysis',
+    problemStatement:
+      'Teams often lose hours to hidden workflow friction, unclear handoffs, and disconnected reporting before software is even the issue.',
+    targetOutcome:
+      'Clarity on what to cut, what to standardize, and where automation will actually create measurable leverage.',
+    deliverables: [
+      'Operational bottleneck & workflow mapping',
+      'Eliminate vs. automate decision framing',
+      'Human-in-the-loop approval & risk boundaries',
+      'Executive roadmaps & benchmark verification',
+    ],
+    stackGroupId: 'analysis-guardrails',
+  },
+  {
+    id: 'workflow-automation',
+    number: '02',
+    title: 'Workflow Automation',
+    problemStatement:
+      'Duplicate CRM leads, manual ticket follow-ups, and fragmented daily status updates quietly drain team bandwidth every week.',
+    targetOutcome:
+      'Clean background pipelines that remove repetitive admin while keeping client relationships 100% human-led.',
+    deliverables: [
+      'Multi-step n8n & API operational backbones',
+      'Deterministic CRM & webhook deduplication',
+      'Async job orchestration & polling pipelines',
+      'Automated executive digests & client reminders',
+    ],
+    stackGroupId: 'orchestration',
+  },
+  {
+    id: 'ai-data-systems',
+    number: '03',
+    title: 'AI & Data Systems',
+    problemStatement:
+      'Off-policy AI guesswork, slow multi-site research, and incomplete listing cards lead to costly errors and missed deals.',
+    targetOutcome:
+      'Company-grounded AI assistants, accurate multi-source data pipelines, and self-serve internal tools built for daily use.',
+    deliverables: [
+      'Policy-first RAG knowledge assistants',
+      'Clarification loops & hallucination gates',
+      'Multi-source enrichment, regex & USPS dedup',
+      'Self-serve React + TypeScript internal portals',
+    ],
+    stackGroupId: 'ai-data-interfaces',
+  },
+];
+
 export const STACK_GROUPS: StackGroup[] = [
   {
+    id: 'analysis-guardrails',
+    category: 'Analysis, Guardrails & Visibility',
+    summary:
+      'Translating messy operations into explicit rules, approval stops, and daily executive visibility.',
+    outcomeTitle: 'Protected Decisions & Clear Visibility',
+    outcomeDescription:
+      'Replaces ad-hoc guesswork with benchmarked underwriting limits, policy checkpoints, and automated daily reporting.',
+    outcomeMetric: '142-sale benchmark & executive roadmap',
+    items: [
+      'Process Auditing',
+      'Human-in-the-Loop Gates',
+      'Frappe Helpdesk & Insights',
+      'Google Sheets API',
+      'Statistical Guardrail Caps',
+    ],
+  },
+  {
     id: 'orchestration',
-    category: 'Workflow Orchestration',
-    summary: 'Connecting CRMs, webhooks, and multi-step operational backbones cleanly.',
+    category: 'Workflow & CRM Orchestration',
+    summary:
+      'Connecting CRMs, webhooks, async scrapers, and internal helpdesk queues with zero duplicate drift.',
     outcomeTitle: 'Eliminates Repetitive Admin',
     outcomeDescription:
-      'Replaces manual copy-pasting, duplicate CRM records, and daily status chasing with reliable background workflows.',
-    outcomeMetric: '37-node async & CRM pipelines',
+      'Replaces manual copy-pasting, duplicate CRM records, and daily status chasing with tested background workflows.',
+    outcomeMetric: '37-node async & deduplicated CRM pipelines',
     items: [
       'n8n',
       'Apify',
@@ -472,37 +622,28 @@ export const STACK_GROUPS: StackGroup[] = [
     ],
   },
   {
-    id: 'ai-guardrails',
-    category: 'AI & Guardrails',
-    summary: 'Company-grounded knowledge retrieval, strict schemas, and human approval checkpoints.',
-    outcomeTitle: 'Prevents AI Guesswork',
+    id: 'ai-data-interfaces',
+    category: 'AI, Data Pipelines & Interfaces',
+    summary:
+      'Grounded document retrieval, structured model outputs, multi-source enrichment, and self-serve React tools.',
+    outcomeTitle: 'Grounded AI & Decision-Ready Data',
     outcomeDescription:
-      'Ensures AI checks internal company policies first and pauses to ask your team whenever context is incomplete.',
-    outcomeMetric: '18/18 verified RAG checks',
+      'Stops silent AI guesswork and turns multi-site research into accurate, duplicate-free sheets and internal portals.',
+    outcomeMetric: '18/18 RAG checks · 12.3% → 5.6% error',
     items: [
+      'n8n',
       'RAG Pipelines',
       'Vector Knowledge Bases',
       'Structured Prompting (JSON/XML)',
       'Human-in-the-Loop Gates',
-      'Claude',
-      'Gemini',
-      'ChatGPT',
-    ],
-  },
-  {
-    id: 'data-interfaces',
-    category: 'Data & Interfaces',
-    summary: 'Self-serve search portals, address deduplication, and clean decision-ready spreadsheets.',
-    outcomeTitle: 'Clean, Decision-Ready Data',
-    outcomeDescription:
-      'Turns messy multi-site research into accurate, duplicate-free sheets and simple internal tools your team actually enjoys using.',
-    outcomeMetric: '12.3% → 5.6% valuation error',
-    items: [
       'TypeScript',
       'React',
       'Regex Enrichment',
       'Data Deduplication',
       'Google Sheets API',
+      'Claude',
+      'Gemini',
+      'ChatGPT',
     ],
   },
 ];

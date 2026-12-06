@@ -235,6 +235,16 @@ export function ContactSection({
       className="paper-grid-bg pt-24 pb-14 sm:pt-28 lg:pt-32"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-[11px] font-medium tracking-[0.09em] text-[#424752] uppercase">
+            Operational Diagnostic · Zero Technical Brief Required
+          </span>
+          <span className="font-mono text-[11px] text-[#424752]">
+            Direct review by Ahmed Yasin Ramzan
+          </span>
+        </div>
+        <HairlineRule className="mb-12" />
+
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Closing Thesis + Audit Deliverables + Direct Action Grid */}
           <div className="flex flex-col justify-between lg:col-span-5">
@@ -461,6 +471,10 @@ export function ContactSection({
                     >
                       {/* 4 Clickable Pain Cards */}
                       <div>
+                        <p className="mb-3 text-xs leading-relaxed text-[#A1A7B3]">
+                          Bring one slow workflow, duplicate-prone CRM handoff, or
+                          unreliable AI step — no technical specification required.
+                        </p>
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-[11px] font-medium tracking-[0.05em] text-[#A1A7B3] uppercase">
                             Select one or more focus areas

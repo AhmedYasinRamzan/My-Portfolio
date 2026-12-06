@@ -15,7 +15,12 @@ import {
   ShieldAlert,
   UserCheck,
 } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import { PROFILE, TRIAGE_SCENARIOS } from '../data/portfolioData';
 import { SpotlightCard } from './SpotlightCard';
 
@@ -49,8 +54,30 @@ export function HeroSection({
     TRIAGE_SCENARIOS[0].id
   );
   const [workflowState, setWorkflowState] = useState<MiniWorkflowState>('idle');
+  const [isDesktop, setIsDesktop] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
   const timersRef = useRef<number[]>([]);
   const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const line1X = useTransform(scrollYProgress, [0, 1], [0, -16]);
+  const line2X = useTransform(scrollYProgress, [0, 1], [0, 16]);
+  const triageY = useTransform(scrollYProgress, [0, 1], [0, 14]);
+  const triageOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const syncDesktop = () => setIsDesktop(mq.matches);
+    syncDesktop();
+    mq.addEventListener('change', syncDesktop);
+    return () => mq.removeEventListener('change', syncDesktop);
+  }, []);
+
+  const enableScrollMotion = isDesktop && !prefersReduced;
 
   const clearWorkflowTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -107,9 +134,10 @@ export function HeroSection({
 
   return (
     <section
+      ref={heroRef}
       id="hero"
       data-theme="light"
-      className="paper-grid-bg relative border-b border-[#0E1014]/[0.10] py-14 sm:py-20 lg:py-24"
+      className="paper-grid-bg relative overflow-x-clip border-b border-[#0E1014]/[0.10] py-14 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
@@ -126,20 +154,30 @@ export function HeroSection({
 
             <h1 className="mt-5 text-[clamp(2.85rem,5.7vw,4.95rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#0E1014]">
               <motion.span
-                initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.05, ease: EDITORIAL_EASE }}
-                className="block"
+                style={enableScrollMotion ? { x: line1X } : undefined}
+                className="block will-change-transform"
               >
-                Better Processes.
+                <motion.span
+                  initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.05, ease: EDITORIAL_EASE }}
+                  className="block"
+                >
+                  Better Processes.
+                </motion.span>
               </motion.span>
               <motion.span
-                initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.14, ease: EDITORIAL_EASE }}
-                className="block text-[#0E1014]"
+                style={enableScrollMotion ? { x: line2X } : undefined}
+                className="block will-change-transform"
               >
-                Better Business<span className="text-[#E6482E]">.</span>
+                <motion.span
+                  initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.14, ease: EDITORIAL_EASE }}
+                  className="block text-[#0E1014]"
+                >
+                  Better Business<span className="text-[#E6482E]">.</span>
+                </motion.span>
               </motion.span>
             </h1>
 
@@ -253,11 +291,18 @@ export function HeroSection({
 
           {/* Right Column: Clean, Instantly Obvious Interactive Process Triage Console */}
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: EDITORIAL_EASE }}
+            style={
+              enableScrollMotion
+                ? { y: triageY, opacity: triageOpacity }
+                : undefined
+            }
             className="flex flex-col lg:col-span-5"
           >
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.16, ease: EDITORIAL_EASE }}
+            >
             <SpotlightCard
               tone="light"
               className="rounded-2xl border border-[#0E1014]/[0.12] bg-white shadow-[0_20px_55px_rgba(14,16,20,0.07)] transition-shadow duration-300 hover:shadow-[0_24px_65px_rgba(14,16,20,0.10)]"
@@ -527,6 +572,7 @@ export function HeroSection({
                 </p>
               </div>
             </SpotlightCard>
+            </motion.div>
           </motion.div>
         </div>
       </div>

@@ -136,6 +136,18 @@
   animation: border-beam-dash 4.6s linear infinite;
 }
 
+/* Capabilities Vertical Curtain-Reveal Layer (compositor-only GPU transform) */
+.capability-curtain-front {
+  transform: translateY(0%);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.capability-curtain-front.is-revealed {
+  transform: translateY(-102%);
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -145,6 +157,10 @@
   .beam-travel-animate,
   .beam-travel-animate-delayed {
     animation: none !important;
+  }
+
+  .capability-curtain-front {
+    transition: none !important;
   }
 
   *,

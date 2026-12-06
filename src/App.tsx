@@ -139,6 +139,7 @@ export default function App() {
             activeCategory={activeCategory}
             onSelectCategory={setActiveCategory}
             onSelectCaseStudy={setSelectedCaseStudy}
+            onAuditSimilar={handleAuditSimilarSystem}
           />
 
           {/* Chapter 04 — Interactive Animated Beam Hub Toolkit */}

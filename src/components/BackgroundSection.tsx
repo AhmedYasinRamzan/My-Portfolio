@@ -1,3 +1,10 @@
+import { useRef } from 'react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import { EXPERIENCE_ITEMS, PROFILE } from '../data/portfolioData';
 import {
   EditorialReveal,
@@ -7,6 +14,16 @@ import {
 import { SpotlightCard } from './SpotlightCard';
 
 export function BackgroundSection() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 75%', 'end 65%'],
+  });
+
+  const spineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
   return (
     <section
       id="background"
@@ -35,44 +52,71 @@ export function BackgroundSection() {
 
         <HairlineRule className="mt-9" />
 
-        {/* Streamlined Full-Width 4-Role Editorial Experience Timeline */}
-        <div className="mt-10 space-y-4">
-          {EXPERIENCE_ITEMS.map((item, idx) => (
-            <EditorialReveal key={`${item.index}-${item.company}-${item.role}`} index={idx}>
-              <SpotlightCard
-                tone="light"
-                className="rounded-2xl border border-[#0E1014]/[0.11] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/45 hover:shadow-[0_14px_38px_rgba(14,16,20,0.07)]"
-              >
-                <article className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-12 sm:items-start sm:gap-8 sm:p-8 lg:py-9">
-                  <div className="sm:col-span-4 lg:col-span-4">
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-sm font-semibold text-[#E6482E] swiss-tabular">
-                        {item.index}
-                      </span>
-                      <span aria-hidden="true" className="h-px w-6 bg-[#0E1014]/15" />
-                      {item.locationNote && (
-                        <span className="font-mono text-[11px] text-[#424752]">
-                          {item.locationNote}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-3 text-lg font-bold tracking-[-0.015em] text-[#0E1014]">
-                      {item.company}
-                    </p>
-                  </div>
+        {/* Streamlined Full-Width 4-Role Editorial Experience Timeline with Scroll-Drawn Spine */}
+        <div ref={timelineRef} className="relative mt-10 lg:pl-8">
+          {/* Desktop Scroll-Drawn 1px Hairline Spine */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 bottom-4 left-2 hidden w-px bg-[#0E1014]/[0.12] lg:block"
+          >
+            <motion.span
+              style={prefersReduced ? { scaleY: 1 } : { scaleY: spineScaleY }}
+              className="block h-full w-full origin-top bg-[#E6482E] will-change-transform"
+            />
+          </div>
 
-                  <div className="sm:col-span-8 lg:col-span-8">
-                    <h3 className="text-lg font-bold tracking-[-0.015em] text-[#0E1014] sm:text-xl">
-                      {item.role}
-                    </h3>
-                    <p className="mt-2.5 max-w-[64ch] text-sm leading-[1.72] text-[#424752] sm:text-[15px]">
-                      {item.description}
-                    </p>
-                  </div>
-                </article>
-              </SpotlightCard>
-            </EditorialReveal>
-          ))}
+          <div className="space-y-4">
+            {EXPERIENCE_ITEMS.map((item, idx) => (
+              <div
+                key={`${item.index}-${item.company}-${item.role}`}
+                className="relative"
+              >
+                {/* Quiet Architectural Node Marker on Desktop Timeline Spine */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-9 -left-[27px] hidden h-2 w-2 rounded-full border border-[#E6482E] bg-[#F5F4F0] lg:block"
+                />
+
+                <EditorialReveal index={idx}>
+                  <SpotlightCard
+                    tone="light"
+                    className="rounded-2xl border border-[#0E1014]/[0.11] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E6482E]/45 hover:shadow-[0_14px_38px_rgba(14,16,20,0.07)]"
+                  >
+                    <article className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-12 sm:items-start sm:gap-8 sm:p-8 lg:py-9">
+                      <div className="sm:col-span-4 lg:col-span-4">
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono text-sm font-semibold text-[#E6482E] swiss-tabular">
+                            {item.index}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="h-px w-6 bg-[#0E1014]/15"
+                          />
+                          {item.locationNote && (
+                            <span className="font-mono text-[11px] text-[#424752]">
+                              {item.locationNote}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-3 text-lg font-bold tracking-[-0.015em] text-[#0E1014]">
+                          {item.company}
+                        </p>
+                      </div>
+
+                      <div className="sm:col-span-8 lg:col-span-8">
+                        <h3 className="text-lg font-bold tracking-[-0.015em] text-[#0E1014] sm:text-xl">
+                          {item.role}
+                        </h3>
+                        <p className="mt-2.5 max-w-[64ch] text-sm leading-[1.72] text-[#424752] sm:text-[15px]">
+                          {item.description}
+                        </p>
+                      </div>
+                    </article>
+                  </SpotlightCard>
+                </EditorialReveal>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Quiet Working Arrangement Line */}

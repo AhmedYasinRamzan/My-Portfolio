@@ -1,315 +1,320 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowRight,
+  Check,
   CheckCircle2,
-  Cpu,
-  Layers,
-  Repeat,
-  SearchCheck,
-  UserCheck,
+  Compass,
+  ShieldCheck,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { OPERATING_PRINCIPLES } from '../data/portfolioData';
+import { OPERATE_STAGES } from '../data/portfolioData';
 import {
-  EditorialReveal,
   HairlineRule,
   MaskedHeadline,
 } from './ScrollReveal';
-import { SpotlightCard } from './SpotlightCard';
 
-type ProcessMode = 'analyzed' | 'broken';
-
-const MODE_CONTENT = {
-  broken: {
-    eyebrow: 'What Happens When Steps Are Automated As-Is',
-    headline: 'Speeding up an unexamined process creates rework faster.',
-    summary:
-      'When teams jump straight into wiring tools before mapping the underlying business workflow, unclear inputs and missing checks simply move faster across disconnected apps.',
-    outcomeLabel: 'Result: Faster Rework & Hidden Exceptions',
-    steps: [
-      {
-        num: '01',
-        title: 'Unclear Inputs & Handoffs',
-        detail: 'Duplicate leads, partial notes, and scattered spreadsheets enter the flow unstandardized.',
-        icon: Layers,
-      },
-      {
-        num: '02',
-        title: 'Automated Without Guardrails',
-        detail: 'Rules and AI run end-to-end without pausing when data is incomplete or unusual.',
-        icon: Repeat,
-      },
-      {
-        num: '03',
-        title: 'Manual Cleanup & Drift',
-        detail: 'Your team ends up double-checking outputs and fixing edge cases by hand anyway.',
-        icon: AlertTriangle,
-      },
-    ],
-  },
-  analyzed: {
-    eyebrow: 'How Business-First Analysis Works',
-    headline: 'Understand the operation first—then automate what truly matters.',
-    summary:
-      'I start with a business analyst lens: tracing where time leaks, simplifying the workflow before writing a single rule, and keeping human judgment on high-stakes calls.',
-    outcomeLabel: 'Result: Fewer Steps, Reliable Output & Team Control',
-    steps: [
-      {
-        num: '01',
-        title: 'Map Business Bottlenecks',
-        detail: 'Identify where revenue, time, or accuracy actually break—and cut unnecessary steps first.',
-        icon: SearchCheck,
-      },
-      {
-        num: '02',
-        title: 'Automate Repeatable Rules',
-        detail: 'Build deterministic workflows with clean validation, deduplication, and automated checks.',
-        icon: Cpu,
-      },
-      {
-        num: '03',
-        title: 'Protect Human Judgment',
-        detail: 'Pause at clear approval gates so your team owns edge cases, pricing, and client trust.',
-        icon: UserCheck,
-      },
-    ],
-  },
-} as const;
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function HowIOperateSection() {
-  const [mode, setMode] = useState<ProcessMode>('analyzed');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRefs = useRef<Array<HTMLElement | null>>([]);
   const prefersReduced = useReducedMotion();
-  const activeContent = MODE_CONTENT[mode];
-  const isAnalyzed = mode === 'analyzed';
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateActiveStage = () => {
+      rafId = 0;
+      const sectionEl = sectionRef.current;
+      if (!sectionEl) return;
+
+      const sectionRect = sectionEl.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+
+      // Snap to the final stage cleanly when the bottom of the section enters view
+      if (sectionRect.bottom <= viewportHeight * 0.84 && sectionRect.top < 0) {
+        setActiveIndex(OPERATE_STAGES.length - 1);
+        return;
+      }
+
+      const targetY = viewportHeight * 0.3;
+      let bestIndex = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
+
+      stageRefs.current.forEach((node, idx) => {
+        if (!node) return;
+        const rect = node.getBoundingClientRect();
+        const distance = Math.abs(rect.top - targetY);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestIndex = idx;
+        }
+      });
+
+      setActiveIndex(bestIndex);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateActiveStage);
+    };
+
+    updateActiveStage();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, []);
+
+  const handleJumpToStage = (idx: number) => {
+    setActiveIndex(idx);
+    const target = stageRefs.current[idx];
+    if (target) {
+      target.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+  };
+
+  const activeStage = OPERATE_STAGES[activeIndex] ?? OPERATE_STAGES[0];
 
   return (
     <section
+      ref={sectionRef}
       id="operate"
       data-theme="light"
-      className="border-b border-[#0E1014]/[0.10] bg-[#F5F4F0] py-24 sm:py-28 lg:py-32"
+      className="border-b border-[#0E1014]/[0.10] bg-[#F5F4F0] py-20 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        {/* Section Header */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+          {/* Left Column: Persistent Editorial Anchor & Stage Decision Panel (Sticky on Desktop Only) */}
+          <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <p className="font-mono text-xs font-medium tracking-[0.1em] text-[#E6482E] uppercase">
-              01 · Business Analysis First
+              01 · How I Operate
             </p>
             <MaskedHeadline className="mt-3">
-              <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#0E1014] sm:text-4xl lg:text-[42px]">
+              <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#0E1014] sm:text-4xl lg:text-[40px]">
                 Understand the Business First. Automate Second.
               </h2>
             </MaskedHeadline>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="text-sm leading-[1.72] text-[#424752] sm:text-[15px]">
+            <p className="mt-4 text-sm leading-[1.7] text-[#424752] sm:text-[15px]">
               Good automation starts with clear operational thinking—not software
-              complexity. Toggle below to see how business analysis changes the
-              outcome before a single workflow is built.
+              complexity. Every engagement moves through four gated stages before
+              anything touches production.
             </p>
-          </div>
-        </div>
 
-        <HairlineRule className="mt-9" />
-
-        {/* Interactive Centerpiece: Broken Process vs. Business-First Analysis Toggle */}
-        <EditorialReveal index={0} className="mt-10">
-          <div
-            className={`overflow-hidden rounded-2xl border transition-colors duration-500 ${
-              isAnalyzed
-                ? 'border-[#0E1014]/[0.14] bg-white shadow-[0_18px_50px_rgba(14,16,20,0.06)]'
-                : 'border-amber-900/20 bg-[#FAF6F2] shadow-[0_18px_50px_rgba(120,53,15,0.05)]'
-            }`}
-          >
-            {/* Interactive Toggle Header */}
-            <div className="flex flex-col justify-between gap-4 border-b border-[#0E1014]/[0.08] px-6 py-5 sm:flex-row sm:items-center sm:px-8">
-              <div
-                role="tablist"
-                aria-label="Compare automating a broken process versus business-first analysis"
-                className="inline-grid grid-cols-2 gap-1 rounded-full border border-[#0E1014]/[0.10] bg-[#ECEAE4]/80 p-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'broken'}
-                  onClick={() => setMode('broken')}
-                  className={`flex min-h-[40px] items-center justify-center rounded-full px-4 text-xs font-semibold transition-all duration-300 whitespace-nowrap cursor-pointer ${
-                    mode === 'broken'
-                      ? 'bg-[#0E1014] text-white shadow-sm'
-                      : 'text-[#424752] hover:text-[#0E1014]'
-                  }`}
-                >
-                  Automating As-Is
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'analyzed'}
-                  onClick={() => setMode('analyzed')}
-                  className={`flex min-h-[40px] items-center justify-center rounded-full px-4 text-xs font-semibold transition-all duration-300 whitespace-nowrap cursor-pointer ${
-                    mode === 'analyzed'
-                      ? 'bg-[#E6482E] text-white shadow-sm'
-                      : 'text-[#424752] hover:text-[#0E1014]'
-                  }`}
-                >
-                  Business-First Analysis
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setMode(isAnalyzed ? 'broken' : 'analyzed')}
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0E1014] transition-colors hover:text-[#E6482E] whitespace-nowrap cursor-pointer"
-              >
-                <span>
-                  {isAnalyzed
-                    ? 'Compare with automating as-is'
-                    : 'See the Business-First approach'}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Animated Interactive Comparison Stage */}
-            <div className="p-6 sm:p-8 lg:p-10">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={mode}
-                  initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div className="max-w-[68ch]">
-                    <p
-                      className={`font-mono text-[11px] font-semibold tracking-[0.08em] uppercase ${
-                        isAnalyzed ? 'text-[#E6482E]' : 'text-amber-800'
-                      }`}
-                    >
-                      {activeContent.eyebrow}
-                    </p>
-                    <h3 className="mt-2 text-2xl font-bold tracking-[-0.02em] text-[#0E1014] sm:text-[26px]">
-                      {activeContent.headline}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-[1.7] text-[#424752] sm:text-[15px]">
-                      {activeContent.summary}
-                    </p>
-                  </div>
-
-                  {/* Visual 3-Stage Process Flow */}
-                  <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-                    {activeContent.steps.map((step, index) => {
-                      const Icon = step.icon;
-                      const isFinalAnalyzed = isAnalyzed && index === 2;
-
-                      return (
-                        <div
-                          key={step.title}
-                          className={`relative flex flex-col justify-between rounded-xl border p-5 transition-colors duration-300 ${
-                            isAnalyzed
-                              ? isFinalAnalyzed
-                                ? 'border-[#E6482E]/45 bg-[#FFF5F3]'
-                                : 'border-[#0E1014]/[0.10] bg-[#F5F4F0]/65'
-                              : 'border-amber-900/15 bg-white/85'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border ${
-                                isAnalyzed
-                                  ? isFinalAnalyzed
-                                    ? 'border-[#E6482E]/30 bg-[#E6482E] text-white'
-                                    : 'border-[#0E1014]/12 bg-white text-[#0E1014]'
-                                  : 'border-amber-800/20 bg-amber-50 text-amber-800'
-                              }`}
-                            >
-                              <Icon className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                            <span
-                              className={`font-mono text-xs font-semibold swiss-tabular ${
-                                isAnalyzed ? 'text-[#E6482E]' : 'text-amber-800/80'
-                              }`}
-                            >
-                              {step.num}
-                            </span>
-                          </div>
-
-                          <div className="mt-4">
-                            <h4 className="text-base font-bold text-[#0E1014]">
-                              {step.title}
-                            </h4>
-                            <p className="mt-1.5 text-xs leading-relaxed text-[#424752] sm:text-[13px]">
-                              {step.detail}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Bottom Outcome Strip */}
-                  <div
-                    className={`mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3.5 ${
-                      isAnalyzed
-                        ? 'border-emerald-700/25 bg-emerald-50/90 text-emerald-950'
-                        : 'border-amber-800/20 bg-amber-50/90 text-amber-950'
+            {/* Interactive 4-Stage Progress Rail */}
+            <nav
+              aria-label="Operating methodology stages"
+              className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2"
+            >
+              {OPERATE_STAGES.map((stage, idx) => {
+                const isActive = idx === activeIndex;
+                const isCompleted = idx < activeIndex;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onClick={() => handleJumpToStage(idx)}
+                    aria-current={isActive ? 'step' : undefined}
+                    className={`flex min-h-[44px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 cursor-pointer ${
+                      isActive
+                        ? 'border-[#0E1014] bg-[#0E1014] text-white shadow-sm'
+                        : isCompleted
+                          ? 'border-emerald-700/25 bg-white text-[#0E1014] hover:border-[#0E1014]/35'
+                          : 'border-[#0E1014]/[0.11] bg-white/80 text-[#424752] hover:border-[#0E1014]/30 hover:text-[#0E1014]'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 text-xs font-semibold sm:text-sm">
-                      {isAnalyzed ? (
-                        <CheckCircle2
-                          className="h-4 w-4 shrink-0 text-emerald-700"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <AlertTriangle
-                          className="h-4 w-4 shrink-0 text-amber-700"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>{activeContent.outcomeLabel}</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`font-mono text-[11px] font-semibold swiss-tabular ${
+                          isActive
+                            ? 'text-[#E6482E]'
+                            : isCompleted
+                              ? 'text-emerald-700'
+                              : 'text-[#424752]'
+                        }`}
+                      >
+                        {stage.number}
+                      </span>
+                      <span className="truncate text-xs font-semibold">
+                        {stage.label}
+                      </span>
                     </div>
-                    <span className="font-mono text-[11px] opacity-80">
-                      {isAnalyzed
-                        ? 'Diagnose → Simplify → Automate → Human Sign-Off'
-                        : 'Unexamined Process → Blind Automation → Manual Cleanup'}
-                    </span>
+                    {isCompleted && (
+                      <Check
+                        className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Dynamic Stage Decision Rule & Exit Gate (Desktop Sticky Companion) */}
+            <div className="mt-5 hidden rounded-2xl border border-[#0E1014]/[0.13] bg-white p-5 shadow-[0_14px_38px_rgba(14,16,20,0.06)] lg:block">
+              <div className="flex items-center justify-between gap-2 border-b border-[#0E1014]/[0.08] pb-3">
+                <span className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
+                  Active Stage · {activeStage.number} {activeStage.label}
+                </span>
+                <span className="font-mono text-[10px] text-[#424752] swiss-tabular">
+                  {activeIndex + 1} / {OPERATE_STAGES.length}
+                </span>
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeStage.id}
+                  initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                  className="mt-4 space-y-3.5"
+                >
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#424752] uppercase">
+                      Decision Rule
+                    </p>
+                    <p className="mt-1 text-sm font-semibold leading-snug text-[#0E1014]">
+                      {activeStage.stageRule}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-emerald-700/20 bg-emerald-50/80 px-3.5 py-3">
+                    <div className="flex items-start gap-2">
+                      <ShieldCheck
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold tracking-[0.07em] text-emerald-900 uppercase">
+                          Exit Gate
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-emerald-950">
+                          {activeStage.exitGate}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
           </div>
-        </EditorialReveal>
 
-        {/* 3 Supporting Business Analysis Spotlight Cards */}
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {OPERATING_PRINCIPLES.map((principle, idx) => (
-            <EditorialReveal key={principle.number} index={idx} className="h-full">
-              <SpotlightCard
-                tone="light"
-                className="h-full rounded-2xl border border-[#0E1014]/[0.11] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#E6482E]/45 hover:shadow-[0_16px_40px_rgba(14,16,20,0.08)]"
-              >
-                <article className="flex h-full flex-col p-6 sm:p-7">
-                  <div className="flex items-baseline justify-between gap-4 border-b border-[#0E1014]/[0.08] pb-4">
-                    <span className="font-mono text-2xl font-semibold leading-none tracking-[-0.04em] text-[#E6482E] swiss-tabular">
-                      {principle.number}
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.08em] text-[#424752] uppercase">
-                      Principle
+          {/* Right Column: 4 Concise, Naturally Sized Stage Cards with Folded As-Is vs. Business-First Contrast */}
+          <div className="space-y-5 lg:col-span-7">
+            <HairlineRule className="lg:hidden" />
+
+            {OPERATE_STAGES.map((stage, idx) => {
+              const isActive = idx === activeIndex;
+
+              return (
+                <article
+                  key={stage.id}
+                  ref={(el) => {
+                    stageRefs.current[idx] = el;
+                  }}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`relative overflow-hidden rounded-2xl border bg-white p-6 transition-all duration-300 sm:p-7 ${
+                    isActive
+                      ? 'border-[#0E1014]/25 shadow-[0_18px_46px_rgba(14,16,20,0.08)]'
+                      : 'border-[#0E1014]/[0.11] shadow-[0_8px_24px_rgba(14,16,20,0.03)] hover:border-[#0E1014]/20'
+                  }`}
+                >
+                  {/* Crisp Top Accent Bar for Active Stage */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 top-0 h-[3px] transition-colors duration-300 ${
+                      isActive ? 'bg-[#E6482E]' : 'bg-transparent'
+                    }`}
+                  />
+
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#0E1014]/[0.08] pb-4">
+                    <div className="flex items-baseline gap-3">
+                      <span
+                        className={`font-mono text-xl font-semibold leading-none tracking-[-0.04em] swiss-tabular ${
+                          isActive ? 'text-[#E6482E]' : 'text-[#0E1014]/70'
+                        }`}
+                      >
+                        {stage.number}
+                      </span>
+                      <h3 className="text-lg font-bold tracking-[-0.015em] text-[#0E1014] sm:text-xl">
+                        {stage.title}
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#424752] uppercase">
+                      Stage {stage.number} · {stage.label}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 text-lg font-bold tracking-[-0.015em] text-[#0E1014]">
-                    {principle.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-[1.7] text-[#424752]">
-                    {principle.description}
+                  <p className="mt-4 text-sm leading-[1.68] text-[#424752] sm:text-[15px]">
+                    {stage.summary}
                   </p>
+
+                  {/* Folded Inline As-Is vs. Business-First Contrast */}
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {/* As-Is Risk */}
+                    <div className="rounded-xl border border-amber-900/15 bg-[#FAF6F2] p-4">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle
+                          className="h-3.5 w-3.5 shrink-0 text-amber-800"
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-amber-900 uppercase">
+                          If Automated As-Is
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#424752] sm:text-[13px]">
+                        {stage.asIsRisk}
+                      </p>
+                    </div>
+
+                    {/* Business-First Approach */}
+                    <div className="rounded-xl border border-[#0E1014]/[0.12] bg-[#F5F4F0]/75 p-4">
+                      <div className="flex items-center gap-2">
+                        {idx === OPERATE_STAGES.length - 1 ? (
+                          <CheckCircle2
+                            className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Compass
+                            className="h-3.5 w-3.5 shrink-0 text-[#E6482E]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.07em] text-[#0E1014] uppercase">
+                          Business-First Method
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#0E1014]/90 sm:text-[13px]">
+                        {stage.businessFirstApproach}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Mobile/Tablet Compact Exit Gate (since sticky companion is desktop-only) */}
+                  <div className="mt-4 flex items-start gap-2 border-t border-[#0E1014]/[0.08] pt-3.5 lg:hidden">
+                    <ShieldCheck
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700"
+                      aria-hidden="true"
+                    />
+                    <p className="text-xs leading-relaxed text-[#424752]">
+                      <span className="font-semibold text-[#0E1014]">Exit gate: </span>
+                      {stage.exitGate}
+                    </p>
+                  </div>
                 </article>
-              </SpotlightCard>
-            </EditorialReveal>
-          ))}
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

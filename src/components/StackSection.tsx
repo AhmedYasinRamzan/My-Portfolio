@@ -1,29 +1,55 @@
-import { useState } from 'react';
+import { useState, type PointerEvent } from 'react';
 import {
   ArrowDown,
+  ArrowUpRight,
   BrainCircuit,
+  Check,
   CheckCircle2,
-  Database,
-  Layers,
+  SearchCheck,
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
-import { STACK_GROUPS } from '../data/portfolioData';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { CAPABILITY_PILLARS, STACK_GROUPS } from '../data/portfolioData';
 import {
   EditorialReveal,
   HairlineRule,
   MaskedHeadline,
 } from './ScrollReveal';
-import { SpotlightCard } from './SpotlightCard';
 
-const DISCIPLINE_ICONS = [Workflow, BrainCircuit, Database] as const;
-
-// Normalized SVG Y-coordinates for the 3 symmetric rows in viewBox="0 0 1000 450"
-const ROW_Y = [75, 225, 375] as const;
+const CAPABILITY_ICONS = [SearchCheck, Workflow, BrainCircuit] as const;
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function StackSection() {
-  const [activeIndex, setActiveIndex] = useState<number>(0);
-  const activeGroup = STACK_GROUPS[activeIndex] ?? STACK_GROUPS[0];
+  // Persistent selection (changed ONLY by click/tap or Enter/Space)
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  // Temporary hover or keyboard-focus preview (clears cleanly on mouse leave / blur)
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const prefersReduced = useReducedMotion();
+
+  const activeIndex = previewIndex ?? selectedIndex;
+  const isPreviewing = previewIndex !== null && previewIndex !== selectedIndex;
+
+  const activePillar = CAPABILITY_PILLARS[activeIndex] ?? CAPABILITY_PILLARS[0];
+  const activeStackGroup =
+    STACK_GROUPS.find((g) => g.id === activePillar.stackGroupId) ??
+    STACK_GROUPS[activeIndex] ??
+    STACK_GROUPS[0];
+
+  const handlePointerEnter = (idx: number, event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    setPreviewIndex(idx);
+  };
+
+  const handlePointerLeave = (idx: number, event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    setPreviewIndex((current) => (current === idx ? null : current));
+  };
+
+  const handleSelectCapability = (idx: number) => {
+    setSelectedIndex(idx);
+    setPreviewIndex(null);
+  };
 
   return (
     <section
@@ -32,366 +58,414 @@ export function StackSection() {
       className="border-b border-[#0E1014]/[0.10] bg-[#F5F4F0] py-24 sm:py-28 lg:py-32"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        {/* Section Header */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <p className="font-mono text-xs font-medium tracking-[0.1em] text-[#E6482E] uppercase">
-              03 · The Toolkit Behind the Strategy
+              03 · Capabilities &amp; Implementation Stack
             </p>
             <MaskedHeadline className="mt-3">
               <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0E1014] sm:text-4xl lg:text-[42px]">
-                How Tools Connect to Business Outcomes
+                What I Solve—And How It&apos;s Engineered
               </h2>
             </MaskedHeadline>
           </div>
           <div className="md:col-span-5">
             <p className="text-sm leading-[1.7] text-[#424752] sm:text-[15px]">
-              Hover or select any capability on the left to trace how business analysis
-              and guardrails turn technical platforms into clear operational results.
+              Select a capability below to lock its implementation stack in the
+              architecture hub. On desktop, hovering or focusing previews a
+              capability without changing your current selection.
             </p>
           </div>
         </div>
 
         <HairlineRule className="mt-9" />
 
-        {/* Desktop Interactive Animated Beam Hub (lg+) */}
-        <EditorialReveal index={0} className="mt-10 hidden lg:block">
-          <div className="relative rounded-2xl border border-[#0E1014]/[0.12] bg-white p-8 shadow-[0_18px_50px_rgba(14,16,20,0.05)]">
-            {/* Top Column Headers */}
-            <div className="mb-6 grid grid-cols-[34%_1fr_34%] items-center">
-              <span className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#424752] uppercase">
-                01 · Capability &amp; Platforms
-              </span>
-              <span className="text-center font-mono text-[10px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
-                02 · Decision Core
-              </span>
-              <span className="text-right font-mono text-[10px] font-semibold tracking-[0.09em] text-[#424752] uppercase">
-                03 · Business Outcome
-              </span>
-            </div>
+        {/* PART 1: 3-Column CRZ-Inspired Vertical Curtain-Reveal Capability Cards (WHAT) */}
+        <EditorialReveal index={0} className="mt-10">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.09em] text-[#424752] uppercase">
+              Part 1 · What Business Problems I Solve
+            </span>
+            <span className="font-mono text-[10px] text-[#424752]">
+              Click or press Enter to select · Hover or Tab to preview
+            </span>
+          </div>
 
-            <div className="relative min-h-[450px]">
-              {/* Normalized Animated SVG Beam Overlay */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 1000 450"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-                fill="none"
-              >
-                <defs>
-                  <linearGradient
-                    id="toolkit-beam-grad-in"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <stop offset="0%" stopColor="#E6482E" stopOpacity="0.2" />
-                    <stop offset="55%" stopColor="#E6482E" stopOpacity="1" />
-                    <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.95" />
-                  </linearGradient>
-                  <linearGradient
-                    id="toolkit-beam-grad-out"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.95" />
-                    <stop offset="50%" stopColor="#E6482E" stopOpacity="1" />
-                    <stop offset="100%" stopColor="#10B981" stopOpacity="0.95" />
-                  </linearGradient>
-                </defs>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {CAPABILITY_PILLARS.map((pillar, idx) => {
+              const Icon = CAPABILITY_ICONS[idx] ?? Workflow;
+              const isSelected = idx === selectedIndex;
+              const isPreviewed = idx === previewIndex && !isSelected;
+              const isRevealed = isSelected || idx === previewIndex;
 
-                {ROW_Y.map((y, idx) => {
-                  const isActive = idx === activeIndex;
-                  const leftPath = `M 340 ${y} C 380 ${y}, 380 225, 415 225`;
-                  const rightPath = `M 585 225 C 620 225, 620 ${y}, 660 ${y}`;
-
-                  return (
-                    <g key={`beam-row-${idx}`}>
-                      {/* Base Architectural Wire */}
-                      <path
-                        d={leftPath}
-                        stroke={
-                          isActive
-                            ? 'rgba(230, 72, 46, 0.35)'
-                            : 'rgba(14, 16, 20, 0.10)'
-                        }
-                        strokeWidth={isActive ? '2.2' : '1.4'}
-                        className="transition-all duration-300"
-                      />
-                      <path
-                        d={rightPath}
-                        stroke={
-                          isActive
-                            ? 'rgba(230, 72, 46, 0.35)'
-                            : 'rgba(14, 16, 20, 0.10)'
-                        }
-                        strokeWidth={isActive ? '2.2' : '1.4'}
-                        className="transition-all duration-300"
-                      />
-
-                      {/* Active Luminous Traveling Light Beams */}
-                      {isActive && (
-                        <>
-                          <path
-                            d={leftPath}
-                            pathLength={100}
-                            stroke="url(#toolkit-beam-grad-in)"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeDasharray="28 72"
-                            className="beam-travel-animate"
-                          />
-                          <path
-                            d={rightPath}
-                            pathLength={100}
-                            stroke="url(#toolkit-beam-grad-out)"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeDasharray="28 72"
-                            className="beam-travel-animate-delayed"
-                          />
-                        </>
-                      )}
-
-                      {/* Endpoint Anchor Dots */}
-                      <circle
-                        cx="340"
-                        cy={y}
-                        r={isActive ? '4.5' : '3'}
-                        fill={isActive ? '#E6482E' : '#CBD5E1'}
-                      />
-                      <circle
-                        cx="660"
-                        cy={y}
-                        r={isActive ? '4.5' : '3'}
-                        fill={isActive ? '#10B981' : '#CBD5E1'}
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-
-              {/* 3-Column Interactive Hub Grid */}
-              <div className="relative z-10 grid min-h-[450px] grid-cols-[34%_1fr_34%] items-center">
-                {/* Left Column: 3 Interactive Tool Disciplines */}
-                <div className="grid h-[450px] grid-rows-3 gap-5">
-                  {STACK_GROUPS.map((group, idx) => {
-                    const Icon = DISCIPLINE_ICONS[idx] ?? Layers;
-                    const isActive = idx === activeIndex;
-
-                    return (
-                      <button
-                        key={group.id}
-                        type="button"
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onFocus={() => setActiveIndex(idx)}
-                        onClick={() => setActiveIndex(idx)}
-                        aria-pressed={isActive}
-                        className={`flex h-full flex-col justify-between rounded-xl border p-4 text-left transition-all duration-300 cursor-pointer ${
-                          isActive
-                            ? 'border-[#E6482E] bg-[#FFF8F6] shadow-[0_10px_28px_rgba(230,72,46,0.10)]'
-                            : 'border-[#0E1014]/[0.10] bg-[#F5F4F0]/55 hover:border-[#0E1014]/30 hover:bg-white'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
-                                isActive
-                                  ? 'border-[#E6482E] bg-[#E6482E] text-white'
-                                  : 'border-[#0E1014]/12 bg-white text-[#0E1014]'
-                              }`}
-                            >
-                              <Icon className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                            <h3 className="text-sm font-bold text-[#0E1014]">
-                              {group.category}
-                            </h3>
-                          </div>
-                          <span
-                            className={`font-mono text-[10px] font-semibold swiss-tabular ${
-                              isActive ? 'text-[#E6482E]' : 'text-[#424752]'
-                            }`}
-                          >
-                            0{idx + 1}
+              return (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-expanded={isRevealed}
+                  onClick={() => handleSelectCapability(idx)}
+                  onPointerEnter={(e) => handlePointerEnter(idx, e)}
+                  onPointerLeave={(e) => handlePointerLeave(idx, e)}
+                  onFocus={() => setPreviewIndex(idx)}
+                  onBlur={() =>
+                    setPreviewIndex((current) => (current === idx ? null : current))
+                  }
+                  className={`capability-curtain-card group relative block w-full overflow-hidden rounded-2xl border text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#E6482E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F4F0] focus-visible:outline-none cursor-pointer ${
+                    isSelected
+                      ? 'border-[#E6482E] shadow-[0_18px_42px_rgba(14,16,20,0.14)]'
+                      : isPreviewed
+                        ? 'border-[#0E1014]/45 shadow-[0_14px_34px_rgba(14,16,20,0.09)]'
+                        : 'border-[#0E1014]/[0.12] shadow-[0_8px_24px_rgba(14,16,20,0.04)]'
+                  }`}
+                >
+                  {/* REAR REVEALED LAYER — Obsidian Dark Ink (In document flow to size card cleanly) */}
+                  <div className="flex h-full min-h-[300px] flex-col justify-between bg-[#0C0E12] p-6 text-[#F5F4F0] sm:p-7">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6482E]/50 bg-[#E6482E]/15 text-[#E6482E]">
+                            <Icon className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <span className="font-mono text-xs font-semibold text-[#E6482E] swiss-tabular">
+                            {pillar.number}
                           </span>
                         </div>
+                        <span
+                          className={`font-mono text-[10px] font-semibold tracking-[0.07em] uppercase ${
+                            isSelected ? 'text-[#E6482E]' : 'text-[#A1A7B3]'
+                          }`}
+                        >
+                          {isSelected ? 'Selected' : 'Preview'}
+                        </span>
+                      </div>
 
-                        <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#424752]">
-                          {group.items.join(' · ')}
-                        </p>
-                      </button>
-                    );
-                  })}
+                      <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] text-[#F5F4F0]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-[#D2D6DF] sm:text-[13px]">
+                        {pillar.targetOutcome}
+                      </p>
+
+                      <ul className="mt-5 space-y-2 border-t border-white/[0.10] pt-4">
+                        {pillar.deliverables.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2 text-xs leading-snug text-[#F5F4F0]"
+                          >
+                            <Check
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E6482E]"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <p className="mt-5 border-t border-white/[0.08] pt-3 font-mono text-[10px] text-[#A1A7B3]">
+                      {isSelected
+                        ? 'Locked in implementation hub below'
+                        : 'Click or press Enter to keep selected'}
+                    </p>
+                  </div>
+
+                  {/* FRONT SLIDING CURTAIN LAYER — Warm Paper Surface slides vertically away */}
+                  <div
+                    aria-hidden={isRevealed}
+                    className={`capability-curtain-front absolute inset-0 z-10 flex flex-col justify-between bg-white p-6 text-[#0E1014] sm:p-7 ${
+                      isRevealed ? 'is-revealed' : ''
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#0E1014]/12 bg-[#F5F4F0] text-[#0E1014]">
+                            <Icon className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <span className="font-mono text-xs font-semibold text-[#E6482E] swiss-tabular">
+                            {pillar.number}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#424752] uppercase">
+                          <span>Explore</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </div>
+
+                      <h3 className="mt-5 text-xl font-bold tracking-[-0.02em] text-[#0E1014]">
+                        {pillar.title}
+                      </h3>
+
+                      <p className="mt-3 text-sm leading-[1.68] text-[#424752]">
+                        {pillar.problemStatement}
+                      </p>
+                    </div>
+
+                    <div className="border-t border-[#0E1014]/[0.08] pt-3.5">
+                      <p className="font-mono text-[10px] font-medium tracking-[0.04em] text-[#424752] uppercase">
+                        Focus · Scope &amp; Deliverables
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </EditorialReveal>
+
+        {/* PART 2: Synchronized Naturally Proportioned Animated Beam Hub (HOW) */}
+        <EditorialReveal index={1} className="mt-7">
+          <div className="rounded-2xl border border-[#0E1014]/[0.12] bg-white p-5 shadow-[0_18px_46px_rgba(14,16,20,0.05)] sm:p-7 lg:p-8">
+            {/* Hub Header & Synchronized Capability Selector */}
+            <div className="flex flex-col justify-between gap-4 border-b border-[#0E1014]/[0.09] pb-5 lg:flex-row lg:items-center">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.09em] uppercase">
+                  <span className="text-[#424752]">
+                    Part 2 · How It&apos;s Implemented
+                  </span>
+                  <span aria-hidden="true" className="text-[#0E1014]/25">
+                    ·
+                  </span>
+                  <span className="text-[#E6482E]">
+                    {isPreviewing ? 'Previewing' : 'Selected'}: {activePillar.title}
+                  </span>
                 </div>
+                <p className="mt-1 text-sm text-[#424752]">
+                  {activeStackGroup.summary}
+                </p>
+              </div>
 
-                {/* Center Hub: Business Analysis & Guardrails Engine */}
-                <div className="flex items-center justify-center px-6">
-                  <div className="relative flex w-full max-w-[205px] flex-col items-center rounded-2xl border border-[#E6482E]/60 bg-[#0C0E12] px-4 py-6 text-center text-[#F5F4F0] shadow-[0_0_0_5px_rgba(230,72,46,0.10),0_18px_40px_rgba(12,14,18,0.28)]">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E6482E]/50 bg-[#E6482E]/15 text-[#E6482E]">
+              {/* Direct Persistent Selection Controls (Syncs with Cards Above) */}
+              <div
+                role="tablist"
+                aria-label="Select capability implementation stack"
+                className="flex flex-wrap items-center gap-1 rounded-xl border border-[#0E1014]/[0.10] bg-[#ECEAE4]/70 p-1"
+              >
+                {CAPABILITY_PILLARS.map((pillar, idx) => {
+                  const isActiveTab = idx === activeIndex;
+                  const isCommitted = idx === selectedIndex;
+
+                  return (
+                    <button
+                      key={`hub-tab-${pillar.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isCommitted}
+                      onClick={() => handleSelectCapability(idx)}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 font-mono text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                        isActiveTab
+                          ? 'bg-[#0E1014] text-white shadow-sm'
+                          : 'text-[#424752] hover:text-[#0E1014]'
+                      }`}
+                    >
+                      <span
+                        className={`swiss-tabular ${
+                          isActiveTab ? 'text-[#E6482E]' : 'text-[#424752]'
+                        }`}
+                      >
+                        {pillar.number}
+                      </span>
+                      <span>{pillar.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop Synchronized Horizontal Animated Beam Architecture (lg+) */}
+            <div className="mt-6 hidden lg:block">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeStackGroup.id}
+                  initial={prefersReduced ? false : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                  className="grid grid-cols-[1.2fr_76px_220px_76px_1fr] items-center"
+                >
+                  {/* Column 1: Tools, Platforms & Methods (Accurate Non-Exclusive Mapping) */}
+                  <div className="rounded-xl border border-[#0E1014]/[0.10] bg-[#F5F4F0]/65 p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#424752] uppercase">
+                        Tools &amp; Platforms Used
+                      </span>
+                      <span className="font-mono text-[10px] text-[#424752] swiss-tabular">
+                        {activeStackGroup.items.length} methods
+                      </span>
+                    </div>
+                    <p className="mt-2 font-mono text-xs font-medium leading-[1.85] text-[#0E1014]">
+                      {activeStackGroup.items.join(' · ')}
+                    </p>
+                  </div>
+
+                  {/* Animated SVG Light Beam 1 (Tools -> Guardrails Core) */}
+                  <div aria-hidden="true" className="flex items-center justify-center">
+                    <svg viewBox="0 0 76 32" className="h-8 w-full" fill="none">
+                      <defs>
+                        <linearGradient
+                          id="hub-beam-in"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="0%"
+                        >
+                          <stop offset="0%" stopColor="#E6482E" stopOpacity="0.2" />
+                          <stop offset="55%" stopColor="#E6482E" stopOpacity="1" />
+                          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.95" />
+                        </linearGradient>
+                      </defs>
+                      <line
+                        x1="2"
+                        y1="16"
+                        x2="74"
+                        y2="16"
+                        stroke="rgba(230, 72, 46, 0.28)"
+                        strokeWidth="2"
+                      />
+                      <path
+                        d="M 2 16 L 74 16"
+                        pathLength={100}
+                        stroke="url(#hub-beam-in)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray="34 66"
+                        className="beam-travel-animate"
+                      />
+                      <circle cx="4" cy="16" r="3.5" fill="#E6482E" />
+                    </svg>
+                  </div>
+
+                  {/* Column 2: Central Business Analysis & Guardrails Core */}
+                  <div className="flex flex-col items-center rounded-2xl border border-[#E6482E]/55 bg-[#0C0E12] px-4 py-5 text-center text-[#F5F4F0] shadow-[0_0_0_4px_rgba(230,72,46,0.09),0_16px_34px_rgba(12,14,18,0.22)]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6482E]/50 bg-[#E6482E]/15 text-[#E6482E]">
                       <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <p className="mt-3 font-mono text-[9.5px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
-                      Strategy Core
+                    <p className="mt-2.5 font-mono text-[9.5px] font-semibold tracking-[0.09em] text-[#E6482E] uppercase">
+                      Decision Core
                     </p>
                     <h3 className="mt-1 text-sm font-bold leading-snug text-[#F5F4F0]">
                       Business Analysis &amp; Guardrails
                     </h3>
-                    <p className="mt-2 border-t border-white/[0.10] pt-2.5 font-mono text-[10px] leading-relaxed text-[#A1A7B3]">
-                      Active: <span className="text-[#F5F4F0]">{activeGroup.category}</span>
+                    <p className="mt-2 border-t border-white/[0.10] pt-2 font-mono text-[10px] text-[#A1A7B3]">
+                      {activeStackGroup.category}
                     </p>
                   </div>
-                </div>
 
-                {/* Right Column: 3 Plain-English Business Outcomes Powered */}
-                <div className="grid h-[450px] grid-rows-3 gap-5">
-                  {STACK_GROUPS.map((group, idx) => {
-                    const isActive = idx === activeIndex;
-
-                    return (
-                      <button
-                        key={`outcome-${group.id}`}
-                        type="button"
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onFocus={() => setActiveIndex(idx)}
-                        onClick={() => setActiveIndex(idx)}
-                        className={`flex h-full flex-col justify-between rounded-xl border p-4 text-left transition-all duration-300 cursor-pointer ${
-                          isActive
-                            ? 'border-emerald-700/40 bg-emerald-50/75 shadow-[0_10px_28px_rgba(16,185,129,0.08)]'
-                            : 'border-[#0E1014]/[0.10] bg-[#F5F4F0]/55 hover:border-[#0E1014]/30 hover:bg-white'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2
-                              className={`h-4 w-4 shrink-0 transition-colors ${
-                                isActive ? 'text-emerald-700' : 'text-[#424752]/55'
-                              }`}
-                              aria-hidden="true"
-                            />
-                            <h3 className="text-sm font-bold text-[#0E1014]">
-                              {group.outcomeTitle}
-                            </h3>
-                          </div>
-                        </div>
-
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#424752]">
-                          {group.outcomeDescription}
-                        </p>
-
-                        <p
-                          className={`mt-2 font-mono text-[10px] font-semibold uppercase ${
-                            isActive ? 'text-emerald-800' : 'text-[#424752]/75'
-                          }`}
+                  {/* Animated SVG Light Beam 2 (Guardrails Core -> Verified Proof) */}
+                  <div aria-hidden="true" className="flex items-center justify-center">
+                    <svg viewBox="0 0 76 32" className="h-8 w-full" fill="none">
+                      <defs>
+                        <linearGradient
+                          id="hub-beam-out"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="0%"
                         >
-                          Proven via: {group.outcomeMetric}
-                        </p>
-                      </button>
-                    );
-                  })}
+                          <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.95" />
+                          <stop offset="50%" stopColor="#E6482E" stopOpacity="1" />
+                          <stop offset="100%" stopColor="#10B981" stopOpacity="0.95" />
+                        </linearGradient>
+                      </defs>
+                      <line
+                        x1="2"
+                        y1="16"
+                        x2="74"
+                        y2="16"
+                        stroke="rgba(16, 185, 129, 0.28)"
+                        strokeWidth="2"
+                      />
+                      <path
+                        d="M 2 16 L 74 16"
+                        pathLength={100}
+                        stroke="url(#hub-beam-out)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray="34 66"
+                        className="beam-travel-animate-delayed"
+                      />
+                      <circle cx="72" cy="16" r="3.5" fill="#10B981" />
+                    </svg>
+                  </div>
+
+                  {/* Column 3: Verified Proof Outcome (Emerald Strictly for Verified Evidence) */}
+                  <div className="rounded-xl border border-emerald-700/30 bg-emerald-50/75 p-5">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                      <h3 className="text-sm font-bold text-[#0E1014]">
+                        {activeStackGroup.outcomeTitle}
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#424752]">
+                      {activeStackGroup.outcomeDescription}
+                    </p>
+                    <p className="mt-3 border-t border-emerald-700/15 pt-2.5 font-mono text-[10.5px] font-semibold text-emerald-800 uppercase">
+                      Proven via: {activeStackGroup.outcomeMetric}
+                    </p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Mobile & Tablet Vertical Implementation Flow (< lg) */}
+            <div className="mt-5 lg:hidden">
+              <div className="rounded-xl border border-[#0E1014]/[0.10] bg-[#F5F4F0]/65 p-4">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#424752] uppercase">
+                  Tools &amp; Platforms Used
+                </p>
+                <p className="mt-2 font-mono text-xs font-medium leading-relaxed text-[#0E1014]">
+                  {activeStackGroup.items.join(' · ')}
+                </p>
+              </div>
+
+              <div className="flex flex-col items-center py-2" aria-hidden="true">
+                <div className="h-5 w-[2px] bg-gradient-to-b from-[#E6482E] to-amber-500" />
+                <ArrowDown className="h-3.5 w-3.5 text-[#E6482E]" />
+              </div>
+
+              <div className="flex items-center gap-3 rounded-xl border border-[#E6482E]/50 bg-[#0C0E12] px-4 py-3.5 text-[#F5F4F0]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6482E]/20 text-[#E6482E]">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
+                    Filtered Through
+                  </p>
+                  <p className="text-sm font-bold">
+                    Business Analysis &amp; Guardrails
+                  </p>
                 </div>
+              </div>
+
+              <div className="flex flex-col items-center py-2" aria-hidden="true">
+                <div className="h-5 w-[2px] bg-gradient-to-b from-amber-500 to-emerald-600" />
+                <ArrowDown className="h-3.5 w-3.5 text-emerald-700" />
+              </div>
+
+              <div className="rounded-xl border border-emerald-700/30 bg-emerald-50/85 p-4">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0 text-emerald-700"
+                    aria-hidden="true"
+                  />
+                  <h3 className="text-sm font-bold text-[#0E1014]">
+                    {activeStackGroup.outcomeTitle}
+                  </h3>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#424752]">
+                  {activeStackGroup.outcomeDescription}
+                </p>
+                <p className="mt-2 font-mono text-[10px] font-semibold text-emerald-800 uppercase">
+                  Proven via: {activeStackGroup.outcomeMetric}
+                </p>
               </div>
             </div>
           </div>
-        </EditorialReveal>
-
-        {/* Mobile & Tablet Interactive Animated Beam Flow (< lg) */}
-        <EditorialReveal index={0} className="mt-8 lg:hidden">
-          <SpotlightCard
-            tone="light"
-            className="rounded-2xl border border-[#0E1014]/[0.12] bg-white p-5 sm:p-6"
-          >
-            {/* Interactive Discipline Selector */}
-            <div
-              role="tablist"
-              aria-label="Select capability discipline"
-              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
-            >
-              {STACK_GROUPS.map((group, idx) => {
-                const Icon = DISCIPLINE_ICONS[idx] ?? Layers;
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={`mobile-tab-${group.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`flex min-h-[44px] items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-all cursor-pointer ${
-                      isActive
-                        ? 'border-[#E6482E] bg-[#FFF5F3] text-[#0E1014]'
-                        : 'border-[#0E1014]/[0.10] bg-[#F5F4F0]/65 text-[#424752]'
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isActive ? 'text-[#E6482E]' : 'text-[#424752]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{group.category}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Platforms Block */}
-            <div className="mt-5 rounded-xl border border-[#0E1014]/[0.10] bg-[#F5F4F0]/65 p-4">
-              <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#424752] uppercase">
-                Platforms &amp; Methods Used
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#424752]">
-                {activeGroup.summary}
-              </p>
-              <p className="mt-3 font-mono text-xs font-medium leading-relaxed text-[#0E1014]">
-                {activeGroup.items.join(' · ')}
-              </p>
-            </div>
-
-            {/* Vertical Connector into Center Hub */}
-            <div className="flex flex-col items-center py-2" aria-hidden="true">
-              <div className="h-5 w-[2px] bg-gradient-to-b from-[#E6482E] to-amber-500" />
-              <ArrowDown className="h-3.5 w-3.5 text-[#E6482E]" />
-            </div>
-
-            {/* Center Business Analysis & Guardrails Core */}
-            <div className="flex items-center gap-3 rounded-xl border border-[#E6482E]/50 bg-[#0C0E12] px-4 py-3.5 text-[#F5F4F0]">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6482E]/20 text-[#E6482E]">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#E6482E] uppercase">
-                  Filtered Through
-                </p>
-                <p className="text-sm font-bold">Business Analysis &amp; Guardrails</p>
-              </div>
-            </div>
-
-            {/* Vertical Connector into Outcome */}
-            <div className="flex flex-col items-center py-2" aria-hidden="true">
-              <div className="h-5 w-[2px] bg-gradient-to-b from-amber-500 to-emerald-600" />
-              <ArrowDown className="h-3.5 w-3.5 text-emerald-700" />
-            </div>
-
-            {/* Business Outcome Card */}
-            <div className="rounded-xl border border-emerald-700/30 bg-emerald-50/85 p-4">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                <h3 className="text-sm font-bold text-[#0E1014]">
-                  {activeGroup.outcomeTitle}
-                </h3>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#424752]">
-                {activeGroup.outcomeDescription}
-              </p>
-              <p className="mt-2 font-mono text-[10px] font-semibold text-emerald-800 uppercase">
-                Proven via: {activeGroup.outcomeMetric}
-              </p>
-            </div>
-          </SpotlightCard>
         </EditorialReveal>
       </div>
     </section>
