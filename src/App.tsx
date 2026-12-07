@@ -1,37 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CanvasHero } from './components/CanvasHero';
-import { CanvasNavbar } from './components/CanvasNavbar';
-import { CaseStudyDrawer } from './components/CaseStudyDrawer';
-import { CircuitConnector } from './components/CircuitConnector';
-import { EditorialSystemsSection } from './components/EditorialSystemsSection';
-import { EngageTerminalSection } from './components/EngageTerminalSection';
-import { ProtocolSection } from './components/ProtocolSection';
-import { ScrollDiagnosticEngine } from './components/ScrollDiagnosticEngine';
+import { AboutSkillsSection } from './components/AboutSkillsSection';
+import { AtlasChrome } from './components/AtlasChrome';
+import { AutomateSection } from './components/AutomateSection';
+import { ContactFormSection } from './components/ContactFormSection';
+import { ExperienceSection } from './components/ExperienceSection';
+import { FaqSection } from './components/FaqSection';
+import { HeroBanner } from './components/HeroBanner';
+import { HowIWorkSection } from './components/HowIWorkSection';
+import { ProblemsSection } from './components/ProblemsSection';
+import { ProjectsSection } from './components/ProjectsSection';
+import { SiteNavbar } from './components/SiteNavbar';
 import { Toast, type ToastMessage } from './components/Toast';
-import {
-  PROFILE,
-  type CaseStudy,
-  type SystemCategory,
-} from './data/portfolioData';
-import { copyTextToClipboard } from './lib/clipboard';
-import { handleCvDownload } from './lib/cvDownload';
+import { PROJECTS, SITE_META } from './data/siteContent';
 
 export default function App() {
-  const [activeCategory, setActiveCategory] = useState<SystemCategory>('All');
-  const [selectedCaseStudy, setSelectedCaseStudy] = useState<CaseStudy | null>(
-    null
-  );
-  const [emailCopied, setEmailCopied] = useState(false);
-  const [cvDownloading, setCvDownloading] = useState(false);
+  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
-  const [prefilledBottleneck, setPrefilledBottleneck] = useState('');
-  const [prefilledCaseStudyId, setPrefilledCaseStudyId] = useState<string | null>(
-    null
-  );
-  const [prefillNonce, setPrefillNonce] = useState(0);
-
   const toastTimerRef = useRef<number | null>(null);
-  const copyTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback(
     (text: string, tone: 'success' | 'info' = 'success') => {
@@ -49,134 +34,90 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
 
+  // Keep document title & meta description synced with the active project view
+  useEffect(() => {
+    const activeProject = PROJECTS.find((p) => p.id === expandedProjectId);
+    document.title = activeProject
+      ? activeProject.metaTitle
+      : SITE_META.defaultTitle;
+
+    const metaDesc = document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]'
+    );
+    if (metaDesc) {
+      metaDesc.content = activeProject
+        ? activeProject.metaDescription
+        : SITE_META.defaultDescription;
+    }
+  }, [expandedProjectId]);
+
   const handleNavigate = useCallback((href: string) => {
-    if (href === '#top' || href === '#hero') {
+    if (href === '#hero' || href === '#top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const targetId = href.replace(/^#/, '');
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const id = href.replace(/^#/, '');
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
 
-  const handleAuditSimilarSystem = useCallback(
-    (study: CaseStudy) => {
-      setPrefilledBottleneck(
-        `Interested in reviewing a workflow similar to ${study.title}.`
-      );
-      setPrefilledCaseStudyId(study.id);
-      setPrefillNonce((n) => n + 1);
-      handleNavigate('#contact');
-      showToast('Case study context pre-filled in your review request.', 'success');
-    },
-    [handleNavigate, showToast]
-  );
-
-  const handleCopyEmail = useCallback(async () => {
-    const ok = await copyTextToClipboard(PROFILE.email);
-    if (ok) {
-      setEmailCopied(true);
-      showToast(`Email copied: ${PROFILE.email}`, 'success');
-      if (copyTimerRef.current) {
-        window.clearTimeout(copyTimerRef.current);
+  const handleOpenProject = useCallback((projectId: string) => {
+    setExpandedProjectId(projectId);
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(`project-${projectId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      copyTimerRef.current = window.setTimeout(() => {
-        setEmailCopied(false);
-      }, 2200);
-    } else {
-      showToast(`Copy failed — email: ${PROFILE.email}`, 'info');
-    }
-  }, [showToast]);
+    });
+  }, []);
 
-  const handleDownloadCvClick = useCallback(async () => {
-    setCvDownloading(true);
-    try {
-      const result = await handleCvDownload();
-      showToast(
-        result.message,
-        result.status === 'downloaded' ? 'success' : 'info'
-      );
-    } finally {
-      setCvDownloading(false);
-    }
-  }, [showToast]);
+  const handleToggleProject = useCallback((projectId: string) => {
+    setExpandedProjectId((prev) => (prev === projectId ? null : projectId));
+  }, []);
 
   return (
-    <div className="canvas-dot-grid relative min-h-screen overflow-x-clip text-[#F3F2EE]">
-      <CanvasNavbar onNavigate={handleNavigate} />
+    <div className="relative min-h-screen overflow-x-clip bg-[#121211] text-[#EEE8E8]">
+      {/* Persistent Atlas Hairline Grid & Right-Edge Warm-White Scroll Bar */}
+      <AtlasChrome />
+
+      <SiteNavbar onNavigate={handleNavigate} />
 
       <main>
-        {/* NODE 00 — Full-Viewport Editorial Hero */}
-        <CanvasHero
-          onNavigate={handleNavigate}
-          onCopyEmail={handleCopyEmail}
-          emailCopied={emailCopied}
+        {/* 1. Home Hero */}
+        <HeroBanner onNavigate={handleNavigate} />
+
+        {/* 2. Problems I Solve */}
+        <ProblemsSection onOpenProject={handleOpenProject} />
+
+        {/* 3. How I Work: Understand First, Then Automate */}
+        <HowIWorkSection />
+
+        {/* 4. What I Can Automate */}
+        <AutomateSection />
+
+        {/* 5. Projects / Case Studies */}
+        <ProjectsSection
+          expandedProjectId={expandedProjectId}
+          onToggleProject={handleToggleProject}
         />
 
-        <CircuitConnector
-          fromNode="00"
-          toNode="01"
-          signalLabel="AUDIT BEFORE BUILDING"
-        />
+        {/* 6. Experience (Reverse Chronological) */}
+        <ExperienceSection />
 
-        {/* NODE 01 — Apple-Style Scroll-Pinned 3-Way Diagnostic Engine */}
-        <ScrollDiagnosticEngine />
+        {/* 7. About & 8. Skills */}
+        <AboutSkillsSection />
 
-        <CircuitConnector
-          fromNode="01"
-          toNode="02"
-          signalLabel="VERIFIED PRODUCTION PROOF"
-        />
+        {/* 9. FAQ */}
+        <FaqSection />
 
-        {/* NODE 02 — Duo-Studio Style Editorial Systems Showcase */}
-        <EditorialSystemsSection
-          activeCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
-          onSelectCaseStudy={setSelectedCaseStudy}
-        />
-
-        <CircuitConnector
-          fromNode="02"
-          toNode="03"
-          signalLabel="PROTOCOL & CLIENT OWNERSHIP"
-        />
-
-        {/* NODE 03 — Working Protocol & Track Record */}
-        <ProtocolSection />
-
-        <CircuitConnector
-          fromNode="03"
-          toNode="04"
-          signalLabel="WORKFLOW COMPLETE"
-          isFinal
-        />
-
-        {/* NODE 04 — Terminal Engage & 2-Step Review Builder */}
-        <EngageTerminalSection
-          onCopyEmail={handleCopyEmail}
-          emailCopied={emailCopied}
-          onDownloadCv={handleDownloadCvClick}
-          cvDownloading={cvDownloading}
-          onNotify={(msg) => showToast(msg, 'success')}
-          prefilledBottleneck={prefilledBottleneck}
-          prefilledCaseStudyId={prefilledCaseStudyId}
-          prefillNonce={prefillNonce}
-        />
+        {/* 10. Contact */}
+        <ContactFormSection onNotify={(msg) => showToast(msg, 'success')} />
       </main>
-
-      {/* Dark Monograph Case Study Modal */}
-      <CaseStudyDrawer
-        caseStudy={selectedCaseStudy}
-        onSelectCaseStudy={setSelectedCaseStudy}
-        onClose={() => setSelectedCaseStudy(null)}
-        onAuditSimilar={handleAuditSimilarSystem}
-      />
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>

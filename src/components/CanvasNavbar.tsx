@@ -1,26 +1,23 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import {
   motion,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
 } from 'motion/react';
 
-export interface CanvasNodeMeta {
-  code: string;
+export interface NavItem {
   label: string;
   href: string;
   sectionId: string;
 }
 
-export const CANVAS_NODES: CanvasNodeMeta[] = [
-  { code: '00', label: 'TRIGGER', href: '#hero', sectionId: 'hero' },
-  { code: '01', label: 'DIAGNOSE', href: '#diagnose', sectionId: 'diagnose' },
-  { code: '02', label: 'SYSTEMS', href: '#systems', sectionId: 'systems' },
-  { code: '03', label: 'PROTOCOL', href: '#protocol', sectionId: 'protocol' },
-  { code: '04', label: 'ENGAGE', href: '#contact', sectionId: 'contact' },
+const NAV_ITEMS: NavItem[] = [
+  { label: 'How I work', href: '#diagnose', sectionId: 'diagnose' },
+  { label: 'Case studies', href: '#systems', sectionId: 'systems' },
+  { label: 'About', href: '#protocol', sectionId: 'protocol' },
+  { label: 'Contact', href: '#contact', sectionId: 'contact' },
 ];
 
 interface CanvasNavbarProps {
@@ -28,8 +25,8 @@ interface CanvasNavbarProps {
 }
 
 export function CanvasNavbar({ onNavigate }: CanvasNavbarProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [percent, setPercent] = useState(0);
+  const [activeId, setActiveId] = useState<string>('');
+  const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReduced = useReducedMotion();
 
   const { scrollYProgress } = useScroll();
@@ -39,30 +36,25 @@ export function CanvasNavbar({ onNavigate }: CanvasNavbarProps) {
     restDelta: 0.001,
   });
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const pct = Math.max(0, Math.min(100, Math.round(latest * 100)));
-    setPercent((prev) => (prev === pct ? prev : pct));
-  });
-
   useEffect(() => {
     const updateActive = () => {
       const scrollBottom = window.scrollY + window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
       if (docHeight - scrollBottom < 100) {
-        setActiveIndex(CANVAS_NODES.length - 1);
+        setActiveId('contact');
         return;
       }
 
       const threshold = window.innerHeight * 0.35;
-      let current = 0;
-      for (let i = 0; i < CANVAS_NODES.length; i++) {
-        const el = document.getElementById(CANVAS_NODES[i].sectionId);
+      let current = '';
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.sectionId);
         if (!el) continue;
         if (el.getBoundingClientRect().top <= threshold) {
-          current = i;
+          current = item.sectionId;
         }
       }
-      setActiveIndex(current);
+      setActiveId(current);
     };
 
     updateActive();
@@ -74,121 +66,106 @@ export function CanvasNavbar({ onNavigate }: CanvasNavbarProps) {
     };
   }, []);
 
-  const current = CANVAS_NODES[activeIndex] ?? CANVAS_NODES[0];
-  const isComplete = activeIndex === CANVAS_NODES.length - 1;
+  const handleLinkClick = (href: string) => {
+    setMobileOpen(false);
+    onNavigate(href);
+  };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5">
-      <div className="chrome-glass-dark relative mx-auto flex h-14 max-w-[1240px] items-center justify-between overflow-hidden rounded-full px-4 sm:px-6">
-        {/* Left: Identity */}
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.09] bg-[#080A0F]">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-8">
+        {/* Left: Single-line Name */}
         <button
           type="button"
-          onClick={() => onNavigate('#hero')}
-          className="group flex items-center gap-2.5 text-left cursor-pointer"
-          aria-label="Return to top"
+          onClick={() => handleLinkClick('#hero')}
+          className="shrink-0 text-left text-sm font-semibold tracking-[-0.01em] text-[#F3F2EE] whitespace-nowrap hover:text-[#FF4F2B] transition-colors cursor-pointer sm:text-[15px]"
         >
-          <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-            {!prefersReduced && (
-              <span
-                className={`signal-pulse-ring absolute inline-flex h-full w-full rounded-full ${
-                  isComplete ? 'bg-[#22C55E]' : 'bg-[#FF4F2B]'
-                }`}
-              />
-            )}
-            <span
-              className={`relative inline-flex h-2 w-2 rounded-full transition-colors duration-300 ${
-                isComplete ? 'bg-[#22C55E]' : 'bg-[#FF4F2B]'
-              }`}
-            />
-          </span>
-          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#F3F2EE] uppercase">
-            Ahmed Yasin
-          </span>
+          Ahmed Yasin
         </button>
 
-        {/* Center: Live Scroll-Synced Node Sequence */}
+        {/* Center: Plain-English Desktop Menu */}
         <nav
-          aria-label="Workflow node navigation"
+          aria-label="Primary navigation"
           className="hidden items-center gap-1 md:flex"
         >
-          {CANVAS_NODES.map((node, idx) => {
-            const done = idx < activeIndex || (isComplete && idx === activeIndex);
-            const active = idx === activeIndex;
+          {NAV_ITEMS.map((item) => {
+            const active = activeId === item.sectionId;
             return (
               <button
-                key={node.sectionId}
+                key={item.sectionId}
                 type="button"
-                onClick={() => onNavigate(node.href)}
+                onClick={() => handleLinkClick(item.href)}
                 aria-current={active ? 'location' : undefined}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase transition-all duration-200 cursor-pointer ${
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? isComplete
-                      ? 'bg-[#22C55E]/15 text-[#22C55E]'
-                      : 'bg-white/[0.08] text-[#F3F2EE]'
-                    : done
-                      ? 'text-[#8A909E] hover:text-[#F3F2EE]'
-                      : 'text-[#8A909E]/60 hover:text-[#F3F2EE]'
+                    ? 'bg-white/[0.09] text-[#F3F2EE]'
+                    : 'text-[#B5BAC5] hover:text-[#F3F2EE]'
                 }`}
               >
-                {done && !active ? (
-                  <Check className="h-3 w-3 text-[#22C55E]" aria-hidden="true" />
-                ) : (
-                  <span
-                    className={`swiss-tabular ${
-                      active
-                        ? isComplete
-                          ? 'text-[#22C55E]'
-                          : 'text-[#FF4F2B]'
-                        : 'text-[#8A909E]/70'
-                    }`}
-                  >
-                    {node.code}
-                  </span>
-                )}
-                <span>{node.label}</span>
+                {item.label}
               </button>
             );
           })}
         </nav>
 
-        {/* Mobile Center: Compact Live Telemetry */}
-        <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.1em] uppercase md:hidden">
-          <span className={isComplete ? 'text-[#22C55E]' : 'text-[#FF4F2B]'}>
-            {current.code}/04
-          </span>
-          <span className="text-[#F3F2EE]">{current.label}</span>
-          <span className="swiss-tabular text-[#8A909E]">{percent}%</span>
-        </div>
-
-        {/* Right: Direct Action + Live % */}
-        <div className="flex items-center gap-3">
-          <span className="hidden font-mono text-[10px] tracking-[0.1em] text-[#8A909E] swiss-tabular lg:inline">
-            {isComplete ? '100% · COMPLETE' : `${percent}% · LIVE`}
-          </span>
+        {/* Right: Consistent CTA + Mobile Menu Toggle */}
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            onClick={() => onNavigate('#contact')}
-            className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F3F2EE] px-4 text-xs font-semibold text-[#06070A] transition-all duration-200 hover:bg-[#FF4F2B] hover:text-white cursor-pointer"
+            onClick={() => handleLinkClick('#contact')}
+            className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-[#FF4F2B] px-3.5 text-xs font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#F3F2EE] hover:text-[#06070A] cursor-pointer sm:h-10 sm:px-5 sm:text-sm"
           >
-            <span>Start Review</span>
+            <span className="sm:hidden">Free review</span>
+            <span className="hidden sm:inline">Get a Free Process Review</span>
             <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </button>
-        </div>
 
-        {/* Bottom Hairline Scroll-Completion Conduit */}
-        <motion.div
-          aria-hidden="true"
-          className={`pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left ${
-            isComplete
-              ? 'bg-[#22C55E]'
-              : 'bg-gradient-to-r from-[#FF4F2B] via-[#FF7A59] to-[#22C55E]'
-          }`}
-          style={{ scaleX: prefersReduced ? 1 : smoothScaleX }}
-        />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] text-[#F3F2EE] md:hidden cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Dropdown Menu */}
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="border-t border-white/[0.08] bg-[#080A0F] px-4 py-3 md:hidden"
+        >
+          <div className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.sectionId}
+                type="button"
+                onClick={() => handleLinkClick(item.href)}
+                className="flex h-11 items-center rounded-xl px-3 text-left text-sm font-medium text-[#F3F2EE] hover:bg-white/[0.06] cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      {/* Subtle Scroll Progress Hairline */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-[#FF4F2B] to-[#22C55E]"
+        style={{ scaleX: prefersReduced ? 1 : smoothScaleX }}
+      />
     </header>
   );
 }

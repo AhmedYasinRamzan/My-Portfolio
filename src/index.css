@@ -1,27 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 
-  /* Living Execution Canvas Palette */
-  --color-void: #06070A;
-  --color-surface: #0C0E13;
-  --color-surface-elevated: #12151D;
-  --color-bone: #F3F2EE;
-  --color-muted: #8A909E;
-  --color-signal: #FF4F2B;
-  --color-verified: #22C55E;
+  /* Exact Atlas Motion Color System */
+  --color-atlas-ground: #121211;
+  --color-atlas-black: #181818;
+  --color-atlas-surface: #212121;
+  --color-atlas-surface-2: #292929;
+  --color-atlas-warm: #FFFDE0;
+  --color-atlas-white: #EEE8E8;
+  --color-atlas-grey: #C0C0C0;
+  --color-atlas-muted: #999999;
+  --color-atlas-accent: #F65893;
 }
 
 @layer base {
   html {
-    background-color: var(--color-void);
-    color: var(--color-bone);
+    background-color: var(--color-atlas-ground);
+    color: var(--color-atlas-white);
     font-family: var(--font-sans);
+    font-weight: 300;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6rem;
   }
 
   h1,
@@ -34,86 +35,89 @@
   a,
   input,
   textarea {
-    outline-color: var(--color-signal);
+    outline-color: var(--color-atlas-warm);
   }
 }
 
-.swiss-tabular {
+.atlas-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-.font-editorial {
-  font-family: var(--font-serif);
+/* Atlas-style warm dusk atmospheric horizon (hero & closing CTA) */
+.atlas-dusk-horizon {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 105%, rgba(255, 214, 150, 0.16), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 78% 18%, rgba(246, 88, 147, 0.08), transparent 65%),
+    linear-gradient(180deg, #121211 0%, #161513 60%, #1C1915 100%);
 }
 
-/* Living Architectural Dot-Grid Canvas (zero GPU cost) */
-.canvas-dot-grid {
-  background-color: #06070A;
+.atlas-closing-horizon {
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 100%, rgba(255, 226, 170, 0.22), transparent 66%),
+    radial-gradient(ellipse 50% 45% at 20% 25%, rgba(246, 88, 147, 0.09), transparent 65%),
+    linear-gradient(180deg, #121211 0%, #1A1714 55%, #231E18 100%);
+}
+
+/* CAD Box Frame with 4 Warm-White Corner Vertex Ticks */
+.cad-frame {
+  position: relative;
+  border: 1px solid rgba(255, 253, 224, 0.14);
+  background-color: rgba(24, 24, 24, 0.78);
+}
+
+.cad-frame::before,
+.cad-frame::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: #FFFDE0;
+  pointer-events: none;
+}
+
+.cad-frame::before {
+  top: -2px;
+  left: -2px;
+  box-shadow: calc(100% + 0px) 0 0 0 transparent;
+}
+
+.cad-frame::after {
+  bottom: -2px;
+  right: -2px;
+}
+
+/* Atlas vertical text roll hover (.atlas-flip) */
+.atlas-flip {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.atlas-flip-inner {
+  display: inline-block;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.atlas-flip:hover .atlas-flip-inner,
+.atlas-flip:focus-visible .atlas-flip-inner {
+  transform: translateY(-100%);
+}
+
+.atlas-flip-clone {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+}
+
+/* Subtle topographic contour lines background */
+.atlas-topo-bg {
   background-image:
-    radial-gradient(circle, rgba(243, 242, 238, 0.085) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-/* Subtle atmospheric radial depth for hero & terminal chapters */
-.canvas-ambient-top {
-  background:
-    radial-gradient(ellipse 68% 48% at 50% 0%, rgba(255, 79, 43, 0.09), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 80% 20%, rgba(243, 242, 238, 0.04), transparent 70%);
-}
-
-.canvas-ambient-bottom {
-  background:
-    radial-gradient(ellipse 65% 50% at 50% 100%, rgba(34, 197, 94, 0.085), transparent 70%);
-}
-
-/* Floating optical glass reserved strictly for top chrome & toast */
-.chrome-glass-dark {
-  background-color: rgba(10, 12, 17, 0.72);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(243, 242, 238, 0.09);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 16px 40px rgba(0, 0, 0, 0.55);
-}
-
-/* 60fps CSS-variable Mouse Spotlight */
-.spotlight-overlay-dark {
-  background: radial-gradient(
-    520px circle at var(--spot-x, -400px) var(--spot-y, -400px),
-    rgba(255, 79, 43, 0.11),
-    rgba(243, 242, 238, 0.025) 40%,
-    transparent 70%
-  );
-}
-
-@keyframes signal-pulse {
-  0%,
-  100% {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(1.65);
-  }
-}
-
-.signal-pulse-ring {
-  animation: signal-pulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-@keyframes dash-flow {
-  from {
-    stroke-dashoffset: 24;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.dash-flow-animate {
-  animation: dash-flow 1.4s linear infinite;
+    radial-gradient(circle at 22% 35%, transparent 0 180px, rgba(255, 253, 224, 0.025) 181px, transparent 182px),
+    radial-gradient(circle at 22% 35%, transparent 0 280px, rgba(255, 253, 224, 0.022) 281px, transparent 282px),
+    radial-gradient(circle at 80% 70%, transparent 0 210px, rgba(255, 253, 224, 0.025) 211px, transparent 212px),
+    radial-gradient(circle at 80% 70%, transparent 0 330px, rgba(255, 253, 224, 0.02) 331px, transparent 332px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -121,9 +125,9 @@
     scroll-behavior: auto;
   }
 
-  .signal-pulse-ring,
-  .dash-flow-animate {
-    animation: none !important;
+  .atlas-flip:hover .atlas-flip-inner,
+  .atlas-flip:focus-visible .atlas-flip-inner {
+    transform: none;
   }
 
   *,

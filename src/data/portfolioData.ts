@@ -29,6 +29,9 @@ export interface CaseStudy {
   id: string;
   diagramId: DiagramId;
   title: string;
+  headlineResult?: string;
+  payoffNote?: string;
+  thumbnailUrl?: string;
   category: Exclude<SystemCategory, 'All'>;
   isFlagship?: boolean;
   summary: string;
@@ -114,22 +117,40 @@ export interface AuditPainOption {
   relatedCaseStudyIds: string[];
 }
 
+export interface TestimonialItem {
+  quote: string;
+  authorName: string;
+  authorRole: string;
+  company: string;
+  avatarUrl?: string;
+}
+
+/**
+ * Add your client or supervisor testimonial here (e.g., Emlak Realty or LinkedIn rec).
+ * While null, the site shows a clean ready-to-fill placeholder slot.
+ */
+export const FEATURED_TESTIMONIAL: TestimonialItem | null = null;
+
 export const PROFILE = {
   name: 'AHMED YASIN RAMZAN',
   statusLabel: 'Open for Founder & Agency Projects',
-  eyebrow: 'OPERATIONS & SYSTEMS PARTNER · FOUNDERS & AGENCIES · REMOTE',
+  eyebrow: 'For founders & agencies',
   headline: 'Fix the process first. Automate only what pays off.',
   subheadline:
     'I help founders and agencies untangle messy operations before writing a single workflow. Cut the busywork that should not exist, keep real decisions in human hands, and build tested systems only where the math makes sense.',
   email: 'ahmedyasinkamboh@gmail.com',
   linkedinUrl: 'https://linkedin.com/in/ahmedyasinramzan',
   githubUrl: 'https://github.com/AhmedYasinRamzan',
+  // Optional: drop in your Cal.com/Calendly URL, WhatsApp link (https://wa.me/...), and starting price
+  bookingUrl: '',
+  whatsappUrl: '',
+  startingPriceLabel: '',
   cvPath: '/assets/aistudio/AhmedYasinCVProfessional_eff66ce5.pdf',
   cvFileName: 'Ahmed_Yasin_CV_Professional.pdf',
   portraitUrl: '/assets/aistudio/1782385885719_ec9b1b2f.jpg',
   closingHeadline:
     'Tell me what is slowing your team or client delivery down. I will give you an honest read on what to fix, what to build, and what to leave alone.',
-  footerNote: 'Multan, Pakistan · Partnering with Founders & Agencies Worldwide',
+  footerNote: 'Based in Pakistan · Working with clients worldwide',
   guarantees: [
     'Honest call on whether automation is even worth building',
     'You own every account, workflow, and line of code',

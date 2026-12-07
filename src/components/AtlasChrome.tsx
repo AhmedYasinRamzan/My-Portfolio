@@ -1,0 +1,140 @@
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+
+/**
+ * Persistent 24-column subtle architectural hairline grid overlay +
+ * Atlas-style thin right-edge warm-white vertical scroll indicator bar.
+ */
+export function AtlasChrome() {
+  const prefersReduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+  const thumbScaleY = useTransform(smoothProgress, [0, 1], [0.06, 1]);
+
+  return (
+    <>
+      {/* Persistent Architectural Hairline Column Grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
+      >
+        <div className="mx-auto grid h-full max-w-[1360px] grid-cols-4 px-4 sm:grid-cols-8 sm:px-8 lg:grid-cols-12">
+          {Array.from({ length: 12 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-full border-l border-[#FFFDE0]/[0.045] last:border-r"
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Right-Edge Thin Warm-White Vertical Scroll Bar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 right-1.5 bottom-0 z-40 hidden w-[6px] py-20 sm:block"
+      >
+        <div className="relative h-full w-full bg-[#FFFDE0]/[0.08]">
+          <motion.div
+            className="h-full w-full origin-top bg-[#FFFDE0]"
+            style={{ scaleY: prefersReduced ? 1 : thumbScaleY }}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+/**
+ * 30-spoke radial stator precision ring SVG (inspired by Atlas Motion emblem).
+ * Optionally rotates smoothly with page scroll.
+ */
+export function AtlasRadialEmblem({
+  size = 28,
+  spinOnScroll = false,
+  className = '',
+}: {
+  size?: number;
+  spinOnScroll?: boolean;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const rotate = useTransform(scrollYProgress, [0, 1], [0, 240]);
+
+  const spokes = Array.from({ length: 24 }, (_, i) => i * 15);
+
+  return (
+    <motion.svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className={className}
+      style={
+        spinOnScroll && !prefersReduced
+          ? { rotate }
+          : undefined
+      }
+    >
+      <circle
+        cx="32"
+        cy="32"
+        r="28"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeOpacity="0.35"
+      />
+      <circle
+        cx="32"
+        cy="32"
+        r="11"
+        fill="none"
+        stroke="#F65893"
+        strokeWidth="1.2"
+        strokeOpacity="0.85"
+      />
+      {spokes.map((angle) => (
+        <line
+          key={angle}
+          x1="32"
+          y1="6"
+          x2="32"
+          y2="19"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeOpacity="0.85"
+          transform={`rotate(${angle} 32 32)`}
+        />
+      ))}
+    </motion.svg>
+  );
+}
+
+/**
+ * Corner vertex tick marks for CAD-framed cards (top-right and bottom-left supplement
+ * the CSS ::before/::after top-left and bottom-right ticks).
+ */
+export function CadCornerTicks() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[2px] -right-[2px] h-[4px] w-[4px] bg-[#FFFDE0]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[2px] -left-[2px] h-[4px] w-[4px] bg-[#FFFDE0]"
+      />
+    </>
+  );
+}
