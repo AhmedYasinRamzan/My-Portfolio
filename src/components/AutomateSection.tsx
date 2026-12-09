@@ -32,12 +32,12 @@ export function AutomateSection() {
     <section
       ref={sectionRef}
       id="automate"
-      className="atlas-topo-bg relative z-20 border-b border-[#FFFDE0]/[0.12] bg-[#121211] px-4 py-20 sm:px-8 sm:py-28"
+      className="atlas-topo-bg relative z-20 bg-[#121211] px-4 py-28 sm:px-8 lg:py-44"
     >
       <div className="mx-auto max-w-[1360px]">
         <div className="pb-10">
-          <p className="text-[11px] font-medium tracking-[0.16em] text-[#F65893] uppercase">
-            03 — Capabilities
+          <p className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase">
+            Capabilities
           </p>
           <h2 className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-3xl font-medium leading-[0.94] tracking-[-0.04em] text-[#FFFDE0] uppercase sm:text-5xl lg:text-6xl">
             <span>WHAT I</span>
@@ -70,7 +70,7 @@ export function AutomateSection() {
                     <div className="flex items-center justify-between border-b border-[#FFFDE0]/[0.12] pb-3 text-[11px] tracking-[0.14em] text-[#999999] uppercase atlas-tabular">
                       <span>MODULE 0{idx + 1}</span>
                       <span
-                        className="h-1.5 w-1.5 bg-[#F65893]"
+                        className="h-1.5 w-1.5 bg-[#FFFDE0]/75"
                         aria-hidden="true"
                       />
                     </div>

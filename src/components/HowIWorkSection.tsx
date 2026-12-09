@@ -64,7 +64,7 @@ export function HowIWorkSection() {
   return (
     <section
       id="how-i-work"
-      className="relative z-20 border-b border-[#FFFDE0]/[0.12] bg-[#181818] px-4 py-20 sm:px-8 sm:py-28"
+      className="relative z-20 bg-[#181818] px-4 py-28 sm:px-8 lg:py-44"
     >
       <div className="mx-auto max-w-[1360px]">
         {/* Atlas-Style Persistent Process Header Bar */}
@@ -84,16 +84,16 @@ export function HowIWorkSection() {
                   onClick={() => handleManualSelect(idx)}
                   className={`h-2.5 w-2.5 transition-all cursor-pointer ${
                     idx === activeIndex
-                      ? 'bg-[#F65893] scale-110'
+                      ? 'bg-[#FFFDE0] scale-110'
                       : idx < activeIndex
-                        ? 'bg-[#FFFDE0]'
-                        : 'bg-[#FFFDE0]/25 hover:bg-[#FFFDE0]/60'
+                        ? 'bg-[#FFFDE0]/60'
+                        : 'bg-[#FFFDE0]/20 hover:bg-[#FFFDE0]/50'
                   }`}
                 />
               ))}
             </div>
-            <span className="text-[11px] font-medium tracking-[0.14em] text-[#C0C0C0] uppercase">
-              — How I Work
+            <span className="text-[11px] font-medium tracking-[0.14em] text-[#999999] uppercase">
+              How I Work
             </span>
           </div>
 
@@ -107,9 +107,9 @@ export function HowIWorkSection() {
                   key={step.number}
                   className={`h-[3px] transition-all duration-300 ${
                     idx === activeIndex
-                      ? 'w-8 bg-[#F65893]'
+                      ? 'w-8 bg-[#FFFDE0]'
                       : idx < activeIndex
-                        ? 'w-4 bg-[#FFFDE0]'
+                        ? 'w-4 bg-[#FFFDE0]/60'
                         : 'w-4 bg-[#FFFDE0]/20'
                   }`}
                 />
@@ -130,11 +130,10 @@ export function HowIWorkSection() {
           ref={stageRef}
           className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center"
         >
-          {/* Left: Giant Active Stage Title + Interactive 6-Step Index */}
+          {/* Left: Giant Active Stage Title (quiet 1px hairline) + Interactive 6-Step Index */}
           <div className="lg:col-span-6">
-            <div className="cad-frame p-6 sm:p-8">
-              <CadCornerTicks />
-              <p className="text-[11px] font-medium tracking-[0.16em] text-[#F65893] uppercase atlas-tabular">
+            <div className="border border-[#FFFDE0]/[0.14] bg-[#121211]/80 p-6 sm:p-8">
+              <p className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase atlas-tabular">
                 STAGE {activeStep.number} / 06
               </p>
               <h2 className="mt-3 text-3xl font-medium leading-[0.96] tracking-[-0.035em] text-[#FFFDE0] uppercase sm:text-5xl">
@@ -164,7 +163,7 @@ export function HowIWorkSection() {
                   >
                     <span
                       className={`text-[11px] font-medium atlas-tabular ${
-                        isActive ? 'text-[#F65893]' : 'text-[#999999]'
+                        isActive ? 'text-[#FFFDE0]' : 'text-[#999999]'
                       }`}
                     >
                       {step.number}
@@ -199,10 +198,10 @@ export function HowIWorkSection() {
                 y1="20"
                 x2="230"
                 y2="340"
-                stroke="#F65893"
+                stroke="#FFFDE0"
                 strokeWidth="1"
                 strokeDasharray="3 4"
-                strokeOpacity="0.6"
+                strokeOpacity="0.45"
               />
 
               {HOW_I_WORK.steps.map((step, idx) => {
@@ -212,9 +211,9 @@ export function HowIWorkSection() {
                 const isActive = idx === activeIndex;
                 const isPassed = idx < activeIndex;
                 const strokeColor = isActive
-                  ? '#F65893'
+                  ? '#FFFDE0'
                   : isPassed
-                    ? '#FFFDE0'
+                    ? 'rgba(255,253,224,0.6)'
                     : 'rgba(255,253,224,0.22)';
 
                 return (
@@ -230,7 +229,7 @@ export function HowIWorkSection() {
                       ry={isActive ? 24 : 20}
                       fill={
                         isActive
-                          ? 'rgba(246,88,147,0.14)'
+                          ? 'rgba(255,253,224,0.1)'
                           : 'rgba(18,18,17,0.78)'
                       }
                       stroke={strokeColor}
@@ -275,12 +274,11 @@ export function HowIWorkSection() {
           </div>
         </div>
 
-        {/* Questions I Ask Every Client + What You Get */}
+        {/* Questions I Ask Every Client + What You Get (clean 1px hairline boxes) */}
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <AtlasCadReveal index={0}>
-            <div className="cad-frame h-full p-6 sm:p-8">
-              <CadCornerTicks />
-              <p className="text-[11px] font-medium tracking-[0.16em] text-[#F65893] uppercase">
+            <div className="h-full border border-[#FFFDE0]/[0.14] bg-[#121211]/75 p-6 sm:p-8">
+              <p className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase">
                 Diagnostic Checklist
               </p>
               <h3 className="mt-2 text-xl font-medium tracking-[-0.02em] text-[#FFFDE0] uppercase">
@@ -303,9 +301,8 @@ export function HowIWorkSection() {
           </AtlasCadReveal>
 
           <AtlasCadReveal index={1}>
-            <div className="cad-frame h-full p-6 sm:p-8">
-              <CadCornerTicks />
-              <p className="text-[11px] font-medium tracking-[0.16em] text-[#FFFDE0] uppercase">
+            <div className="h-full border border-[#FFFDE0]/[0.14] bg-[#121211]/75 p-6 sm:p-8">
+              <p className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase">
                 Deliverables
               </p>
               <h3 className="mt-2 text-xl font-medium tracking-[-0.02em] text-[#FFFDE0] uppercase">
@@ -317,7 +314,7 @@ export function HowIWorkSection() {
                     key={item}
                     className="flex items-baseline gap-3.5 py-3 text-sm font-light text-[#EEE8E8]"
                   >
-                    <span className="text-[11px] text-[#F65893] atlas-tabular">
+                    <span className="text-[11px] text-[#FFFDE0] atlas-tabular">
                       0{idx + 1}
                     </span>
                     <span>{item}</span>

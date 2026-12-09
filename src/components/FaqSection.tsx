@@ -9,12 +9,12 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative z-20 border-b border-[#FFFDE0]/[0.12] bg-[#181818] px-4 py-20 sm:px-8 sm:py-28"
+      className="relative z-20 bg-[#181818] px-4 py-28 sm:px-8 lg:py-44"
     >
       <div className="mx-auto max-w-[1360px]">
         <div className="pb-8">
-          <p className="text-[11px] font-medium tracking-[0.16em] text-[#F65893] uppercase">
-            08 — FAQ
+          <p className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase">
+            FAQ
           </p>
           <AtlasBlurReveal
             text="Common Questions."
@@ -30,7 +30,7 @@ export function FaqSection() {
               className="grid grid-cols-1 gap-4 py-7 md:grid-cols-12 md:items-baseline md:gap-8"
             >
               <div className="flex items-baseline gap-3 md:col-span-5">
-                <span className="text-[11px] text-[#F65893] atlas-tabular">
+                <span className="text-[11px] text-[#999999] atlas-tabular">
                   0{idx + 1}
                 </span>
                 <h3 className="text-base font-medium text-[#FFFDE0]">

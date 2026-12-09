@@ -99,9 +99,9 @@ export function AtlasRadialEmblem({
         cy="32"
         r="11"
         fill="none"
-        stroke="#F65893"
+        stroke="currentColor"
         strokeWidth="1.2"
-        strokeOpacity="0.85"
+        strokeOpacity="0.65"
       />
       {spokes.map((angle) => (
         <line
@@ -121,8 +121,9 @@ export function AtlasRadialEmblem({
 }
 
 /**
- * Corner vertex tick marks for CAD-framed cards (top-right and bottom-left supplement
- * the CSS ::before/::after top-left and bottom-right ticks).
+ * 8-point CAD anchor ticks for .cad-frame containers:
+ * Top-left & bottom-right corners come from CSS ::before/::after;
+ * this component adds top-right, bottom-left, and all 4 mid-edge 4px #FFFDE0 anchor dots.
  */
 export function CadCornerTicks() {
   return (
@@ -134,6 +135,22 @@ export function CadCornerTicks() {
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-[2px] -left-[2px] h-[4px] w-[4px] bg-[#FFFDE0]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[2px] left-1/2 h-[4px] w-[4px] -translate-x-1/2 bg-[#FFFDE0]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[2px] left-1/2 h-[4px] w-[4px] -translate-x-1/2 bg-[#FFFDE0]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 -left-[2px] h-[4px] w-[4px] -translate-y-1/2 bg-[#FFFDE0]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 -right-[2px] h-[4px] w-[4px] -translate-y-1/2 bg-[#FFFDE0]"
       />
     </>
   );

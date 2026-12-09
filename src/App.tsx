@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AboutSkillsSection } from './components/AboutSkillsSection';
-import { AtlasChrome } from './components/AtlasChrome';
+import { AtlasChrome, AtlasRadialEmblem } from './components/AtlasChrome';
 import { AutomateSection } from './components/AutomateSection';
 import { ContactFormSection } from './components/ContactFormSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -14,9 +15,25 @@ import { Toast, type ToastMessage } from './components/Toast';
 import { PROJECTS, SITE_META } from './data/siteContent';
 
 export default function App() {
+  const prefersReduced = useReducedMotion();
+  const [preloaderVisible, setPreloaderVisible] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
   const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (prefersReduced) {
+      setPreloaderVisible(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setPreloaderVisible(false);
+    }, 680);
+    return () => window.clearTimeout(timer);
+  }, [prefersReduced]);
 
   const showToast = useCallback(
     (text: string, tone: 'success' | 'info' = 'success') => {
@@ -69,7 +86,7 @@ export default function App() {
   const handleOpenProject = useCallback((projectId: string) => {
     setExpandedProjectId(projectId);
     window.requestAnimationFrame(() => {
-      const el = document.getElementById(`project-${projectId}`);
+      const el = document.getElementById('projects');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -77,11 +94,45 @@ export default function App() {
   }, []);
 
   const handleToggleProject = useCallback((projectId: string) => {
-    setExpandedProjectId((prev) => (prev === projectId ? null : projectId));
+    setExpandedProjectId(projectId);
   }, []);
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#121211] text-[#EEE8E8]">
+      {/* Brief (<= 850ms) Monochrome Preloader Overlay (skipped for reduced motion) */}
+      <AnimatePresence>
+        {preloaderVisible && !prefersReduced && (
+          <motion.div
+            key="atlas-preloader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#121211]"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0.4, rotate: 0 }}
+              animate={{ scale: 1, opacity: 1, rotate: 45 }}
+              transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col items-center gap-5"
+            >
+              <AtlasRadialEmblem size={44} className="text-[#FFFDE0]" />
+              <div className="h-px w-28 overflow-hidden bg-[#FFFDE0]/15">
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  className="h-full w-full origin-left bg-[#FFFDE0]"
+                />
+              </div>
+              <span className="text-[10px] font-medium tracking-[0.22em] text-[#999999] uppercase">
+                {SITE_META.name}
+              </span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Persistent Atlas Hairline Grid & Right-Edge Warm-White Scroll Bar */}
       <AtlasChrome />
 
@@ -116,7 +167,10 @@ export default function App() {
         <FaqSection />
 
         {/* 10. Contact */}
-        <ContactFormSection onNotify={(msg) => showToast(msg, 'success')} />
+        <ContactFormSection
+          onNotify={(msg) => showToast(msg, 'success')}
+          onNavigate={handleNavigate}
+        />
       </main>
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />

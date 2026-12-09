@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   AlertCircle,
+  ArrowUp,
   ArrowUpRight,
   CheckCircle2,
   Copy,
@@ -11,14 +12,32 @@ import {
 } from 'lucide-react';
 import { CONTACT_PLACEHOLDERS, SITE_META } from '../data/siteContent';
 import { copyTextToClipboard } from '../lib/clipboard';
-import { AtlasRadialEmblem, CadCornerTicks } from './AtlasChrome';
+import { AtlasRadialEmblem } from './AtlasChrome';
 import { AtlasBlurReveal } from './AtlasMotionPrimitives';
 
 interface ContactFormSectionProps {
   onNotify: (message: string) => void;
+  onNavigate: (href: string) => void;
 }
 
-export function ContactFormSection({ onNotify }: ContactFormSectionProps) {
+const FOOTER_NAV_PRIMARY = [
+  { label: 'Problems', href: '#problems' },
+  { label: 'How I work', href: '#how-i-work' },
+  { label: 'What I automate', href: '#automate' },
+  { label: 'Projects', href: '#projects' },
+] as const;
+
+const FOOTER_NAV_SECONDARY = [
+  { label: 'Experience', href: '#experience' },
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'FAQ', href: '#faq' },
+] as const;
+
+export function ContactFormSection({
+  onNotify,
+  onNavigate,
+}: ContactFormSectionProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -74,15 +93,15 @@ export function ContactFormSection({ onNotify }: ContactFormSectionProps) {
   return (
     <section
       id="contact"
-      className="atlas-closing-horizon relative z-20 px-4 pt-20 pb-12 sm:px-8 sm:pt-28"
+      className="atlas-closing-horizon relative z-20 px-4 pt-28 pb-14 sm:px-8 lg:pt-44"
     >
       <div className="mx-auto max-w-[1360px]">
         {/* Closing Horizon Header */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
           {/* Left: Closing Headline + Placeholder Links */}
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-medium tracking-[0.16em] text-[#F65893] uppercase">
-              09 — Contact
+            <p className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase">
+              Contact
             </p>
             <AtlasBlurReveal
               text="Start a conversation."
@@ -108,7 +127,7 @@ export function ContactFormSection({ onNotify }: ContactFormSectionProps) {
                     className="flex items-center gap-3 border border-dashed border-[#FFFDE0]/25 bg-[#121211]/85 px-4 py-3 text-xs tracking-[0.06em] text-[#EEE8E8]"
                   >
                     <Icon
-                      className="h-4 w-4 shrink-0 text-[#F65893]"
+                      className="h-4 w-4 shrink-0 text-[#FFFDE0]/75"
                       aria-hidden="true"
                     />
                     <span>{item.text}</span>
@@ -118,9 +137,8 @@ export function ContactFormSection({ onNotify }: ContactFormSectionProps) {
             </div>
           </div>
 
-          {/* Right: CAD-Framed Contact Form */}
-          <div className="cad-frame bg-[#121211]/95 p-6 sm:p-8 lg:col-span-7">
-            <CadCornerTicks />
+          {/* Right: Clean 1px Hairline Contact Form */}
+          <div className="border border-[#FFFDE0]/[0.14] bg-[#121211]/95 p-6 sm:p-8 lg:col-span-7">
             {submittedBrief ? (
               <div className="space-y-5">
                 <div className="flex items-start gap-3 border border-[#FFFDE0]/25 bg-[#181818] p-4">
@@ -145,7 +163,7 @@ export function ContactFormSection({ onNotify }: ContactFormSectionProps) {
                   <button
                     type="button"
                     onClick={() => void handleCopyBrief()}
-                    className="inline-flex h-11 items-center gap-2 bg-[#FFFDE0] px-5 text-[11px] font-medium tracking-[0.12em] text-[#121211] uppercase hover:bg-[#F65893] hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex h-11 items-center gap-2 bg-[#FFFDE0] px-5 text-[11px] font-medium tracking-[0.12em] text-[#121211] uppercase hover:bg-[#EEE8E8] transition-colors cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     <span>Copy brief</span>
@@ -238,16 +256,16 @@ export function ContactFormSection({ onNotify }: ContactFormSectionProps) {
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 border border-[#F65893]/50 bg-[#F65893]/10 p-3 text-xs text-[#FFFDE0]"
+                    className="flex items-start gap-2 border border-[#FFFDE0]/40 bg-[#FFFDE0]/10 p-3 text-xs text-[#FFFDE0]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F65893]" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFFDE0]" />
                     <span>{error}</span>
                   </div>
                 )}
 
                 <button
                   type="submit"
-                  className="group inline-flex h-12 w-full items-center justify-between bg-[#FFFDE0] text-[11px] font-medium tracking-[0.14em] text-[#121211] uppercase transition-colors hover:bg-[#F65893] hover:text-white cursor-pointer"
+                  className="group inline-flex h-12 w-full items-center justify-between bg-[#FFFDE0] text-[11px] font-medium tracking-[0.14em] text-[#121211] uppercase transition-colors hover:bg-[#EEE8E8] cursor-pointer"
                 >
                   <span className="px-6">Send Message</span>
                   <span className="flex h-full w-12 items-center justify-center border-l border-[#121211]/15">
@@ -259,20 +277,116 @@ export function ContactFormSection({ onNotify }: ContactFormSectionProps) {
           </div>
         </div>
 
-        {/* Atlas-Style Double-Hairline Footer */}
-        <footer className="mt-20 border-t border-b border-[#FFFDE0]/[0.12] py-6">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <AtlasRadialEmblem size={22} className="text-[#C0C0C0]" />
-              <span className="text-[11px] font-medium tracking-[0.16em] text-[#C0C0C0] uppercase">
+        {/* Multi-Column Architectural Footer */}
+        <footer className="mt-24 border-t border-[#FFFDE0]/[0.12] pt-14">
+          <div className="grid grid-cols-1 gap-12 pb-14 lg:grid-cols-12 lg:items-start">
+            {/* Left: Oversized Muted Wordmark + Radial Emblem */}
+            <div className="lg:col-span-5">
+              <div className="flex items-center gap-3.5">
+                <AtlasRadialEmblem
+                  size={34}
+                  spinOnScroll
+                  className="text-[#FFFDE0]/75"
+                />
+                <span className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase">
+                  {SITE_META.tagline}
+                </span>
+              </div>
+
+              <p
+                aria-label={SITE_META.name}
+                className="mt-6 text-3xl font-medium leading-[0.94] tracking-[-0.04em] text-[#FFFDE0]/20 uppercase sm:text-4xl lg:text-5xl"
+              >
                 {SITE_META.name}
+              </p>
+            </div>
+
+            {/* Right: 3 Uppercase Link Columns */}
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-7">
+              <div>
+                <p className="text-[10px] font-medium tracking-[0.18em] text-[#999999] uppercase">
+                  Work
+                </p>
+                <ul className="mt-4 space-y-2.5">
+                  {FOOTER_NAV_PRIMARY.map((item) => (
+                    <li key={item.href}>
+                      <a
+                        href={item.href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(item.href);
+                        }}
+                        className="text-xs font-light tracking-[0.1em] text-[#C0C0C0] uppercase transition-colors hover:text-[#FFFDE0]"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-medium tracking-[0.18em] text-[#999999] uppercase">
+                  Background
+                </p>
+                <ul className="mt-4 space-y-2.5">
+                  {FOOTER_NAV_SECONDARY.map((item) => (
+                    <li key={item.href}>
+                      <a
+                        href={item.href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(item.href);
+                        }}
+                        className="text-xs font-light tracking-[0.1em] text-[#C0C0C0] uppercase transition-colors hover:text-[#FFFDE0]"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-medium tracking-[0.18em] text-[#999999] uppercase">
+                  Direct Links
+                </p>
+                <ul className="mt-4 space-y-2.5">
+                  {[
+                    CONTACT_PLACEHOLDERS.emailLabel,
+                    CONTACT_PLACEHOLDERS.linkedinLabel,
+                    CONTACT_PLACEHOLDERS.githubLabel,
+                    CONTACT_PLACEHOLDERS.resumeLabel,
+                  ].map((label) => (
+                    <li
+                      key={label}
+                      className="text-xs font-light tracking-[0.06em] text-[#999999]"
+                    >
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* 1px-Hairline Bottom Utility Row */}
+          <div className="flex flex-col items-start justify-between gap-4 border-t border-[#FFFDE0]/[0.12] py-6 text-[11px] tracking-[0.12em] text-[#999999] uppercase sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-6">
+              <span>{SITE_META.tagline}</span>
+              <span className="atlas-tabular">
+                &copy; {new Date().getFullYear()} {SITE_META.name}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-[11px] tracking-[0.12em] text-[#999999] uppercase">
-              <span>{SITE_META.tagline}</span>
-              <span className="atlas-tabular">{new Date().getFullYear()}</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('#top')}
+              className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-[#C0C0C0] uppercase transition-colors hover:text-[#FFFDE0] cursor-pointer"
+            >
+              <span>Back to top</span>
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </footer>
       </div>

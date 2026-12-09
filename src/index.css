@@ -12,7 +12,7 @@
   --color-atlas-white: #EEE8E8;
   --color-atlas-grey: #C0C0C0;
   --color-atlas-muted: #999999;
-  --color-atlas-accent: #F65893;
+  --color-atlas-accent: #D8D5C8;
 }
 
 @layer base {
@@ -22,7 +22,7 @@
     font-family: var(--font-sans);
     font-weight: 300;
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 8rem;
   }
 
   h1,
@@ -43,18 +43,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Atlas-style warm dusk atmospheric horizon (hero & closing CTA) */
+/* Atlas-style monochrome warm dusk atmospheric horizon (hero & closing CTA) */
 .atlas-dusk-horizon {
   background:
-    radial-gradient(ellipse 75% 55% at 50% 105%, rgba(255, 214, 150, 0.16), transparent 68%),
-    radial-gradient(ellipse 55% 40% at 78% 18%, rgba(246, 88, 147, 0.08), transparent 65%),
+    radial-gradient(ellipse 75% 55% at 50% 105%, rgba(255, 253, 224, 0.11), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 78% 18%, rgba(238, 232, 232, 0.04), transparent 65%),
     linear-gradient(180deg, #121211 0%, #161513 60%, #1C1915 100%);
 }
 
 .atlas-closing-horizon {
   background:
-    radial-gradient(ellipse 85% 65% at 50% 100%, rgba(255, 226, 170, 0.22), transparent 66%),
-    radial-gradient(ellipse 50% 45% at 20% 25%, rgba(246, 88, 147, 0.09), transparent 65%),
+    radial-gradient(ellipse 85% 65% at 50% 100%, rgba(255, 253, 224, 0.14), transparent 66%),
+    radial-gradient(ellipse 50% 45% at 20% 25%, rgba(238, 232, 232, 0.045), transparent 65%),
     linear-gradient(180deg, #121211 0%, #1A1714 55%, #231E18 100%);
 }
 

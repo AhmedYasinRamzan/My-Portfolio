@@ -14,13 +14,13 @@ export function ProblemsSection({ onOpenProject }: ProblemsSectionProps) {
   return (
     <section
       id="problems"
-      className="atlas-topo-bg relative z-20 border-b border-[#FFFDE0]/[0.12] bg-[#121211] px-4 py-20 sm:px-8 sm:py-28"
+      className="atlas-topo-bg relative z-20 bg-[#121211] px-4 py-28 sm:px-8 lg:py-44"
     >
       <div className="mx-auto max-w-[1360px]">
         <div className="grid grid-cols-1 gap-6 pb-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="text-[11px] font-medium tracking-[0.16em] text-[#F65893] uppercase">
-              01 — Problems I Solve
+            <p className="text-[11px] font-medium tracking-[0.16em] text-[#999999] uppercase">
+              Problems I Solve
             </p>
             <AtlasBlurReveal
               text="Where operations stall, and what gets built."
@@ -41,7 +41,7 @@ export function ProblemsSection({ onOpenProject }: ProblemsSectionProps) {
               <div className="group grid grid-cols-1 gap-6 py-8 transition-colors duration-200 hover:bg-[#181818]/80 sm:px-4 lg:grid-cols-12 lg:items-start lg:gap-8">
               {/* Index + Problem */}
               <div className="lg:col-span-3">
-                <span className="text-[11px] font-medium tracking-[0.14em] text-[#F65893] uppercase atlas-tabular">
+                <span className="text-[11px] font-medium tracking-[0.14em] text-[#999999] uppercase atlas-tabular">
                   0{idx + 1} / Problem
                 </span>
                 <h3 className="mt-2 text-lg font-medium tracking-[-0.015em] text-[#FFFDE0]">
