@@ -22,7 +22,7 @@
     font-family: var(--font-sans);
     font-weight: 300;
     scroll-behavior: smooth;
-    scroll-padding-top: 8rem;
+    scroll-padding-top: 6.5rem;
   }
 
   h1,
@@ -86,29 +86,38 @@
   right: -2px;
 }
 
-/* Atlas vertical text roll hover (.atlas-flip) */
-.atlas-flip {
-  position: relative;
+/* Atlas directional per-character vertical roll (.atlas-flip-char) */
+.atlas-flip-word {
   display: inline-flex;
-  overflow: hidden;
-  line-height: 1.15;
+  align-items: baseline;
 }
 
-.atlas-flip-inner {
+.atlas-flip-slot {
+  position: relative;
   display: inline-block;
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  line-height: 1.05;
+  vertical-align: top;
 }
 
-.atlas-flip:hover .atlas-flip-inner,
-.atlas-flip:focus-visible .atlas-flip-inner {
-  transform: translateY(-100%);
+.atlas-flip-track {
+  display: inline-block;
+  transition: transform 420ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  transition-delay: var(--char-delay, 0ms);
+  will-change: transform;
 }
 
-.atlas-flip-clone {
+.atlas-flip-clone-char {
   position: absolute;
   left: 0;
   top: 100%;
   width: 100%;
+  line-height: 1.05;
+}
+
+.group\/flip:hover .atlas-flip-track,
+.group\/flip:focus-visible .atlas-flip-track {
+  transform: translate3d(0, -100%, 0);
 }
 
 /* Subtle topographic contour lines background */
@@ -125,8 +134,8 @@
     scroll-behavior: auto;
   }
 
-  .atlas-flip:hover .atlas-flip-inner,
-  .atlas-flip:focus-visible .atlas-flip-inner {
+  .group\/flip:hover .atlas-flip-track,
+  .group\/flip:focus-visible .atlas-flip-track {
     transform: none;
   }
 

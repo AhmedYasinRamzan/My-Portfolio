@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AboutSkillsSection } from './components/AboutSkillsSection';
 import { AtlasChrome, AtlasRadialEmblem } from './components/AtlasChrome';
+import { AtlasTopographicCanvas } from './components/AtlasTopographicCanvas';
 import { AutomateSection } from './components/AutomateSection';
 import { ContactFormSection } from './components/ContactFormSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -99,29 +100,65 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#121211] text-[#EEE8E8]">
-      {/* Brief (<= 850ms) Monochrome Preloader Overlay (skipped for reduced motion) */}
+      {/* Brief (<= 850ms) Atlas Split-Curtain Monochrome Preloader (skipped for reduced motion) */}
       <AnimatePresence>
         {preloaderVisible && !prefersReduced && (
           <motion.div
             key="atlas-preloader"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#121211]"
+            className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
           >
+            {/* Left & Right Staggered Curtain Strips */}
+            <div className="absolute inset-0 grid grid-cols-2">
+              <div className="flex flex-col">
+                {[0, 1, 2, 3].map((strip) => (
+                  <motion.div
+                    key={`l-${strip}`}
+                    initial={{ x: '0%' }}
+                    exit={{ x: '-101%' }}
+                    transition={{
+                      duration: 0.2,
+                      delay: strip * 0.025,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="flex-1 bg-[#121211]"
+                  />
+                ))}
+              </div>
+              <div className="flex flex-col">
+                {[0, 1, 2, 3].map((strip) => (
+                  <motion.div
+                    key={`r-${strip}`}
+                    initial={{ x: '0%' }}
+                    exit={{ x: '101%' }}
+                    transition={{
+                      duration: 0.2,
+                      delay: strip * 0.025,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="flex-1 bg-[#121211]"
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Centered Rotating Emblem + Progress Hairline */}
             <motion.div
               initial={{ scale: 0.9, opacity: 0.4, rotate: 0 }}
               animate={{ scale: 1, opacity: 1, rotate: 45 }}
-              transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center gap-5"
+              exit={{ scale: 1.08, opacity: 0 }}
+              transition={{ duration: 0.56, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 flex flex-col items-center gap-5"
             >
-              <AtlasRadialEmblem size={44} className="text-[#FFFDE0]" />
+              <AtlasRadialEmblem size={46} className="text-[#FFFDE0]" />
               <div className="h-px w-28 overflow-hidden bg-[#FFFDE0]/15">
                 <motion.div
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                   className="h-full w-full origin-left bg-[#FFFDE0]"
                 />
               </div>
@@ -132,6 +169,9 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Persistent Atlas Topographic Contour & Dynamic Viewfinder Canvas */}
+      <AtlasTopographicCanvas />
 
       {/* Persistent Atlas Hairline Grid & Right-Edge Warm-White Scroll Bar */}
       <AtlasChrome />

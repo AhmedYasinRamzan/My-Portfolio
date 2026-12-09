@@ -7,22 +7,23 @@ import {
 } from 'motion/react';
 
 /**
- * Persistent 24-column subtle architectural hairline grid overlay +
- * Atlas-style thin right-edge warm-white vertical scroll indicator bar.
+ * Atlas-style floating right-edge warm-white scroll indicator pill
+ * (matches Atlas Motion's #scroll-indicator__bar thumb tracking scroll).
  */
 export function AtlasChrome() {
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+    stiffness: 160,
+    damping: 28,
     restDelta: 0.001,
   });
-  const thumbScaleY = useTransform(smoothProgress, [0, 1], [0.06, 1]);
+  const thumbTop = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
+  const thumbTranslateY = useTransform(smoothProgress, [0, 1], ['0%', '-100%']);
 
   return (
     <>
-      {/* Persistent Architectural Hairline Column Grid */}
+      {/* Subtle Architectural Outer Frame Lines (desktop only; dynamic viewfinder runs on canvas) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
@@ -31,21 +32,25 @@ export function AtlasChrome() {
           {Array.from({ length: 12 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-full border-l border-[#FFFDE0]/[0.045] last:border-r"
+              className="h-full border-l border-[#FFFDE0]/[0.03] last:border-r"
             />
           ))}
         </div>
       </div>
 
-      {/* Right-Edge Thin Warm-White Vertical Scroll Bar */}
+      {/* Right-Edge Floating Warm-White Scroll Pill Thumb */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 right-1.5 bottom-0 z-40 hidden w-[6px] py-20 sm:block"
+        className="pointer-events-none fixed top-20 right-2 bottom-10 z-40 hidden w-[6px] sm:block"
       >
-        <div className="relative h-full w-full bg-[#FFFDE0]/[0.08]">
+        <div className="relative h-full w-full bg-[#FFFDE0]/[0.06]">
           <motion.div
-            className="h-full w-full origin-top bg-[#FFFDE0]"
-            style={{ scaleY: prefersReduced ? 1 : thumbScaleY }}
+            className="absolute left-0 h-[140px] w-full bg-[#FFFDE0]/90 will-change-transform"
+            style={
+              prefersReduced
+                ? { top: '0%' }
+                : { top: thumbTop, y: thumbTranslateY }
+            }
           />
         </div>
       </div>

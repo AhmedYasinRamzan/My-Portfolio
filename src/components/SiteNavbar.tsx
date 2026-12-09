@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, SITE_META } from '../data/siteContent';
 import { AtlasRadialEmblem } from './AtlasChrome';
+import { AtlasFlipText } from './AtlasMotionPrimitives';
 
 interface SiteNavbarProps {
   onNavigate: (href: string) => void;
@@ -27,33 +28,27 @@ export function SiteNavbar({ onNavigate }: SiteNavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#FFFDE0]/[0.1] bg-[#121211]/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
-        {/* Tier 1: Identity Wordmark Left · Descriptor / Mobile Actions Right */}
-        <div className="flex h-14 items-center justify-between gap-4 md:h-12 md:border-b md:border-[#FFFDE0]/[0.08]">
+    <header className="pointer-events-none fixed top-0 right-0 left-0 z-50 px-4 pt-3 sm:px-8 md:pt-4">
+      <div className="mx-auto max-w-[1360px]">
+        {/* Mobile: compact translucent pill bar */}
+        <div className="pointer-events-auto flex h-12 items-center justify-between gap-3 border border-[#FFFDE0]/[0.12] bg-[#121211]/90 px-3 backdrop-blur-sm md:hidden">
           <button
             type="button"
             onClick={() => handleClick('#hero')}
-            className="group flex shrink-0 items-center gap-2.5 text-left cursor-pointer"
+            className="group flex shrink-0 items-center gap-2 text-left cursor-pointer"
             aria-label="Return to top"
           >
             <AtlasRadialEmblem
-              size={22}
+              size={20}
               spinOnScroll
               className="shrink-0 text-[#FFFDE0]"
             />
-            <span className="text-[11px] font-medium tracking-[0.18em] text-[#FFFDE0] uppercase whitespace-nowrap sm:text-[12px]">
+            <span className="text-[11px] font-medium tracking-[0.16em] text-[#FFFDE0] uppercase whitespace-nowrap">
               {SITE_META.name}
             </span>
           </button>
 
-          {/* Desktop Descriptor */}
-          <span className="hidden text-[10px] font-medium tracking-[0.16em] text-[#999999] uppercase md:inline">
-            {SITE_META.tagline}
-          </span>
-
-          {/* Mobile Compact Actions */}
-          <div className="flex shrink-0 items-center gap-2 md:hidden">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => handleClick('#contact')}
@@ -80,38 +75,63 @@ export function SiteNavbar({ onNavigate }: SiteNavbarProps) {
           </div>
         </div>
 
-        {/* Tier 2 (Desktop): 4 Sharp 1px-Outlined Nav Buttons · Spanning Hairline · Solid CTA */}
-        <div className="hidden h-14 items-center gap-5 md:flex">
-          <nav
-            aria-label="Primary navigation"
-            className="group/nav flex shrink-0 items-center gap-1.5"
-          >
-            {desktopLinks.map((link) => (
+        {/* Desktop: Atlas-style floating transparent 2-tier overlay (~76px total, no heavy bar) */}
+        <div className="hidden md:block">
+          {/* Tier 1: Identity Wordmark Left · Solid Warm-White CTA Right */}
+          <div className="flex h-8 items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => handleClick('#hero')}
+              className="pointer-events-auto group flex shrink-0 items-center gap-2.5 text-left cursor-pointer"
+              aria-label="Return to top"
+            >
+              <AtlasRadialEmblem
+                size={22}
+                spinOnScroll
+                className="shrink-0 text-[#FFFDE0]"
+              />
+              <span className="text-[12px] font-medium tracking-[0.18em] text-[#FFFDE0] uppercase whitespace-nowrap">
+                {SITE_META.name}
+              </span>
+            </button>
+
+            <div className="pointer-events-auto flex items-center gap-4">
+              <span className="hidden text-[10px] font-medium tracking-[0.16em] text-[#999999] uppercase lg:inline">
+                {SITE_META.tagline}
+              </span>
               <button
-                key={link.href}
                 type="button"
-                onClick={() => handleClick(link.href)}
-                className="border border-[#FFFDE0]/[0.18] bg-[#181818]/90 px-3.5 py-2 text-[11px] font-medium tracking-[0.14em] text-[#EEE8E8] uppercase transition-all duration-200 group-hover/nav:opacity-35 hover:!opacity-100 hover:border-[#FFFDE0]/70 hover:text-[#FFFDE0] cursor-pointer"
+                onClick={() => handleClick('#contact')}
+                className="group/flip inline-flex h-[26px] shrink-0 items-center bg-[#FFFDE0] px-3.5 text-[11px] font-medium tracking-[-0.02em] text-[#121211] uppercase whitespace-nowrap transition-colors duration-200 hover:bg-[#EEE8E8] cursor-pointer"
               >
-                {link.label}
+                <AtlasFlipText text="Start a conversation" />
               </button>
-            ))}
-          </nav>
+            </div>
+          </div>
 
-          {/* Spanning Center Hairline */}
-          <span
-            aria-hidden="true"
-            className="h-px flex-1 bg-[#FFFDE0]/[0.14]"
-          />
+          {/* Tier 2: 4 Sharp 26px 1px-Outlined Nav Buttons + Spanning Hairline */}
+          <div className="mt-2.5 flex h-[28px] items-center gap-4">
+            <nav
+              aria-label="Primary navigation"
+              className="pointer-events-auto group/nav flex shrink-0 items-center gap-1.5"
+            >
+              {desktopLinks.map((link) => (
+                <button
+                  key={link.href}
+                  type="button"
+                  onClick={() => handleClick(link.href)}
+                  className="group/flip inline-flex h-[26px] items-center border border-[#FFFDE0]/55 bg-[#121211]/65 px-2.5 text-[11px] font-medium tracking-[-0.02em] text-[#FFFDE0] uppercase backdrop-blur-[2px] transition-opacity duration-200 group-hover/nav:opacity-50 hover:!opacity-100 hover:border-[#FFFDE0] cursor-pointer"
+                >
+                  <AtlasFlipText text={link.label} />
+                </button>
+              ))}
+            </nav>
 
-          {/* Solid Warm-White Rectangular CTA */}
-          <button
-            type="button"
-            onClick={() => handleClick('#contact')}
-            className="shrink-0 bg-[#FFFDE0] px-5 py-2 text-[11px] font-medium tracking-[0.14em] text-[#121211] uppercase whitespace-nowrap transition-colors duration-200 hover:bg-[#EEE8E8] cursor-pointer"
-          >
-            Start a conversation
-          </button>
+            <span
+              aria-hidden="true"
+              className="h-px flex-1 bg-[#FFFDE0]/[0.14]"
+            />
+          </div>
         </div>
       </div>
 
@@ -119,7 +139,7 @@ export function SiteNavbar({ onNavigate }: SiteNavbarProps) {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-[#FFFDE0]/[0.1] bg-[#121211] px-4 py-3 md:hidden"
+          className="pointer-events-auto mt-1.5 border border-[#FFFDE0]/[0.14] bg-[#121211]/95 p-3 backdrop-blur-sm md:hidden"
         >
           <div className="grid grid-cols-2 gap-2">
             {NAV_LINKS.map((link) => (
