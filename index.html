@@ -1,32 +1,464 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ahmed Yasin Ramzan — Better Processes. Better Business.</title>
     <meta
       name="description"
-      content="Portfolio of Ahmed Yasin Ramzan, a software engineer, business analyst, and AI/automation systems builder. Better Processes. Better Business."
+      content="Ahmed Yasin Ramzan — Software engineer, business analyst, and AI & automation systems builder (n8n, CRM, Python automations). Better Processes. Better Business."
     />
-    <meta
-      property="og:title"
-      content="Ahmed Yasin Ramzan — Better Processes. Better Business."
-    />
+    <link rel="canonical" href="https://ahmedyasin.vercel.app/" />
+    <meta property="og:title" content="Ahmed Yasin Ramzan — Better Processes. Better Business." />
     <meta
       property="og:description"
-      content="I find where your business is stuck, then build the system that gets it moving. Software engineering, business analysis, n8n, CRM and Python automations."
+      content="Software engineer, business analyst, and AI & automation systems builder. Map how the business runs first, then build systems that pay off."
     />
     <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&display=swap"
       rel="stylesheet"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Ahmed Yasin Ramzan",
+        "jobTitle": "Software Engineer, Business Analyst & Automation Systems Builder",
+        "url": "https://ahmedyasin.vercel.app/"
+      }
+    </script>
   </head>
-  <body class="bg-[#121211] text-[#EEE8E8] antialiased selection:bg-[#FFFDE0] selection:text-[#121211]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <canvas id="canvas" aria-hidden="true"></canvas>
+    <canvas id="background-grid" aria-hidden="true"></canvas>
+
+    <!-- Preloader -->
+    <div id="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
+      <div class="preloader-columns" aria-hidden="true">
+        <div class="preloader-col preloader-col--left">
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+        </div>
+        <div class="preloader-col preloader-col--right">
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+          <span class="preloader-strip"></span>
+        </div>
+      </div>
+      <div class="preloader-logo">
+        <div class="preloader-mark-wrap">
+          <svg id="preloader-mark" width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="10" y="10" width="44" height="44" stroke="#fffde0" stroke-width="1.5" />
+            <circle cx="32" cy="32" r="14" stroke="#d8d5c8" stroke-width="1.5" />
+            <line x1="32" y1="4" x2="32" y2="60" stroke="#fffde0" stroke-width="1" stroke-opacity="0.6" />
+            <line x1="4" y1="32" x2="60" y2="32" stroke="#fffde0" stroke-width="1" stroke-opacity="0.6" />
+          </svg>
+        </div>
+        <div class="preloader-wordmark" aria-hidden="true">
+          <span>A</span><span>H</span><span>M</span><span>E</span><span>D</span>
+          <span>&nbsp;</span>
+          <span>Y</span><span>A</span><span>S</span><span>I</span><span>N</span>
+        </div>
+        <div class="preloader-progress-label" id="preloader-percent">00%</div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header id="site-header">
+      <div class="site-header__inner">
+        <div class="site-header__left">
+          <a href="/" class="site-header__logo" aria-label="Ahmed Yasin Ramzan Home">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="10" y="10" width="44" height="44" stroke="#fffde0" stroke-width="2" />
+              <circle cx="32" cy="32" r="13" stroke="#d8d5c8" stroke-width="2" />
+            </svg>
+            <span>Ahmed Yasin</span>
+          </a>
+          <nav class="site-header__nav" aria-label="Primary navigation">
+            <ul>
+              <li>
+                <a href="/#process" class="is-flipper">
+                  <span class="is-flipper__inner">
+                    <span>Process</span>
+                    <span class="is-flipper__clone" aria-hidden="true">Process</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/about" class="is-flipper">
+                  <span class="is-flipper__inner">
+                    <span>About</span>
+                    <span class="is-flipper__clone" aria-hidden="true">About</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/work" class="is-flipper">
+                  <span class="is-flipper__inner">
+                    <span>Work</span>
+                    <span class="is-flipper__clone" aria-hidden="true">Work</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/contact" class="is-flipper">
+                  <span class="is-flipper__inner">
+                    <span>Contact</span>
+                    <span class="is-flipper__clone" aria-hidden="true">Contact</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="site-header__separator" aria-hidden="true"></div>
+
+        <div class="site-header__right">
+          <span class="site-header__cta-subtitle">Better Processes. Better Business.</span>
+          <a href="/contact" class="site-header__cta is-flipper">
+            <span class="is-flipper__inner">
+              <span>Start a Conversation</span>
+              <span class="is-flipper__clone" aria-hidden="true">Start a Conversation</span>
+            </span>
+          </a>
+          <button
+            id="site-header-mobile-menu-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="site-mobile-menu"
+            aria-label="Open menu"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Overlay Menu -->
+    <nav id="site-mobile-menu" aria-label="Mobile navigation" aria-hidden="true">
+      <a href="/">Home</a>
+      <a href="/#process">Process</a>
+      <a href="/about">About</a>
+      <a href="/work">Work</a>
+      <a href="/contact">Contact</a>
+    </nav>
+
+    <!-- Custom Right-Edge Scroll Indicator -->
+    <div id="scroll-indicator" aria-hidden="true">
+      <div id="scroll-indicator__bar"></div>
+    </div>
+
+    <!-- Scrollable Content Container -->
+    <div id="site-content">
+      <div id="pages-container">
+        <main class="page" data-page="home">
+          <!-- Placeholder hero video (procedural canvas fallback used if no mp4 present) -->
+          <video id="hero-video" muted loop playsinline preload="none" aria-hidden="true"></video>
+
+          <!-- a) home-hero -->
+          <section id="home-hero" class="pinned-section" aria-label="Hero">
+            <div class="pinned-inner">
+              <div id="background-grid-ref__center">
+                <h1 class="hero-title" aria-label="Ahmed Yasin Ramzan — Better Processes. Better Business.">
+                  <span class="hero-line">Ahmed Yasin</span>
+                  <span class="hero-line">Better Processes.</span>
+                  <span class="hero-line">Better Business.</span>
+                </h1>
+                <p class="hero-copy">
+                  <span class="hero-copy__part">Software engineer, business analyst, and AI &amp; automation systems builder.</span>
+                  <span class="hero-copy__part"> I map how your business actually operates, then build the n8n, CRM, and Python systems that remove repetitive manual work.</span>
+                </p>
+              </div>
+              <span class="hero-scroll-cta">Scroll down to explore</span>
+            </div>
+          </section>
+
+          <!-- b) home-intro -->
+          <section id="home-intro" class="pinned-section" aria-label="Core value statement">
+            <div class="pinned-inner">
+              <h2 class="intro-statement">
+                I find where your business is stuck, then build the system that gets it moving.
+              </h2>
+            </div>
+          </section>
+
+          <!-- c) home-drone ("What I do") -->
+          <section id="home-drone" class="pinned-section" aria-label="What I do">
+            <div class="pinned-inner">
+              <h2 class="drone-title">What I Do</h2>
+              <p class="drone-desc">
+                Automation on a broken process only makes the mess faster. I diagnose operational bottlenecks first, simplify handoffs, keep human judgment on high-stakes calls, and ship reliable software where it earns its keep.
+              </p>
+            </div>
+          </section>
+
+          <!-- d) home-motor (Process, 4 steps, #process) -->
+          <section id="home-motor" class="pinned-section" aria-label="Process">
+            <div id="process" aria-hidden="true"></div>
+            <div class="pinned-inner">
+              <div class="motor-head">
+                <div class="motor-head__left">
+                  <div class="motor-numbers" aria-hidden="true">
+                    <span class="is-active">01</span>
+                    <span>02</span>
+                    <span>03</span>
+                    <span>04</span>
+                  </div>
+                  <ul class="motor-nav" aria-label="Process steps">
+                    <li class="is-active" data-index="0"><button type="button" aria-label="Step 1: Find the bottleneck"></button></li>
+                    <li data-index="1"><button type="button" aria-label="Step 2: Map the process"></button></li>
+                    <li data-index="2"><button type="button" aria-label="Step 3: Build the system"></button></li>
+                    <li data-index="3"><button type="button" aria-label="Step 4: Run and improve"></button></li>
+                  </ul>
+                  <span class="motor-head__label">— Process</span>
+                </div>
+                <div class="motor-lines" aria-hidden="true">
+                  <span class="is-active"></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+
+              <div class="motor-body">
+                <div class="motor-descriptions">
+                  <p class="motor-desc" data-index="0">
+                    Listen to how work actually moves across spreadsheets, chats, and CRMs. Measure where leads go cold, data gets duplicated, or hours disappear into manual sorting.
+                  </p>
+                  <p class="motor-desc" data-index="1">
+                    Map every handoff, tool, and exception—then delete redundant steps and unclear ownership before choosing a single piece of automation software.
+                  </p>
+                  <p class="motor-desc" data-index="2">
+                    Start with a focused pilot built in n8n, GoHighLevel, Python, or a dedicated app—engineered with deterministic rules, error handling, and clean data contracts.
+                  </p>
+                  <p class="motor-desc" data-index="3">
+                    Measure results against your starting baseline, document everything in plain language, and hand over a system your team owns with zero vendor lock-in.
+                  </p>
+                </div>
+
+                <div class="motor-titles" aria-live="polite">
+                  <span class="is-active">Find the bottleneck</span>
+                  <span>Map the process</span>
+                  <span>Build the system</span>
+                  <span>Run and improve</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- e) home-thesis (About statement) -->
+          <section id="home-thesis" aria-label="About Ahmed">
+            <div class="thesis-media">
+              <img
+                src="/assets/aistudio/1782385885719_ec9b1b2f.jpg"
+                alt="Ahmed Yasin Ramzan"
+                loading="lazy"
+              />
+            </div>
+            <div class="thesis-copy">
+              <p class="thesis-statement">
+                I bridge software engineering and business analysis. Having worked across IT automation at Emlak Realty, lead generation at Zen Digitizing, web development at S3DR, and founding Dyes &amp; Threads, I look at operations from the business side before writing code.
+              </p>
+              <a href="/about" class="atlas-btn">
+                <span class="atlas-btn__label">Read Full Background</span>
+                <span class="atlas-btn__arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- f) home-gallery (6 project showcase frames) -->
+          <section id="home-gallery" aria-label="Project gallery">
+            <div class="gallery-shell">
+              <div>
+                <div class="gallery-stage" id="gallery-stage">
+                  <img
+                    class="gallery-fallback-img"
+                    src="/assets/aistudio/1782385885719_ec9b1b2f.jpg"
+                    alt="Selected automation and software project preview"
+                  />
+                </div>
+                <p class="gallery-caption" id="gallery-caption">
+                  01 / Automated WhatsApp Log &amp; Media Sorting Pipeline — Python
+                </p>
+              </div>
+              <div class="gallery-thumbs" role="group" aria-label="Select project frame">
+                <button type="button" class="thumbnail-button is-active" data-index="0" aria-pressed="true" aria-label="Project 1: WhatsApp Media Pipeline">
+                  <img data-thumb="0" alt="WhatsApp Media Pipeline" />
+                </button>
+                <button type="button" class="thumbnail-button" data-index="1" aria-pressed="false" aria-label="Project 2: Real Estate Lead Collection">
+                  <img data-thumb="1" alt="Real Estate Lead Collection" />
+                </button>
+                <button type="button" class="thumbnail-button" data-index="2" aria-pressed="false" aria-label="Project 3: CRM Lead Routing & Notifications">
+                  <img data-thumb="2" alt="CRM Lead Routing" />
+                </button>
+                <button type="button" class="thumbnail-button" data-index="3" aria-pressed="false" aria-label="Project 4: My Uni Groups Android App">
+                  <img data-thumb="3" alt="My Uni Groups Android App" />
+                </button>
+                <button type="button" class="thumbnail-button" data-index="4" aria-pressed="false" aria-label="Project 5: 16-Week Cold Calling Gantt & Report">
+                  <img data-thumb="4" alt="Executive Gantt & Report" />
+                </button>
+                <button type="button" class="thumbnail-button" data-index="5" aria-pressed="false" aria-label="Project 6: Dyes & Threads E-Commerce">
+                  <img data-thumb="5" alt="Dyes & Threads" />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- g) home-specs (3 core capability cards + cursor screen paint slot) -->
+          <section id="home-specs" aria-label="Core capabilities">
+            <div class="specs-header">
+              <div class="specs-mark" id="specs-mark" aria-hidden="true">
+                <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="28" stroke="#fffde0" stroke-width="1" stroke-opacity="0.4" />
+                  <circle cx="32" cy="32" r="12" stroke="#d8d5c8" stroke-width="1.5" />
+                  <line x1="32" y1="4" x2="32" y2="20" stroke="#fffde0" stroke-width="1.4" />
+                  <line x1="32" y1="44" x2="32" y2="60" stroke="#fffde0" stroke-width="1.4" />
+                  <line x1="4" y1="32" x2="20" y2="32" stroke="#fffde0" stroke-width="1.4" />
+                  <line x1="44" y1="32" x2="60" y2="32" stroke="#fffde0" stroke-width="1.4" />
+                </svg>
+              </div>
+              <h2 class="specs-title">
+                Systems Built<br />To Hold Up
+              </h2>
+            </div>
+
+            <div class="specs-robot-slot" id="specs-robot-slot" aria-hidden="true">
+              <img id="specs-robot-fallback" alt="" />
+            </div>
+
+            <div class="specs-list">
+              <article class="specs-card">
+                <div class="specs-card__outline" aria-hidden="true"></div>
+                <h3 class="specs-card__title">n8n Automation</h3>
+                <p class="specs-card__desc">
+                  Multi-platform data collection, webhook orchestration, and scheduled operational flows built with clear error handling and full client ownership.
+                </p>
+                <ul class="specs-card__tags">
+                  <li>n8n</li>
+                  <li>Apify</li>
+                  <li>Outscraper</li>
+                  <li>Webhooks</li>
+                </ul>
+              </article>
+
+              <article class="specs-card">
+                <div class="specs-card__outline" aria-hidden="true"></div>
+                <h3 class="specs-card__title">CRM Systems</h3>
+                <p class="specs-card__desc">
+                  Clean GoHighLevel lead routing, deduplication, meeting-notification architectures, and executive reporting that keep pipelines moving.
+                </p>
+                <ul class="specs-card__tags">
+                  <li>GoHighLevel</li>
+                  <li>Lead Routing</li>
+                  <li>Notifications</li>
+                  <li>Reporting</li>
+                </ul>
+              </article>
+
+              <article class="specs-card">
+                <div class="specs-card__outline" aria-hidden="true"></div>
+                <h3 class="specs-card__title">Python Tooling</h3>
+                <p class="specs-card__desc">
+                  Zero-manual-step log parsing, pattern matching, and automated file and media sorting pipelines alongside focused Kotlin and web apps.
+                </p>
+                <ul class="specs-card__tags">
+                  <li>Python</li>
+                  <li>Kotlin</li>
+                  <li>Data Cleanup</li>
+                  <li>Web Dev</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <!-- h) home-build-to-spec / CTA -->
+          <section id="home-build-to-spec" aria-label="Call to action">
+            <img class="cta-bg" id="cta-bg" alt="" aria-hidden="true" />
+            <div class="cta-content">
+              <h2 class="cta-title">Let&apos;s fix your process.</h2>
+              <a href="/contact" class="atlas-btn">
+                <span class="atlas-btn__label">Start a Conversation</span>
+                <span class="atlas-btn__arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- i) site-footer -->
+          <footer id="site-footer">
+            <div class="footer-top">
+              <div class="footer-col">
+                <h3>Ahmed Yasin Ramzan</h3>
+                <ul>
+                  <li>Better Processes. Better Business.</li>
+                  <li>Software Engineer · Business Analyst</li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <h3>Navigation</h3>
+                <ul>
+                  <li><a href="/" class="is-flipper"><span class="is-flipper__inner"><span>Home</span><span class="is-flipper__clone" aria-hidden="true">Home</span></span></a></li>
+                  <li><a href="/about" class="is-flipper"><span class="is-flipper__inner"><span>About</span><span class="is-flipper__clone" aria-hidden="true">About</span></span></a></li>
+                  <li><a href="/work" class="is-flipper"><span class="is-flipper__inner"><span>Work</span><span class="is-flipper__clone" aria-hidden="true">Work</span></span></a></li>
+                  <li><a href="/contact" class="is-flipper"><span class="is-flipper__inner"><span>Contact</span><span class="is-flipper__clone" aria-hidden="true">Contact</span></span></a></li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <h3>Social</h3>
+                <ul>
+                  <li><a href="https://github.com/AhmedYasinRamzan" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                  <li><a href="https://linkedin.com/in/ahmedyasinramzan" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <h3>Direct</h3>
+                <ul>
+                  <li><a href="mailto:ahmedyasinkamboh@gmail.com">ahmedyasinkamboh@gmail.com</a></li>
+                  <li><a href="/assets/aistudio/AhmedYasinCVProfessional_eff66ce5.pdf" download>Download Resume (PDF)</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="footer-bottom">
+              <div>
+                <button type="button" id="open-privacy-dialog">Privacy &amp; Cookie Settings</button>
+              </div>
+              <div>
+                <a href="/contact">Start a Conversation ↗</a>
+              </div>
+              <div>© 2026 Ahmed Yasin Ramzan</div>
+            </div>
+
+            <div class="footer-wordmark" aria-hidden="true">AHMED YASIN</div>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="privacy-dialog" class="atlas-dialog" aria-labelledby="privacy-dialog-title">
+      <h2 id="privacy-dialog-title" style="font-size: 18px; font-weight: 500; text-transform: uppercase; color: var(--color-warm-white);">
+        Privacy &amp; Preferences
+      </h2>
+      <p style="margin-top: 12px; font-size: 14px; line-height: 1.6; color: var(--color-grey);">
+        This portfolio uses no third-party ad trackers. Only essential browser storage is used when needed for UI preferences.
+      </p>
+      <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+        <button type="button" id="close-privacy-dialog" class="site-header__cta">Close</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

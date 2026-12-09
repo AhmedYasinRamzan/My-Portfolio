@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "errors": [
+    "desktop console.error: Failed to load resource: net::ERR_CONNECTION_TIMED_OUT"
+  ]
+}
