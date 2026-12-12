@@ -80,7 +80,7 @@ export function LiquidGlassSurface({
     baseClass,
     refract ? 'liquid-glass-refract' : '',
     interactive ? 'liquid-glass-interactive' : '',
-    'overflow-hidden',
+    'flex flex-col overflow-hidden',
     className,
   ]
     .filter(Boolean)
@@ -102,7 +102,7 @@ export function LiquidGlassSurface({
         >
           <span className="liquid-glass-rim" aria-hidden="true" />
           {interactive && <span className="liquid-glass-glare" aria-hidden="true" />}
-          <div className="relative z-10 h-full">{children}</div>
+          <div className="relative z-10 flex flex-1 flex-col">{children}</div>
         </motion.div>
       </div>
     );
@@ -116,7 +116,7 @@ export function LiquidGlassSurface({
     >
       <span className="liquid-glass-rim" aria-hidden="true" />
       {interactive && <span className="liquid-glass-glare" aria-hidden="true" />}
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 flex flex-1 flex-col">{children}</div>
     </div>
   );
 }

@@ -17,8 +17,9 @@ import { LiquidGlassSurface } from './LiquidGlassSurface';
 import { BrandChevronMark } from './RelayNavbar';
 
 /**
- * Target exploded positions (in % offset from stage center) for the 6 surrounding nodes.
- * Center node (03 · Logic & AI Core) remains anchored at (0, 0) and rises forward in Z/scale.
+ * Deterministic, collision-free radial trajectories from compact assembled ring
+ * to full exploded layout. Every outer node stays strictly outside Node 03's
+ * bounding box across the entire 0 -> 1 scroll progress range.
  */
 const EXPLODED_LAYOUT: Record<
   string,
@@ -27,22 +28,22 @@ const EXPLODED_LAYOUT: Record<
     assembledY: number;
     explodedX: number;
     explodedY: number;
-    tetherTo: [number, number]; // SVG viewBox 1000x560 endpoint
+    tetherTo: [number, number];
   }
 > = {
   'ops-audit': {
-    assembledX: -210,
-    assembledY: -45,
-    explodedX: -345,
-    explodedY: -155,
-    tetherTo: [165, 130],
+    assembledX: -275,
+    assembledY: -128,
+    explodedX: -360,
+    explodedY: -162,
+    tetherTo: [150, 125],
   },
   'data-intake': {
-    assembledX: -110,
-    assembledY: 45,
-    explodedX: -345,
-    explodedY: 155,
-    tetherTo: [165, 430],
+    assembledX: -275,
+    assembledY: 128,
+    explodedX: -360,
+    explodedY: 162,
+    tetherTo: [150, 435],
   },
   'logic-ai-core': {
     assembledX: 0,
@@ -52,32 +53,32 @@ const EXPLODED_LAYOUT: Record<
     tetherTo: [500, 280],
   },
   'human-gate': {
-    assembledX: 110,
-    assembledY: -45,
+    assembledX: 0,
+    assembledY: -158,
     explodedX: 0,
-    explodedY: -195,
-    tetherTo: [500, 95],
+    explodedY: -198,
+    tetherTo: [500, 88],
   },
   'workflow-crm': {
-    assembledX: 195,
-    assembledY: -65,
-    explodedX: 345,
-    explodedY: -155,
-    tetherTo: [835, 130],
+    assembledX: 275,
+    assembledY: -128,
+    explodedX: 360,
+    explodedY: -162,
+    tetherTo: [850, 125],
   },
   'custom-software': {
-    assembledX: 195,
-    assembledY: 65,
-    explodedX: 345,
-    explodedY: 155,
-    tetherTo: [835, 430],
+    assembledX: 275,
+    assembledY: 128,
+    explodedX: 360,
+    explodedY: 162,
+    tetherTo: [850, 435],
   },
   'verified-system': {
     assembledX: 0,
-    assembledY: 85,
+    assembledY: 158,
     explodedX: 0,
-    explodedY: 195,
-    tetherTo: [500, 465],
+    explodedY: 198,
+    tetherTo: [500, 472],
   },
 };
 
@@ -91,58 +92,57 @@ function ExplodedDesktopNode({
   const pos = EXPLODED_LAYOUT[node.id];
   const isCore = Boolean(node.isAiCore);
 
-  const x = useTransform(progress, [0.06, 0.72], [pos.assembledX, pos.explodedX]);
-  const y = useTransform(progress, [0.06, 0.72], [pos.assembledY, pos.explodedY]);
+  const x = useTransform(progress, [0, 0.82], [pos.assembledX, pos.explodedX]);
+  const y = useTransform(progress, [0, 0.82], [pos.assembledY, pos.explodedY]);
   const scale = useTransform(
     progress,
-    [0.06, 0.72],
-    isCore ? [0.92, 1.06] : [0.76, 1]
+    [0, 0.82],
+    isCore ? [0.95, 1.05] : [0.88, 1]
   );
-  const detailOpacity = useTransform(progress, [0.28, 0.62], [0, 1]);
+  const detailOpacity = useTransform(progress, [0.18, 0.65], [0.25, 1]);
 
   return (
     <motion.div
       style={{ x, y, scale }}
       className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform ${
-        isCore ? 'z-30 w-[290px]' : 'z-20 w-[268px]'
+        isCore ? 'z-30 w-[264px]' : 'z-20 w-[252px]'
       }`}
     >
       <LiquidGlassSurface
         variant={isCore ? 'strong' : 'card'}
         interactive
-        className={`p-4 transition-shadow ${
+        className={`rounded-2xl p-3.5 ${
           isCore
-            ? 'ring-1 ring-[#E85D2A]/80 shadow-[0_0_50px_rgba(232,93,42,0.22)]'
-            : 'ring-1 ring-white/12'
+            ? 'border-[#F95A1F]/70 shadow-[0_0_48px_rgba(249,90,31,0.26)]'
+            : ''
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <div
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
               isCore
-                ? 'border-[#E85D2A] bg-[#E85D2A]/16'
-                : 'border-[#E85D2A]/50 bg-[#0D0F13]'
+                ? 'border-[#F95A1F] bg-[#F95A1F]/16'
+                : 'border-[#F95A1F]/45 bg-[#08090B]'
             }`}
           >
-            <svg viewBox="-22 -22 44 44" className="h-6 w-6" aria-hidden="true">
+            <svg viewBox="-22 -22 44 44" className="h-5 w-5" aria-hidden="true">
               <WorkflowNodeGlyph id={node.id} isActive />
             </svg>
           </div>
 
           <div className="min-w-0">
-            <span className="font-mono text-[10px] tracking-[0.12em] text-[#FF6A33] uppercase tabular-nums-strict">
+            <span className="font-mono text-[9.5px] tracking-[0.12em] text-[#FF8A3D] uppercase tabular-nums-strict">
               Node {node.code}
             </span>
-            <h3 className="truncate text-sm font-semibold text-[#F5F3EE]">
+            <h3 className="truncate text-xs font-semibold text-[#F5F3EE]">
               {node.label}
             </h3>
           </div>
         </div>
 
-        <motion.div style={{ opacity: detailOpacity }} className="mt-3">
-          <p className="text-xs leading-[1.6] text-[#D4D1C8]">{node.role}</p>
-          <p className="mt-2 border-t border-white/10 pt-2 font-mono text-[10px] text-[#949AA6]">
-            ↳ {node.proof}
+        <motion.div style={{ opacity: detailOpacity }} className="mt-2.5">
+          <p className="text-[11.5px] leading-[1.55] text-[#D6D3CB]">
+            {node.role}
           </p>
         </motion.div>
       </LiquidGlassSurface>
@@ -154,39 +154,48 @@ export function ExplodedWorkflowSection() {
   const stageRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
 
+  // Single-scroll reveal: compact ~120vh track transitions ASSEMBLED -> EXPLODED in one natural scroll
   const { scrollYProgress } = useScroll({
     target: stageRef,
-    offset: ['start start', 'end end'],
+    offset: ['start 80%', 'end 85%'],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
+    stiffness: 165,
     damping: 26,
     restDelta: 0.001,
   });
 
-  const tetherDraw = useTransform(smoothProgress, [0.12, 0.72], [0, 1]);
-  const stageBadgeOpacity = useTransform(smoothProgress, [0, 0.15, 0.85, 1], [0.6, 1, 1, 0.7]);
+  const tetherDraw = useTransform(smoothProgress, [0.05, 0.78], [0.2, 1]);
+  const beamScaleX = useTransform(smoothProgress, [0, 1], [0.06, 1]);
 
   return (
     <section
       id="perspective"
       data-section-id="perspective"
-      className="relative z-20 px-5 pt-20 pb-16 sm:px-8 sm:pt-28 lg:px-12"
+      className="relative z-20 px-5 pt-20 pb-16 sm:px-8 sm:pt-24 lg:px-12"
     >
       <div className="mx-auto max-w-[1240px]">
-        {/* Integrated Signal Ember Thesis Header (zero dead gap to Exploded Stage) */}
-        <div className="dot-matrix-ember rounded-[28px] bg-[#E85D2A] px-6 py-10 text-[#07080A] shadow-[0_24px_60px_rgba(232,93,42,0.2)] sm:px-10 sm:py-12">
+        {/* Section 02 Header */}
+        <motion.div
+          initial={
+            prefersReduced ? false : { opacity: 0, y: 16, filter: 'blur(6px)' }
+          }
+          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="dot-matrix-ember rounded-[28px] bg-[#F95A1F] px-6 py-9 text-[#08090B] shadow-[0_24px_64px_rgba(249,90,31,0.22)] sm:px-10 sm:py-11"
+        >
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <div className="inline-flex items-center gap-2.5 rounded-full bg-[#07080A] px-3 py-1">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#08090B] px-3 py-1">
                 <BrandChevronMark size={18} />
-                <span className="font-mono text-[10.5px] font-medium tracking-[0.12em] text-[#F5F3EE] uppercase">
-                  02 / Exploded Architecture
+                <span className="font-mono text-[10px] font-medium tracking-[0.12em] text-[#F5F3EE] uppercase">
+                  {PERSPECTIVE_CONTENT.eyebrow}
                 </span>
               </div>
 
-              <h2 className="mt-5 text-3xl leading-[1.02] font-semibold tracking-[-0.035em] text-[#07080A] sm:text-5xl">
+              <h2 className="mt-4 text-3xl leading-[1.02] font-semibold tracking-[-0.035em] text-[#08090B] sm:text-5xl">
                 {PERSPECTIVE_CONTENT.headlineLead}{' '}
                 <span className="font-editorial-italic text-[1.08em]">
                   {PERSPECTIVE_CONTENT.headlineItalic}
@@ -195,38 +204,34 @@ export function ExplodedWorkflowSection() {
               </h2>
             </div>
 
-            <p className="max-w-[44ch] text-sm leading-[1.65] font-medium text-[#07080A] sm:text-base">
-              {PERSPECTIVE_CONTENT.lead} Scroll to explode the 7-node workflow and
-              inspect what each layer handles.
+            <p className="max-w-[44ch] text-sm leading-[1.65] font-medium text-[#08090B] sm:text-base">
+              {PERSPECTIVE_CONTENT.lead}
             </p>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Desktop Pinned 3D Exploded View Stage (lg+ & motion enabled) */}
+        {/* Desktop Single-Scroll 3D Exploded View (~122vh compact track, zero node collision) */}
         {!prefersReduced && (
           <div
             ref={stageRef}
-            className="relative mt-6 hidden lg:block lg:h-[240vh]"
+            className="relative mt-6 hidden lg:block lg:h-[122vh]"
           >
-            <div className="sticky top-20 flex h-[calc(100vh-6rem)] flex-col justify-between overflow-hidden rounded-[32px] border border-white/10 bg-[#07080A]/75 p-6 backdrop-blur-md">
-              {/* Stage Top Bar */}
-              <motion.div
-                style={{ opacity: stageBadgeOpacity }}
-                className="flex items-center justify-between font-mono text-[10.5px] tracking-[0.12em] text-[#949AA6] uppercase"
-              >
-                <span className="inline-flex items-center gap-2 text-[#D4D1C8]">
-                  <span className="h-2 w-2 rounded-full bg-[#E85D2A]" aria-hidden="true" />
-                  Live 3D Disassembly · 7 Portfolio Nodes
+            <div className="liquid-glass sticky top-24 flex h-[620px] flex-col justify-between overflow-hidden rounded-[28px] p-6">
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#949AA6] uppercase">
+                <span className="inline-flex items-center gap-2 text-[#F5F3EE]">
+                  <span
+                    className="h-2 w-2 rounded-full bg-[#F95A1F] shadow-[0_0_8px_#F95A1F]"
+                    aria-hidden="true"
+                  />
+                  Live 3D Exploded Workflow · 7 Nodes
                 </span>
-                <span>Scroll to separate layers</span>
-              </motion.div>
+                <span>Single-scroll disassembly</span>
+              </div>
 
-              {/* Center Exploded Stage */}
               <div
-                className="relative mx-auto h-[540px] w-full max-w-[1000px]"
+                className="relative mx-auto h-[500px] w-full max-w-[1000px]"
                 style={{ perspective: '1200px' }}
               >
-                {/* Animated SVG Ember Tethers connecting Center Core to Exploded Nodes */}
                 <svg
                   viewBox="0 0 1000 560"
                   className="pointer-events-none absolute inset-0 h-full w-full"
@@ -241,7 +246,7 @@ export function ExplodedWorkflowSection() {
                           y1="280"
                           x2={tx}
                           y2={ty}
-                          stroke="rgba(232, 93, 42, 0.55)"
+                          stroke="rgba(249, 90, 31, 0.55)"
                           strokeWidth="1.5"
                           strokeDasharray="5 5"
                           style={{ pathLength: tetherDraw }}
@@ -250,15 +255,14 @@ export function ExplodedWorkflowSection() {
                           cx={tx}
                           cy={ty}
                           r="3.5"
-                          fill="#E85D2A"
-                          opacity="0.7"
+                          fill="#FF8A3D"
+                          opacity="0.85"
                         />
                       </g>
                     );
                   })}
                 </svg>
 
-                {/* 7 Exploding Liquid Glass Nodes */}
                 {WORKFLOW_GRAPH_NODES.map((node) => (
                   <ExplodedDesktopNode
                     key={`exploded-${node.id}`}
@@ -268,22 +272,22 @@ export function ExplodedWorkflowSection() {
                 ))}
               </div>
 
-              {/* Bottom Scroll Progress Track */}
-              <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.1em] text-[#949AA6] uppercase">
+              {/* Precision Beam ASSEMBLED -> EXPLODED Meter */}
+              <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.1em] text-[#949AA6] uppercase tabular-nums-strict">
                 <span>Assembled</span>
-                <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
+                <div className="beam-track flex-1">
                   <motion.div
-                    style={{ scaleX: smoothProgress }}
-                    className="h-full w-full origin-left bg-[#E85D2A]"
+                    style={{ scaleX: beamScaleX }}
+                    className="beam-fill w-full origin-left"
                   />
                 </div>
-                <span className="text-[#FF6A33]">Exploded</span>
+                <span className="text-[#FF8A3D]">Exploded</span>
               </div>
             </div>
           </div>
         )}
 
-        {/* Mobile / Tablet & Reduced-Motion Clean Exploded Stack (always readable, zero pinning traps) */}
+        {/* Mobile / Tablet (< 1024px) & Reduced-Motion Clean Liquid-Glass Vertical Stack */}
         <div
           className={`mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${
             prefersReduced ? 'lg:grid-cols-3' : 'lg:hidden'
@@ -294,16 +298,16 @@ export function ExplodedWorkflowSection() {
               key={`stack-${node.id}`}
               variant={node.isAiCore ? 'strong' : 'card'}
               interactive
-              className={`p-5 ${
-                node.isAiCore ? 'ring-1 ring-[#E85D2A]/70 sm:col-span-2 lg:col-span-1' : ''
+              className={`rounded-2xl p-5 ${
+                node.isAiCore ? 'border-[#F95A1F]/65 sm:col-span-2 lg:col-span-1' : ''
               }`}
             >
               <div className="flex items-center gap-3">
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
                     node.isAiCore
-                      ? 'border-[#E85D2A] bg-[#E85D2A]/16'
-                      : 'border-[#E85D2A]/45 bg-[#0D0F13]'
+                      ? 'border-[#F95A1F] bg-[#F95A1F]/16'
+                      : 'border-[#F95A1F]/45 bg-[#08090B]'
                   }`}
                 >
                   <svg viewBox="-22 -22 44 44" className="h-5 w-5" aria-hidden="true">
@@ -311,7 +315,7 @@ export function ExplodedWorkflowSection() {
                   </svg>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] tracking-[0.12em] text-[#FF6A33] uppercase tabular-nums-strict">
+                  <span className="font-mono text-[10px] tracking-[0.12em] text-[#FF8A3D] uppercase tabular-nums-strict">
                     Node {node.code}
                   </span>
                   <h3 className="text-sm font-semibold text-[#F5F3EE]">
@@ -319,11 +323,8 @@ export function ExplodedWorkflowSection() {
                   </h3>
                 </div>
               </div>
-              <p className="mt-3 text-xs leading-[1.65] text-[#D4D1C8]">
+              <p className="mt-3 text-xs leading-[1.65] text-[#D6D3CB]">
                 {node.role}
-              </p>
-              <p className="mt-2.5 border-t border-white/10 pt-2 font-mono text-[10px] text-[#949AA6]">
-                ↳ {node.proof}
               </p>
             </LiquidGlassSurface>
           ))}

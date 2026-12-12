@@ -1,48 +1,39 @@
 export type SectionId =
   | 'introduction'
   | 'perspective'
-  | 'capabilities'
   | 'work'
+  | 'capabilities'
   | 'experience'
   | 'contact';
 
 export type DiagramId =
-  | 'comps-scout'
-  | 'cre-data-platform'
-  | 'policy-first-ai'
-  | 'crm-ops';
+  | 'comps-engine'
+  | 'dealflow-harvester'
+  | 'policygate-ai'
+  | 'opscore-crm';
 
 export interface NavItem {
   id: SectionId;
-  index: string;
   label: string;
   href: string;
 }
 
-export interface PerspectivePrinciple {
-  number: string;
-  statement: string;
-  detail: string;
-}
-
 export interface CapabilityPillar {
-  id: 'systems' | 'automation' | 'software';
+  id: 'diagnostics' | 'automation' | 'tools';
   index: string;
   title: string;
-  tagline: string;
   summary: string;
   focusAreas: string[];
-  boundaryNote: string;
 }
 
 export interface ExperienceMilestone {
   id: string;
-  index: string;
   company: string;
   role: string;
   period: string;
   location: string;
   summary: string;
+  scopeTags?: string[];
   featured?: boolean;
 }
 
@@ -64,17 +55,16 @@ export interface FlagshipProject {
   diagramId: DiagramId;
   title: string;
   category: string;
-  statusLabel: string;
+  proofBadge: string;
   role: string;
   metaTitle: string;
   metaDescription: string;
-  problemSummary: string;
-  oneLineSolution: string;
+  // Stripped 3 high-impact rows for main-page cards
+  whatsAutomated: string;
+  theReason: string;
+  implementation: string;
   technologies: string[];
-  previewMetric: string;
-  proofFigure: string;
-  proofCaption: string;
-  proofMode: 'error-drop' | 'checks' | 'specs';
+  // Full modal case study narrative
   narrative: {
     introduction: string;
     businessContext: string;
@@ -98,226 +88,217 @@ export interface FlagshipProject {
 
 export const SITE_META = {
   name: 'Ahmed Yasin Ramzan',
-  title: 'Systems & Automation Engineer',
-  defaultTitle: 'Ahmed Yasin Ramzan — Systems & Automation Engineer',
+  title: 'AI & Systems Automation Engineer',
+  defaultTitle: 'Ahmed Yasin Ramzan — AI & Systems Automation Engineer',
   defaultDescription:
-    'Ahmed Yasin Ramzan — Systems & Automation Engineer. I understand how businesses operate, identify where processes break down, and engineer solutions using automation and software.',
+    'I audit how businesses run, eliminate unnecessary friction, and engineer AI workflows and internal tools—keeping humans in the loop where judgment matters.',
 } as const;
 
 export const PROFILE = {
   name: 'Ahmed Yasin Ramzan',
   shortName: 'Ahmed Yasin',
-  role: 'Systems & Automation Engineer',
-  positioning:
-    'I engineer systems that make business operations work better.',
-  narrative:
-    'I understand how businesses operate, identify where processes break down, and turn operational problems into engineered solutions using automation and software.',
+  role: 'AI & Systems Automation Engineer',
+  eyebrow: 'Ahmed Yasin Ramzan · AI & Systems Automation Engineer',
+  subheadline:
+    'I audit how businesses run, eliminate unnecessary friction, and engineer AI workflows and internal tools—keeping humans in the loop where judgment matters.',
   email: 'ahmedyasinkamboh@gmail.com',
   linkedinUrl: 'https://linkedin.com/in/ahmedyasinramzan',
   githubUrl: 'https://github.com/AhmedYasinRamzan',
-  cvPath: '/assets/aistudio/AhmedYasinCVProfessional_eff66ce5.pdf',
+  cvPath: '/Ahmed_Yasin_CV_Professional.pdf',
   cvFileName: 'Ahmed_Yasin_CV_Professional.pdf',
   locationNote: 'Based in Pakistan · Working with teams worldwide',
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'perspective', index: '01', label: 'How I Engineer', href: '#perspective' },
-  { id: 'work', index: '02', label: 'Selected Work', href: '#work' },
-  { id: 'capabilities', index: '03', label: 'Capabilities', href: '#capabilities' },
-  { id: 'experience', index: '04', label: 'Experience', href: '#experience' },
+  { id: 'perspective', label: 'How I Work', href: '#perspective' },
+  { id: 'work', label: 'Selected Work', href: '#work' },
+  { id: 'capabilities', label: 'Capabilities', href: '#capabilities' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
 ];
 
-export const TOOLS_STRIP = [
+export const TOOLS_MARQUEE = [
   { code: 'N8', name: 'n8n' },
-  { code: 'TS', name: 'TypeScript' },
-  { code: 'RC', name: 'React' },
-  { code: 'PY', name: 'Python' },
+  { code: 'CL', name: 'Claude' },
+  { code: 'OA', name: 'OpenAI' },
+  { code: 'GM', name: 'Gemini' },
+  { code: 'RG', name: 'RAG & Vector KB' },
   { code: 'AP', name: 'Apify' },
   { code: 'GH', name: 'GoHighLevel' },
   { code: 'FR', name: 'Frappe' },
+  { code: 'PY', name: 'Python' },
+  { code: 'TS', name: 'TypeScript' },
+  { code: 'RC', name: 'React' },
   { code: 'GS', name: 'Google Sheets API' },
   { code: 'WH', name: 'Webhooks & REST' },
 ] as const;
 
 export const PERSPECTIVE_CONTENT = {
-  eyebrow: '02 / Perspective',
+  eyebrow: '02 / How I Work',
   headlineLead: 'Understand',
   headlineItalic: 'before',
   headlineTrail: 'you automate.',
-  lead: 'Every process has inputs, handoffs, exceptions and constraints. I understand those first, then decide what should change.',
-  principles: [
-    {
-      number: '01',
-      statement: 'Understand the operation',
-      detail: 'Trace how work actually moves before deciding what needs fixing.',
-    },
-    {
-      number: '02',
-      statement: 'Solve the right problem',
-      detail:
-        'Choose the simplest suitable solution, whether that means redesigning a process, integrating systems or building software.',
-    },
-    {
-      number: '03',
-      statement: 'Engineer for reliability',
-      detail:
-        'Account for edge cases, validate the result and keep critical decisions visible to people.',
-    },
-  ] as PerspectivePrinciple[],
+  lead: "Every process has inputs, handoffs, and risk. I map the business first, simplify what shouldn't exist, and automate only what holds up.",
 } as const;
 
 export const CAPABILITY_PILLARS: CapabilityPillar[] = [
   {
-    id: 'systems',
-    index: '01',
-    title: 'Systems Engineering',
-    tagline: 'Understand operations. Design better systems.',
+    id: 'diagnostics',
+    index: 'Branch 01',
+    title: 'Process & Systems Diagnostics',
     summary:
-      'I analyse processes, identify bottlenecks and define how people, data and technology should work together.',
+      'Audit operations, cut unnecessary steps, and define human-in-the-loop boundaries before building.',
     focusAreas: [
-      'Process analysis',
+      'Workflow & bottleneck mapping',
       'System architecture',
-      'Business process improvement',
-      'Workflow design',
+      'Human approval guardrails',
     ],
-    boundaryNote: 'Sets boundaries before build.',
   },
   {
     id: 'automation',
-    index: '02',
-    title: 'Automation Engineering',
-    tagline: 'Connect systems. Orchestrate reliable workflows.',
+    index: 'Branch 02',
+    title: 'AI & Workflow Automation',
     summary:
-      'I build integrations and automated pipelines that remove repetitive work while preserving control over important decisions.',
+      'Policy-grounded RAG assistants, idempotent n8n pipelines, data enrichment, and CRM orchestration.',
     focusAreas: [
-      'Workflow orchestration',
-      'API integrations',
-      'CRM automation',
-      'Data collection and processing',
-      'Operational reporting',
+      'n8n orchestration & webhooks',
+      'Policy-first RAG & schema checks',
+      'CRM sync & enrichment pipelines',
     ],
-    boundaryNote: 'Links tools into guarded flows.',
   },
   {
-    id: 'software',
-    index: '03',
-    title: 'Software Development',
-    tagline: 'Build the software that closes the gaps.',
+    id: 'tools',
+    index: 'Branch 03',
+    title: 'Custom Internal Tools',
     summary:
-      'I develop applications, interfaces and backend logic when existing tools and integrations are not enough.',
+      'Lightweight portals, webhooks, and custom logic built where off-the-shelf connectors stop.',
     focusAreas: [
-      'Application development',
-      'Backend engineering',
-      'Data processing',
-      'Web technologies',
-      'System integration',
+      'React & TypeScript operator UIs',
+      'Async job runners & APIs',
+      'Data parsing & deduplication',
     ],
-    boundaryNote: 'Covers custom UI and logic.',
   },
 ];
 
-export const EXPERIENCE_MILESTONES: ExperienceMilestone[] = [
+export const FLAGSHIP_EXPERIENCE: ExperienceMilestone[] = [
   {
-    id: 'emlak-realty',
-    index: '04',
+    id: 'emlak-it-automation',
     company: 'Emlak Realty',
-    role: 'IT & Systems Automation (following Social Media / SEO Internship)',
-    period: 'Sept 2026 – Nov 2026',
+    role: 'IT & Automation Intern',
+    period: 'Oct 2026 – Nov 2026',
     location: 'Remote · US',
     featured: true,
     summary:
-      'Joined in Social Media and SEO before transitioning into IT and Systems Automation. Independently analysed operational problems and engineered workflows, data systems and internal tools.',
+      'Engineered end-to-end AI workflows, 37-node multi-source real estate data and underwriting pipelines, GoHighLevel CRM automations, and internal operations systems for a US real estate brokerage.',
+    scopeTags: [
+      '37-Node Underwriting & Data Pipelines',
+      'Policy-First RAG',
+      'GoHighLevel CRM Automation',
+      'Frappe Helpdesk Prototype',
+    ],
   },
   {
+    id: 'emlak-digital-strategy',
+    company: 'Emlak Realty',
+    role: 'Digital Strategy & Business Analysis Intern',
+    period: 'Sept 2026',
+    location: 'Remote · US',
+    featured: true,
+    summary:
+      'Audited digital channels and core operational workflows from a business-analysis perspective and delivered an executive roadmap of growth and systems improvements.',
+    scopeTags: [
+      'Operational Workflow Audit',
+      'Digital Channel Diagnostics',
+      'Executive Systems Roadmap',
+    ],
+  },
+];
+
+export const FOUNDATIONAL_EXPERIENCE: ExperienceMilestone[] = [
+  {
     id: 'zen-digitizing',
-    index: '03',
     company: 'Zen Digitizing',
     role: 'Digital Marketing & Lead Generation',
     period: 'Apr 2026',
-    location: 'Remote · Multan',
+    location: 'Remote',
     summary:
-      'Worked across digital acquisition and lead generation, gaining practical exposure to lead quality, sales handoffs and marketing operations.',
+      'Executed outbound lead generation and digital acquisition campaigns for remote clients.',
   },
   {
     id: 'dyes-and-threads',
-    index: '02',
     company: 'Dyes & Threads',
-    role: 'Founder · Business Operations',
+    role: 'Founder, Business Operations',
     period: 'Jan 2026 – Apr 2026',
-    location: 'Pakistan · dyesandthreads.pk',
+    location: 'Pakistan',
     summary:
-      'Founded and operated an online hand-printed cotton bedding brand, managing positioning, pricing and sales channels.',
+      'Built and ran end-to-end ecommerce operations, fulfillment workflows, and storefront systems.',
   },
   {
     id: 's3dr',
-    index: '01',
     company: 'S3DR',
     role: 'Web Development Intern',
     period: 'Jun 2025 – Aug 2025',
     location: 'Lahore',
     summary:
-      'Built responsive web features using HTML, CSS and JavaScript while working with team-based Git workflows.',
+      'Built responsive front-end interfaces and foundational web components.',
   },
 ];
 
 export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
-    id: 'comps-scout',
-    slug: 'comps-scout',
+    id: 'comps-engine',
+    slug: 'comps-engine',
     index: '01',
-    diagramId: 'comps-scout',
-    title: 'Comps Scout',
-    category: 'Property Valuation & Decision Support',
-    statusLabel: 'Built · 142-sale benchmark',
+    diagramId: 'comps-engine',
+    title: 'Comps Engine',
+    category: 'Property Valuation & Underwriting',
+    proofBadge: '12.3% → 5.6% error · 19/19 tests',
     role: 'Independently analysed, designed, built & benchmarked',
-    metaTitle: 'Comps Scout — Systems Case Study · Ahmed Yasin Ramzan',
+    metaTitle: 'Comps Engine — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
-      '37-node property underwriting workflow combining four data sources, statistical guardrails, and mandatory human analyst approval.',
-    problemSummary:
-      'Property valuation required analysts to manually combine listing and public-record data across four sources, creating inconsistent comparable selection and pricing errors.',
-    oneLineSolution:
-      'A 37-node underwriting pipeline that collects property data, applies statistical guardrails and requires analyst approval before release.',
+      '37-node n8n comparable-sales underwriting pipeline with deterministic math guardrails, median banding, and human approval gate.',
+    whatsAutomated:
+      'Multi-source comparable-sales underwriting across Realtor, Zillow, Redfin, and NY State tax records.',
+    theReason:
+      'Manual comp gathering was slow, inconsistent, and prone to outlier-driven valuation errors.',
+    implementation:
+      '37-node n8n pipeline with deterministic math guardrails, median banding, and a human approval gate (validated on a 142-sale benchmark).',
     technologies: ['n8n', 'Google Sheets API', 'Realtor / Zillow / Redfin', 'NY State Tax Records'],
-    previewMetric: '12.3% → 5.6% benchmark valuation error · 142 historical closed sales',
-    proofFigure: '12.3% → 5.6%',
-    proofCaption: 'benchmark valuation error across 142 closed sales',
-    proofMode: 'error-drop',
     narrative: {
       introduction:
-        'Comps Scout is a property valuation and underwriting workflow built to replace manual multi-portal spreadsheet research. It automates comparable-sales collection and statistical checks while holding every valuation for analyst approval.',
+        'Comps Engine replaces manual four-portal spreadsheet valuation with a deterministic 37-node underwriting workflow and a mandatory human analyst sign-off gate.',
       businessContext:
-        'Reliable acquisition pricing depends on pairing current listing data with public tax records. When analysts assemble comparables by hand across separate sites, turnaround slows and inconsistent spreadsheet formulas introduce silent pricing drift.',
+        'Reliable acquisition pricing depends on combining live listing data with public tax records. Manual tab-switching slowed underwriting and introduced silent formula drift.',
       problem:
-        'Baseline valuation across Realtor, Zillow, Redfin and New York State tax records showed a 12.3% average error rate driven by inconsistent comparable selection, unadjusted lot-size outliers and copy-paste mistakes.',
+        'Baseline valuation across Realtor, Zillow, Redfin, and NY State tax records showed a 12.3% average error rate driven by inconsistent comparable selection and unadjusted lot-size outliers.',
       analysisAndApproach:
-        'Reviewing 142 historical closed sales separated repeatable data and math errors from genuine property nuance. I automated multi-source intake and deterministic outlier rules, while keeping atypical parcels and final pricing release strictly human-approved.',
+        'Reviewing 142 historical closed sales separated repeatable data/math errors from genuine parcel nuance. I automated multi-source intake and fixed outlier rules while enforcing a hard human approval stop before release.',
       architectureSummary:
-        'A 37-node n8n workflow ingesting four property and public-record sources into structured Google Sheets, applying statistical guardrails, and halting at a mandatory Wait + Human Approval checkpoint.',
+        'A 37-node n8n underwriting workflow joining four property and public-record sources into structured Google Sheets, applying statistical caps, and halting at Wait + Human Approval.',
       architectureHighlights: [
-        'Pulls Realtor, Zillow, Redfin and New York State tax records into normalized Google Sheets tables.',
-        'Applies deterministic valuation rules: minimum 3 comparable properties, ±10% lot-size adjustment cap and Q1–Q3 median banding.',
+        'Pulls Realtor, Zillow, Redfin, and NY State tax records into normalized Google Sheets tables.',
+        'Applies deterministic math guardrails: 3-comp minimum, ±10% lot-size cap, and Q1–Q3 median banding.',
         'Halts downstream release at a mandatory Wait + Human Approval gate until an analyst signs off.',
       ],
       engineeringImplementation: [
-        'Normalized heterogeneous field schemas across the four listing and tax sources so comparable records align consistently.',
-        'Encoded the 3-comp minimum, ±10% adjustment ceiling and quartile banding inside workflow logic rather than editable spreadsheet cells.',
-        'Structured flagged edge cases at the approval stop so analysts review exceptions directly before releasing final underwriting sheets.',
+        'Normalized heterogeneous field schemas across four listing and tax sources.',
+        'Encoded the 3-comp minimum, ±10% cap, and quartile banding in workflow logic rather than editable cells.',
+        'Surfaced flagged edge cases directly at the approval stop prior to final sheet release.',
       ],
       technicalDecisions: [
         {
           decision: 'Mandatory human approval gate instead of automatic dispatch',
           rationale:
-            'Unusual parcels and local market context carry direct financial risk; stopping before release prevents unreviewed numbers from leaving the workflow.',
+            'Atypical parcels carry direct financial risk; halting before release keeps pricing judgment human-owned.',
         },
         {
           decision: 'Fixed Q1–Q3 median banding and ±10% lot-size caps',
           rationale:
-            'Bounding extreme comparables prevented single outlier sales from distorting underwriting estimates.',
+            'Bounding outlier comparables prevented anomalous sales from skewing underwriting figures.',
         },
       ],
       validationAndTesting: {
         summary:
-          'Evaluated against 142 historical closed sales and verified with an automated test suite covering guardrail math and boundary conditions.',
+          'Evaluated against 142 historical closed sales and verified with 19 automated guardrail tests.',
         checks: [
           { label: 'Historical Benchmark', value: '142 closed sales', qualification: 'Benchmark validation dataset' },
           { label: 'Valuation Error', value: '12.3% → 5.6%', qualification: 'Measured on historical benchmark' },
@@ -327,75 +308,73 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       },
       resultsAndEvidence: {
         summary:
-          'Replaced manual four-portal spreadsheet assembly with a reproducible underwriting pipeline that cut benchmark valuation error by more than half while preserving 100% analyst control over release.',
+          'Cut benchmark valuation error from 12.3% to 5.6% across 142 historical closed sales while keeping 100% analyst sign-off on release.',
         scopeNote:
-          'Qualification: The 12.3% → 5.6% error reduction is a historical benchmark validation result across 142 closed sales, not an audited live-production financial outcome.',
+          'Qualification: The 12.3% → 5.6% reduction is a historical benchmark validation result across 142 closed sales, not an audited live-production financial outcome.',
         evidenceItems: [
-          'Deterministic rules eliminated ad-hoc formula drift across comparable calculations.',
+          'Eliminated ad-hoc spreadsheet formula drift across comparable calculations.',
           'Mandatory approval gate prevented unreviewed valuations from dispatching downstream.',
         ],
       },
     },
   },
   {
-    id: 'cre-data-platform',
-    slug: 'commercial-real-estate-data-platform',
+    id: 'dealflow-harvester',
+    slug: 'dealflow-harvester',
     index: '02',
-    diagramId: 'cre-data-platform',
-    title: 'Commercial Real Estate Data Platform',
-    category: 'Commercial Real Estate Data Collection & Enrichment',
-    statusLabel: 'Built · 37-node pipeline',
+    diagramId: 'dealflow-harvester',
+    title: 'DealFlow Harvester',
+    category: 'Commercial Real Estate Data Platform',
+    proofBadge: '37-node async pipeline',
     role: 'Independently architected, built & tested',
-    metaTitle: 'Commercial Real Estate Data Platform — Systems Case Study · Ahmed Yasin Ramzan',
+    metaTitle: 'DealFlow Harvester — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
-      'Self-serve React and TypeScript commercial property search portal backed by a 37-node asynchronous n8n and Apify enrichment pipeline.',
-    problemSummary:
-      'Important commercial property specifications were hidden in listing descriptions, causing viable deals to be missed by conventional search filters.',
-    oneLineSolution:
-      'A self-serve React and TypeScript portal backed by asynchronous n8n and Apify enrichment, full-page parsing and USPS address deduplication.',
+      'Async n8n and Apify commercial real estate prospecting pipeline with USPS deduplication, regex spec parsing, and a React/TypeScript portal.',
+    whatsAutomated:
+      'Industrial commercial real estate prospecting, spec extraction, and deduplicated reporting across four listing portals.',
+    theReason:
+      'Brokers wasted hours cross-checking fragmented listings where key warehouse specs were buried in free-text descriptions.',
+    implementation:
+      'Async n8n + Apify multi-actor orchestration with USPS address deduplication, regex spec parsing, and a self-serve React/TypeScript portal.',
     technologies: ['React', 'TypeScript', 'n8n', 'Apify', 'USPS Deduplication', 'Google Sheets'],
-    previewMetric: 'Self-serve search · Async enrichment · Address deduplication',
-    proofFigure: '37 nodes',
-    proofCaption: 'async n8n backend · React/TS portal · USPS dedup',
-    proofMode: 'specs',
     narrative: {
       introduction:
-        'The Commercial Real Estate Data Platform is a self-serve search portal and asynchronous enrichment pipeline built for commercial deal sourcing. It recovers property details buried inside free-text descriptions and exports clean, deduplicated spreadsheets.',
+        'DealFlow Harvester is a self-serve commercial real estate prospecting platform and 37-node asynchronous enrichment pipeline that recovers warehouse specs hidden in free-text descriptions.',
       businessContext:
-        'Commercial real estate analysts rely on timely listing discovery, but brokerage portals frequently leave structured fields blank on search preview cards and place key specifications only in narrative descriptions.',
+        'Commercial brokers rely on early listing discovery, yet portals routinely leave structured fields empty on preview cards and bury key specs inside narrative text.',
       problem:
-        'Conventional search filters silently excluded qualified properties with incomplete preview cards, while synchronous scraping runs timed out on larger queries and exported duplicate listings across overlapping sources.',
+        'Naive search filters silently discarded qualified properties, synchronous scrapes timed out on large searches, and overlapping portals produced duplicate rows.',
       analysisAndApproach:
-        'Auditing missed listings confirmed that filtering had to happen after full detail-page extraction, not before. I decoupled search submission from background collection, automated parsing and deduplication, and kept deal qualification and broker outreach human-led.',
+        'Auditing missed deals showed filtering had to occur after full detail-page extraction. I decoupled search submission from background collection via polling webhooks and kept deal qualification human-led.',
       architectureSummary:
-        'A React and TypeScript self-serve interface connected via polling webhooks to a 37-node asynchronous n8n backend running parallel Apify actors, n8n Data Tables state tracking, regex description parsing, USPS deduplication and Google Sheets export.',
+        'A React/TypeScript self-serve portal communicating via polling webhooks with a 37-node async n8n backend running parallel Apify actors, n8n Data Tables state tracking, regex parsing, USPS deduplication, and Google Sheets export.',
       architectureHighlights: [
-        'React and TypeScript portal lets analysts configure searches and track live job progress without engineering support.',
-        'n8n Data Tables and polling webhooks coordinate parallel Apify actors asynchronously without request timeouts.',
-        'Full detail-page enrichment and regex extraction run prior to filtering so hidden specifications are recovered.',
-        'USPS address normalization collapses duplicate multi-listing rows before exporting to Google Sheets.',
+        'Self-serve React + TypeScript portal lets operators launch searches and monitor live progress.',
+        'n8n Data Tables + polling webhooks coordinate parallel Apify actors asynchronously without timeouts.',
+        'Full detail-page enrichment and regex extraction run prior to filtering.',
+        'USPS address normalization collapses multi-portal duplicates before Google Sheets export.',
       ],
       engineeringImplementation: [
-        'Built typed search-parameter dispatch and asynchronous status polling in the React + TypeScript frontend.',
-        'Tracked concurrent actor runs and completion states inside n8n Data Tables to handle partial delays cleanly.',
-        'Wrote regex extraction patterns to pull unstructured property attributes out of full listing body text.',
-        'Standardized raw listing addresses through USPS matching prior to deduplication and sheet writes.',
+        'Built typed search dispatch and async status polling in React and TypeScript.',
+        'Tracked concurrent actor runs and completion states inside n8n Data Tables.',
+        'Wrote regex extractors to pull warehouse attributes out of unstructured descriptions.',
+        'Standardized raw addresses via USPS matching prior to deduplication and sheet writes.',
       ],
       technicalDecisions: [
         {
-          decision: 'Enrich full detail pages before applying deal filters',
+          decision: 'Enrich full detail pages before applying filters',
           rationale:
-            'Filtering on incomplete preview cards dropped qualified properties whenever brokers omitted structured metadata.',
+            'Filtering on incomplete preview cards silently dropped valid industrial opportunities.',
         },
         {
-          decision: 'Asynchronous job dispatch with polling webhooks over synchronous requests',
+          decision: 'Async job dispatch with polling webhooks over synchronous HTTP',
           rationale:
-            'Multi-page extraction exceeds standard HTTP timeouts; async polling keeps the operator interface reliable during long runs.',
+            'Multi-page extraction exceeds standard request timeouts; async polling keeps the portal reliable.',
         },
       ],
       validationAndTesting: {
         summary:
-          'Tested across concurrent extraction runs covering timeout resilience, missing preview-card fields and duplicate multi-listing addresses.',
+          'Tested across concurrent extraction runs covering timeout resilience, missing preview specs, and multi-listing duplicates.',
         checks: [
           { label: 'Backend Pipeline', value: '37 n8n nodes' },
           { label: 'Execution Model', value: 'Async + polling webhooks' },
@@ -405,74 +384,72 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       },
       resultsAndEvidence: {
         summary:
-          'Delivered a self-serve data platform that recovers hidden listing attributes and produces duplicate-free deal sheets ready for human qualification.',
+          'Delivered a self-serve data platform recovering hidden listing specs and exporting clean, deduplicated sheets for human broker qualification.',
         scopeNote:
-          'Qualification: Evidence reflects verified architectural and functional testing of the platform; no unverified time-saved percentage or revenue figure is claimed.',
+          'Qualification: Evidence reflects verified architectural and functional testing; no unverified revenue or time-saved percentage is claimed.',
         evidenceItems: [
-          'Eliminated synchronous timeout failures through asynchronous state tracking and polling.',
-          'Recovered property attributes omitted from preview cards prior to spreadsheet export.',
+          'Eliminated synchronous timeout failures via async state tracking and polling.',
+          'Recovered property attributes omitted from preview cards prior to export.',
         ],
       },
     },
   },
   {
-    id: 'policy-first-ai',
-    slug: 'policy-first-ai-assistant',
+    id: 'policygate-ai',
+    slug: 'policygate-ai',
     index: '03',
-    diagramId: 'policy-first-ai',
-    title: 'Policy-First AI Assistant',
+    diagramId: 'policygate-ai',
+    title: 'PolicyGate AI',
     category: 'Document Intelligence & AI Reliability',
-    statusLabel: 'Built · 18/18 E2E checks',
+    proofBadge: '18/18 E2E checks',
     role: 'Independently designed, engineered & verified',
-    metaTitle: 'Policy-First AI Assistant — Systems Case Study · Ahmed Yasin Ramzan',
+    metaTitle: 'PolicyGate AI — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
-      '13-node n8n RAG pipeline enforcing mandatory policy retrieval, clarification gating, and structured JSON/XML validation.',
-    problemSummary:
-      'AI-generated operational drafts could overlook internal policies or fill missing information with unsupported assumptions.',
-    oneLineSolution:
-      'A document-backed RAG pipeline enforcing policy retrieval, clarification gates and structured JSON/XML validation.',
-    technologies: ['n8n', 'RAG / Vector KB', 'JSON/XML Validation', 'ChatGPT · Gemini · Claude'],
-    previewMetric: '13-node architecture · 9/9 code checks · 18/18 E2E checks',
-    proofFigure: '18 / 18',
-    proofCaption: 'end-to-end checks passing · 9/9 code checks',
-    proofMode: 'checks',
+      '13-node n8n RAG vector pipeline enforcing mandatory policy retrieval, a needs_info clarification gate, and JSON/XML schema validation.',
+    whatsAutomated:
+      'Internal knowledge retrieval and structured prompt generation for ChatGPT, Gemini, and Claude.',
+    theReason:
+      'Unconstrained AI tools hallucinated answers and skipped critical context when staff submitted vague requests.',
+    implementation:
+      '13-node n8n + RAG vector pipeline enforcing mandatory retrieval, a needs_info clarification gate, and JSON/XML schema validation.',
+    technologies: ['n8n', 'RAG & Vector KB', 'JSON/XML Validation', 'Claude / OpenAI / Gemini'],
     narrative: {
       introduction:
-        'The Policy-First AI Assistant is a retrieval-backed workflow engineered for operational reliability. It grounds generation in internal documentation and stops to ask clarifying questions whenever required context is missing.',
+        'PolicyGate AI is a 13-node retrieval-backed workflow engineered for operational reliability—grounding every output in internal documentation and halting to ask clarifying questions whenever context is thin.',
       businessContext:
-        'When teams paste partial notes into general-purpose AI tools without referencing internal SOPs, the model produces plausible drafts that can quietly contradict company rules.',
+        'Staff pasting partial notes into general-purpose LLMs without checking internal SOPs received polished drafts that quietly contradicted company rules.',
       problem:
-        'Ad-hoc prompting required manual copy-pasting of internal files and allowed one-shot completions to invent missing operational parameters rather than flagging incomplete inputs.',
+        'Ad-hoc prompting required manual file copy-pasting and allowed one-shot completions to invent missing operational parameters.',
       analysisAndApproach:
-        'Reviewing prompt failures showed the gap was workflow control, not model capability. I made policy retrieval mandatory, turned missing context into an explicit branch condition, and kept final human review and approval in the loop.',
+        'Reviewing real failures showed the gap was workflow control, not model capability. I made policy retrieval mandatory, turned missing context into a hard clarification branch, and kept final approval human.',
       architectureSummary:
-        'A 13-node n8n RAG pipeline ingesting PDF, CSV, TXT and Markdown documents, enforcing mandatory retrieval, branching through a needs_info clarification gate (1–3 targeted questions) and validating JSON/XML outputs for ChatGPT, Gemini and Claude.',
+        'A 13-node n8n RAG pipeline ingesting PDF, CSV, TXT, and Markdown docs, enforcing mandatory lookup, branching through a needs_info clarification gate (1–3 targeted questions), and validating JSON/XML outputs.',
       architectureHighlights: [
-        'Ingests internal PDF, CSV, TXT and Markdown documentation into a domain-agnostic vector knowledge base.',
-        'Executes mandatory policy lookup before any generation node can run.',
-        'Routes incomplete requests through a needs_info clarification gate asking 1–3 targeted questions.',
-        'Validates structured JSON/XML prompt outputs compatible with ChatGPT, Gemini and Claude.',
+        'Ingests internal PDF, CSV, TXT, and Markdown files into a domain-agnostic vector knowledge base.',
+        'Executes mandatory policy lookup before any generation node runs.',
+        'Routes incomplete requests through a needs_info gate asking 1–3 targeted questions.',
+        'Validates structured JSON/XML prompt outputs compatible with ChatGPT, Gemini, and Claude.',
       ],
       engineeringImplementation: [
-        'Separated document ingestion, mandatory retrieval, completeness gating and schema validation into deterministic stages across 13 nodes.',
-        'Implemented code-node validation logic to reject malformed JSON/XML outputs before handoff.',
-        'Structured clarification prompts to collect only missing operational parameters rather than restarting the request.',
+        'Separated ingestion, mandatory retrieval, completeness gating, and schema validation across 13 deterministic nodes.',
+        'Added code-node schema checks rejecting malformed JSON/XML outputs before handoff.',
+        'Targeted clarification prompts to gather only missing parameters rather than restarting.',
       ],
       technicalDecisions: [
         {
           decision: 'Clarification gate (1–3 questions) instead of best-effort completion',
           rationale:
-            'A fluent guess that violates internal policy is harder to catch than an explicit pause that collects missing facts.',
+            'A fluent guess that violates internal policy is harder to catch than an explicit pause for missing facts.',
         },
         {
           decision: 'Model-agnostic structured JSON/XML outputs',
           rationale:
-            'Keeping validated outputs portable across ChatGPT, Gemini and Claude avoids single-vendor lock-in.',
+            'Portable validated outputs work reliably across ChatGPT, Gemini, and Claude without vendor lock-in.',
         },
       ],
       validationAndTesting: {
         summary:
-          'Verified every code node, retrieval path, clarification branch and output schema through automated checks.',
+          'Verified every code node, retrieval path, clarification branch, and output schema through automated checks.',
         checks: [
           { label: 'Code-Node Checks', value: '9 / 9 passing' },
           { label: 'End-to-End Checks', value: '18 / 18 passing' },
@@ -482,64 +459,62 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       },
       resultsAndEvidence: {
         summary:
-          'Confirmed reliable policy grounding, deterministic clarification branching on thin inputs, and valid structured output formatting while preserving human sign-off.',
+          'Confirmed reliable policy grounding, deterministic clarification branching, and valid structured output formatting while preserving human sign-off.',
         scopeNote:
-          'Qualification: Evidence is based on automated code-node and end-to-end verification checks; no unverified enterprise adoption metric is claimed.',
+          'Qualification: Evidence reflects automated code-node and end-to-end verification checks; no unverified enterprise adoption metric is claimed.',
         evidenceItems: [
           'Blocked ungrounded one-shot generation whenever supporting context was incomplete.',
-          'Kept final tone, commercial intent and approval under human operator control.',
+          'Kept final tone, commercial intent, and approval under human operator control.',
         ],
       },
     },
   },
   {
-    id: 'crm-ops-suite',
-    slug: 'crm-and-internal-operations-suite',
+    id: 'opscore-crm',
+    slug: 'opscore-crm',
     index: '04',
-    diagramId: 'crm-ops',
-    title: 'CRM & Internal Operations Suite',
-    category: 'Business Process Automation',
-    statusLabel: 'Independently built workflows · Helpdesk prototype tested',
-    role: 'Independently analysed, designed, built, implemented & tested',
-    metaTitle: 'CRM & Internal Operations Suite — Systems Case Study · Ahmed Yasin Ramzan',
+    diagramId: 'opscore-crm',
+    title: 'OpsCore CRM',
+    category: 'CRM & Internal Operations Automation',
+    proofBadge: 'Live CRM · Tested Helpdesk',
+    role: 'Independently analysed, designed, built & tested',
+    metaTitle: 'OpsCore CRM — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
-      'Independently engineered lead routing, GoHighLevel webhook deduplication, reminder workflows, and a tested Frappe Helpdesk prototype.',
-    problemSummary:
-      'Disconnected lead sources, duplicate CRM records, inconsistent reminders and fragmented internal reporting created avoidable operational work.',
-    oneLineSolution:
-      'Independently engineered lead-routing, CRM deduplication and reminder workflows, alongside a completed and tested Frappe Helpdesk prototype.',
-    technologies: ['n8n', 'GoHighLevel', 'Frappe Helpdesk & Insights', 'Zillow / Outscraper', 'Webhooks'],
-    previewMetric: 'Completed CRM workflows · Tested Helpdesk prototype',
-    proofFigure: '0 dupes',
-    proofCaption: 'idempotent GHL hooks · tested Helpdesk prototype',
-    proofMode: 'specs',
+      'GoHighLevel webhook orchestration, Outscraper prospecting, rental meeting/showing reminders, and a tested Frappe Helpdesk prototype.',
+    whatsAutomated:
+      'Lead intake, duplicate prevention, rental meeting/showing reminders, and internal support ticketing.',
+    theReason:
+      'Disconnected CRM and support tools caused duplicate leads, missed follow-ups, and zero operational visibility.',
+    implementation:
+      'GoHighLevel webhook orchestration, Outscraper prospecting, and a tested Frappe Helpdesk & Insights ticketing prototype.',
+    technologies: ['n8n', 'GoHighLevel', 'Frappe Helpdesk & Insights', 'Outscraper', 'Webhooks'],
     narrative: {
       introduction:
-        'The CRM & Internal Operations Suite combines independently built lead-handling, GoHighLevel middleware and reminder workflows with a completed, tested Frappe Helpdesk ticketing and reporting prototype.',
+        'OpsCore CRM combines independently built GoHighLevel webhook orchestration, Outscraper lead intake, and meeting/showing reminder flows with a completed, tested Frappe Helpdesk & Insights ticketing prototype.',
       businessContext:
-        'When lead sources, CRM stages, scheduling reminders and internal requests run in separate tools without shared rules, staff spend hours cleaning duplicates and chasing updates manually.',
+        'When lead sources, CRM stages, scheduling reminders, and internal tickets live in disconnected tools, staff lose hours reconciling duplicates and chasing status updates.',
       problem:
-        'Unchecked webhooks created duplicate GoHighLevel leads, Zillow rental and Outscraper leads required manual entry, meeting versus showing reminders were inconsistent, and leadership lacked structured daily operational summaries.',
+        'Unchecked webhooks created duplicate GoHighLevel leads, rental/prospecting leads needed manual entry, meeting vs. showing reminders were inconsistent, and leadership lacked daily reporting.',
       analysisAndApproach:
-        'I independently audited the daily administrative bottlenecks and drew a clear scope boundary: normalize leads, block duplicates, automate reminders and structure reporting in the background, while keeping client conversations and negotiations 100% human-led.',
+        'I audited daily administrative drag and set a strict boundary: automate intake, deduplication, reminders, and reporting in the background while keeping client conversations 100% human-led.',
       architectureSummary:
-        'An n8n middleware layer connecting Zillow rental and Outscraper lead pipelines into deduplicated GoHighLevel webhooks and branched meeting/showing reminders, paired with a tested Frappe Helpdesk & Insights ticketing and daily reporting prototype.',
+        'An n8n middleware layer connecting Outscraper and rental lead intake into deduplicated GoHighLevel webhooks and branched meeting/showing reminders, paired with a tested Frappe Helpdesk & Insights prototype.',
       architectureHighlights: [
-        'Integrates Zillow rental lead collection and Outscraper prospecting into GoHighLevel via n8n middleware.',
+        'Connects Outscraper prospecting and rental lead intake into GoHighLevel via n8n middleware.',
         'Enforces deterministic webhook deduplication before contacts enter CRM stages.',
         'Branches automated reminders separately for client meetings versus property showings.',
-        'Configures Frappe Helpdesk & Insights for internal ticketing and daily management digests (completed, tested prototype).',
+        'Configures Frappe Helpdesk & Insights for internal ticketing and daily digests (completed, tested prototype).',
       ],
       engineeringImplementation: [
-        'Implemented idempotent webhook checks in n8n middleware so repeated lead events do not create duplicate GoHighLevel records or duplicate reminders.',
-        'Mapped separate calendar and notification triggers for meeting reminders versus showing reminders.',
-        'Built and tested ticket intake, assignment and daily digest reporting inside the Frappe Helpdesk & Insights prototype.',
+        'Implemented idempotent webhook checks in n8n middleware to block duplicate GoHighLevel records and double-fired reminders.',
+        'Mapped distinct calendar and notification triggers for meeting vs. showing reminders.',
+        'Built and tested ticket intake, routing, and daily management digest flows inside the Frappe Helpdesk prototype.',
       ],
       technicalDecisions: [
         {
-          decision: 'Deduplicate at the webhook middleware layer rather than via periodic CRM cleanup',
+          decision: 'Deduplicate at the webhook middleware layer rather than periodic CRM cleanup',
           rationale:
-            'Stopping duplicates before insertion prevents downstream reminder workflows from firing twice on the same contact.',
+            'Stopping duplicates before insertion prevents downstream reminder workflows from firing twice.',
         },
         {
           decision: 'Keep client outreach and negotiations outside automation',
@@ -549,22 +524,22 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       ],
       validationAndTesting: {
         summary:
-          'Tested webhook duplicate-event protection, GoHighLevel lead routing, meeting vs. showing reminder branching, and end-to-end ticketing/digest flows in the Frappe Helpdesk prototype.',
+          'Tested webhook duplicate-event protection, GoHighLevel lead routing, reminder branching, and end-to-end ticketing/digest flows in the Frappe Helpdesk prototype.',
         checks: [
-          { label: 'CRM & Lead Workflows', value: 'Completed & tested', qualification: 'Zillow/Outscraper + GHL deduplication & reminders' },
-          { label: 'Frappe Helpdesk', value: 'Completed & tested prototype', qualification: 'Not a live production deployment' },
+          { label: 'CRM & Lead Workflows', value: 'Completed & tested', qualification: 'GHL deduplication, Outscraper & reminders' },
+          { label: 'Frappe Helpdesk', value: 'Completed & tested prototype', qualification: 'Not claimed as live production rollout' },
           { label: 'Ownership', value: 'Independent end-to-end' },
         ],
       },
       resultsAndEvidence: {
         summary:
-          'Delivered completed, tested workflows for lead integration, webhook deduplication and reminder routing, alongside a verified Frappe Helpdesk ticketing and daily reporting prototype.',
+          'Delivered completed, tested workflows for lead integration, webhook deduplication, and reminder routing alongside a verified Frappe Helpdesk & Insights prototype.',
         scopeNote:
-          'Status distinction: The CRM lead-routing, deduplication and reminder workflows were completed and tested implementations; the Frappe Helpdesk & Insights system was a completed and tested prototype, not a fully deployed production rollout.',
+          'Status distinction: The GoHighLevel CRM, deduplication, and reminder workflows were completed implementations; Frappe Helpdesk & Insights was a completed and tested prototype.',
         evidenceItems: [
           'Confirmed idempotent GoHighLevel webhook handling under duplicate lead payloads.',
           'Confirmed distinct routing behavior for meeting reminders versus showing reminders.',
-          'Verified ticket lifecycle and daily management digest generation in the Frappe Helpdesk prototype.',
+          'Verified ticket lifecycle and daily digest generation in the Frappe Helpdesk prototype.',
         ],
       },
     },
@@ -572,9 +547,9 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
 ];
 
 export const CLOSING_CONTENT = {
-  eyebrow: '06 / What now',
-  headlineLead: 'Have a system worth',
-  headlineItalic: 'improving?',
-  subheadline: "Let's engineer something better.",
-  note: "Tell me what is slowing your operation down. Let's work out what should change.",
+  eyebrow: '06 / Start a conversation',
+  headlineLead: 'Have a bottleneck worth',
+  headlineItalic: 'fixing?',
+  subheadline: "Let's engineer something reliable.",
+  note: "Tell me what is slowing your operation down. I'll give you a direct read on what to simplify, automate, or leave alone.",
 } as const;

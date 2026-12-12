@@ -6,11 +6,9 @@ interface EmberLightStreamCanvasProps {
 }
 
 /**
- * 60fps GPU-friendly continuous diagonal light stream behind Liquid Glass surfaces.
- *
- * Uses layered translucent strokes & radial blooms (ZERO per-frame `ctx.filter` blur),
- * preventing Chromium Canvas 2D software readback stalls while keeping rich warm-ember
- * and cool-slate refraction behind every Liquid Glass card.
+ * 60fps Relay-inspired sweeping 3D ribbon of fine glowing orange (#F95A1F),
+ * warm amber (#FF8A3D), and white-hot (#FFF1E6) light filaments curving diagonally
+ * behind Liquid Glass surfaces — zero per-frame ctx.filter blur for locked 60fps.
  */
 export function EmberLightStreamCanvas({
   scrollProgress,
@@ -31,12 +29,22 @@ export function EmberLightStreamCanvas({
     let lastTime = performance.now();
     let elapsed = 0;
 
-    const sparks = Array.from({ length: 24 }, (_, i) => ({
-      t: (i / 24) % 1,
-      offset: ((i * 41) % 90) - 45,
-      size: 1.1 + (i % 3) * 0.55,
-      speed: 0.013 + (i % 4) * 0.004,
-      warm: i % 4 !== 0,
+    // Fine luminous filament strands forming a sweeping braided ribbon
+    const strands = [
+      { offset: -24, amp: 58, freq: 2.8, phase: 0.0, width: 1.5, color: 'rgba(249, 90, 31, 0.42)' },
+      { offset: -12, amp: 66, freq: 3.1, phase: 0.25, width: 1.8, color: 'rgba(255, 138, 61, 0.50)' },
+      { offset: 0, amp: 62, freq: 2.9, phase: 0.45, width: 2.2, color: 'rgba(255, 241, 230, 0.56)' },
+      { offset: 11, amp: 70, freq: 3.0, phase: 0.65, width: 1.6, color: 'rgba(255, 138, 61, 0.46)' },
+      { offset: 22, amp: 54, freq: 2.7, phase: 0.9, width: 1.2, color: 'rgba(249, 90, 31, 0.34)' },
+      { offset: 34, amp: 78, freq: 2.5, phase: 1.3, width: 1.0, color: 'rgba(255, 180, 130, 0.22)' },
+    ];
+
+    const sparks = Array.from({ length: 26 }, (_, i) => ({
+      t: (i / 26) % 1,
+      spread: ((i * 47) % 86) - 43,
+      size: 1.0 + (i % 3) * 0.55,
+      speed: 0.014 + (i % 4) * 0.004,
+      hot: i % 3 === 0,
     }));
 
     const resize = () => {
@@ -49,45 +57,32 @@ export function EmberLightStreamCanvas({
       canvas.style.height = `${height}px`;
     };
 
-    const traceRibbonPath = (
+    const traceRibbon = (
       progress: number,
       time: number,
-      phaseOffset: number,
-      amplitude: number
+      offset: number,
+      amp: number,
+      freq: number,
+      phase: number
     ) => {
       ctx.beginPath();
-      const steps = 36;
-      const scrollDrift = progress * Math.PI * 2.0;
+      const steps = 40;
+      const scrollPhase = progress * Math.PI * 1.9;
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
-        const x =
-          width * (1.12 - u * 1.24) +
-          Math.sin(u * 3.2 + time * 0.38 + phaseOffset + scrollDrift * 0.55) *
-            amplitude;
-        const y =
-          height * (-0.08 + u * 1.16) +
-          Math.cos(u * 2.6 - time * 0.28 + phaseOffset + scrollDrift * 0.42) *
-            (amplitude * 0.62);
+        // S-curve sweep: upper-right behind hero glass window -> center bend -> lower-right/left
+        const baseX =
+          width * (0.96 - u * 0.78) +
+          Math.sin(u * Math.PI * 1.35) * (width * 0.16);
+        const baseY = height * (-0.06 + u * 1.14);
 
+        const waveX = Math.sin(u * freq + time * 0.42 + phase + scrollPhase * 0.55) * amp;
+        const waveY = Math.cos(u * (freq * 0.8) - time * 0.32 + phase + scrollPhase * 0.4) * (amp * 0.5);
+
+        const x = baseX + waveX + offset;
+        const y = baseY + waveY + offset * 0.45;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
-      }
-    };
-
-    const drawLayeredRibbon = (
-      progress: number,
-      time: number,
-      phaseOffset: number,
-      amplitude: number,
-      layers: Array<{ width: number; color: string }>
-    ) => {
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      traceRibbonPath(progress, time, phaseOffset, amplitude);
-      for (const layer of layers) {
-        ctx.lineWidth = layer.width;
-        ctx.strokeStyle = layer.color;
-        ctx.stroke();
       }
     };
 
@@ -98,71 +93,64 @@ export function EmberLightStreamCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      // Soft atmospheric blooms (pure radial gradients — zero blur cost)
-      const bloomX = width * (0.74 - progress * 0.36);
-      const bloomY = height * (0.26 + Math.sin(progress * Math.PI) * 0.38);
-      const emberGlow = ctx.createRadialGradient(
-        bloomX,
-        bloomY,
+      // Luminous focal bloom behind the hero workflow window (shifts smoothly on scroll)
+      const glowX = width * (0.58 - progress * 0.18);
+      const glowY = height * (0.44 + Math.sin(progress * Math.PI) * 0.22);
+
+      const coreBloom = ctx.createRadialGradient(
+        glowX,
+        glowY,
         0,
-        bloomX,
-        bloomY,
-        Math.max(width, height) * 0.5
+        glowX,
+        glowY,
+        Math.max(width, height) * 0.46
       );
-      emberGlow.addColorStop(0, 'rgba(232, 93, 42, 0.16)');
-      emberGlow.addColorStop(0.38, 'rgba(201, 122, 66, 0.065)');
-      emberGlow.addColorStop(1, 'rgba(7, 8, 10, 0)');
-      ctx.fillStyle = emberGlow;
+      coreBloom.addColorStop(0, 'rgba(255, 241, 230, 0.10)');
+      coreBloom.addColorStop(0.24, 'rgba(249, 90, 31, 0.18)');
+      coreBloom.addColorStop(0.55, 'rgba(255, 138, 61, 0.06)');
+      coreBloom.addColorStop(1, 'rgba(8, 9, 11, 0)');
+      ctx.fillStyle = coreBloom;
       ctx.fillRect(0, 0, width, height);
 
-      const slateX = width * (0.18 + progress * 0.46);
-      const slateY = height * 0.74;
-      const slateGlow = ctx.createRadialGradient(
-        slateX,
-        slateY,
-        0,
-        slateX,
-        slateY,
-        Math.max(width, height) * 0.42
-      );
-      slateGlow.addColorStop(0, 'rgba(79, 109, 138, 0.13)');
-      slateGlow.addColorStop(0.5, 'rgba(79, 109, 138, 0.035)');
-      slateGlow.addColorStop(1, 'rgba(7, 8, 10, 0)');
-      ctx.fillStyle = slateGlow;
-      ctx.fillRect(0, 0, width, height);
+      // Volumetric multi-pass aura under the braided filaments (no ctx.filter blur)
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      traceRibbon(progress, elapsed, 0, 62, 2.9, 0.45);
+      const auraPasses = [
+        { w: 140, c: 'rgba(249, 90, 31, 0.032)' },
+        { w: 72, c: 'rgba(249, 90, 31, 0.062)' },
+        { w: 30, c: 'rgba(255, 138, 61, 0.095)' },
+        { w: 10, c: 'rgba(255, 241, 230, 0.11)' },
+      ];
+      for (const pass of auraPasses) {
+        ctx.lineWidth = pass.w;
+        ctx.strokeStyle = pass.c;
+        ctx.stroke();
+      }
 
-      // Primary Signal Ember soft volumetric ribbon (multi-pass alpha stack)
-      drawLayeredRibbon(progress, elapsed, 0, 68, [
-        { width: 120, color: 'rgba(232, 93, 42, 0.025)' },
-        { width: 64, color: 'rgba(232, 93, 42, 0.048)' },
-        { width: 26, color: 'rgba(255, 118, 66, 0.075)' },
-        { width: 2.2, color: 'rgba(255, 138, 92, 0.38)' },
-      ]);
+      // Fine luminous braided filaments
+      for (const s of strands) {
+        traceRibbon(progress, elapsed, s.offset, s.amp, s.freq, s.phase);
+        ctx.lineWidth = s.width;
+        ctx.strokeStyle = s.color;
+        ctx.stroke();
+      }
 
-      // Secondary Slate-Steel counter ribbon
-      drawLayeredRibbon(progress, elapsed, 1.85, 86, [
-        { width: 96, color: 'rgba(79, 109, 138, 0.022)' },
-        { width: 42, color: 'rgba(110, 148, 184, 0.045)' },
-        { width: 1.4, color: 'rgba(160, 195, 226, 0.22)' },
-      ]);
-
-      // Drifting ambient signal sparks
-      for (const s of sparks) {
-        const u = (s.t + elapsed * s.speed + progress * 0.22) % 1;
-        const x =
-          width * (1.08 - u * 1.16) +
-          Math.sin(u * 3.2 + elapsed * 0.38 + progress * 1.1) * 62 +
-          s.offset;
-        const y =
-          height * (-0.04 + u * 1.08) +
-          Math.cos(u * 2.6 - elapsed * 0.28 + progress) * 42 +
-          s.offset * 0.55;
-        const alpha = Math.sin(u * Math.PI) * 0.52;
-        ctx.fillStyle = s.warm
-          ? `rgba(255, 128, 82, ${alpha.toFixed(3)})`
-          : `rgba(180, 208, 232, ${(alpha * 0.65).toFixed(3)})`;
+      // Drifting white-hot & amber light particles along the stream
+      for (const sp of sparks) {
+        const u = (sp.t + elapsed * sp.speed + progress * 0.25) % 1;
+        const baseX =
+          width * (0.96 - u * 0.78) +
+          Math.sin(u * Math.PI * 1.35) * (width * 0.16);
+        const baseY = height * (-0.06 + u * 1.14);
+        const x = baseX + Math.sin(u * 2.9 + elapsed * 0.42 + progress) * 58 + sp.spread;
+        const y = baseY + Math.cos(u * 2.3 - elapsed * 0.32 + progress) * 34 + sp.spread * 0.5;
+        const alpha = Math.sin(u * Math.PI) * 0.65;
+        ctx.fillStyle = sp.hot
+          ? `rgba(255, 241, 230, ${alpha.toFixed(3)})`
+          : `rgba(255, 138, 61, ${(alpha * 0.85).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(x, y, s.size, 0, Math.PI * 2);
+        ctx.arc(x, y, sp.size, 0, Math.PI * 2);
         ctx.fill();
       }
     };

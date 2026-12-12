@@ -23,7 +23,7 @@ interface DiagramSpec {
 }
 
 const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
-  'comps-scout': {
+  'comps-engine': {
     caption:
       '37-Node Underwriting Pipeline · Statistical Guardrails + Mandatory Human Approval',
     previewBadge: 'Wait + Human Approval',
@@ -82,7 +82,7 @@ const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
     loopFromIndex: 2,
     loopToIndex: 2,
   },
-  'cre-data-platform': {
+  'dealflow-harvester': {
     caption:
       '37-Node Async Data Platform · Polling Webhooks + Detail Enrichment + USPS Dedup',
     previewBadge: 'Async Polling + USPS Dedup',
@@ -141,7 +141,7 @@ const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
     loopFromIndex: 2,
     loopToIndex: 0,
   },
-  'policy-first-ai': {
+  'policygate-ai': {
     caption:
       '13-Node n8n RAG Pipeline · Mandatory Policy Lookup + needs_info Clarification Gate',
     previewBadge: 'needs_info Gate Active',
@@ -200,7 +200,7 @@ const DIAGRAM_SPECS: Record<DiagramId, DiagramSpec> = {
     loopFromIndex: 2,
     loopToIndex: 1,
   },
-  'crm-ops': {
+  'opscore-crm': {
     caption:
       'Operational Automation Layer · GHL Deduplication + Reminders + Tested Frappe Helpdesk Prototype',
     previewBadge: 'Deduplicated Hooks + Human Sales',

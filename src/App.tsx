@@ -220,7 +220,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#07080A] text-[#F5F3EE]">
+    <div className="relative min-h-screen overflow-x-clip bg-[#08090B] text-[#F5F3EE]">
       <LiquidGlassFilters />
 
       <WorkflowPreloader />

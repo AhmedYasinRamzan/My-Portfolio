@@ -227,8 +227,8 @@ export function ProjectCaseStudyView({
                 <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tracking-[0.1em] text-[#B4BAC6] uppercase">
                   <span>{project.category}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="rounded-full border border-[#E85D2A]/45 bg-[#E85D2A]/12 px-3 py-0.5 text-[#FF8C5A]">
-                    {project.statusLabel}
+                  <span className="rounded-full border border-[#F95A1F]/45 bg-[#F95A1F]/12 px-3 py-0.5 text-[#FF8A3D]">
+                    {project.proofBadge}
                   </span>
                 </div>
 
@@ -382,7 +382,7 @@ export function ProjectCaseStudyView({
                     {project.narrative.validationAndTesting.checks.map((metric) => (
                       <div
                         key={metric.label}
-                        className="rounded-2xl border border-white/12 bg-[#0D0F13]/85 p-4"
+                        className="liquid-glass rounded-2xl p-4"
                       >
                         <p className="font-mono text-[10px] tracking-[0.1em] text-[#949AA6] uppercase">
                           {metric.label}
@@ -390,8 +390,11 @@ export function ProjectCaseStudyView({
                         <p className="mt-2 text-base font-semibold text-[#F5F3EE] tabular-nums-strict">
                           {metric.value}
                         </p>
+                        <div className="beam-track mt-3">
+                          <div className="beam-fill w-full" />
+                        </div>
                         {metric.qualification && (
-                          <p className="mt-1 font-mono text-[10px] text-[#FF8C5A]">
+                          <p className="mt-2 font-mono text-[10px] text-[#FF8A3D]">
                             {metric.qualification}
                           </p>
                         )}

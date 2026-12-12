@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { AnimatedWorkflowGraph, WORKFLOW_GRAPH_NODES } from './AnimatedWorkflowGraph';
 
-const SESSION_KEY = 'ayr_workflow_preloader_seen_v4';
-const DURATION_MS = 1350;
+const SESSION_KEY = 'ayr_liquid_preloader_v5';
+const DURATION_MS = 1200;
+const NODE_THRESHOLDS = [0.05, 0.35, 0.68, 0.96];
 
 export function WorkflowPreloader() {
   const prefersReduced = useReducedMotion();
@@ -45,7 +45,6 @@ export function WorkflowPreloader() {
 
     const tick = (now: number) => {
       const linear = Math.min(1, (now - startTime) / DURATION_MS);
-      // Smooth easeInOutCubic curve for fluid mechanical progression
       const eased =
         linear < 0.5
           ? 4 * linear * linear * linear
@@ -56,7 +55,7 @@ export function WorkflowPreloader() {
       if (linear < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        closeTimer = window.setTimeout(() => dismiss(), 240);
+        closeTimer = window.setTimeout(() => dismiss(), 160);
       }
     };
 
@@ -76,68 +75,89 @@ export function WorkflowPreloader() {
 
   if (shouldBypass) return null;
 
-  const activeNode =
-    [...WORKFLOW_GRAPH_NODES]
-      .reverse()
-      .find((n) => progress >= n.stageThreshold) ?? WORKFLOW_GRAPH_NODES[0];
   const pct = Math.min(100, Math.round(progress * 100));
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          key="workflow-preloader-fluid"
+          key="compact-beam-preloader"
           role="status"
           aria-live="polite"
           aria-busy={pct < 100}
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -18, scale: 0.985 }}
-          transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
-          className="blueprint-grid-dark fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#07080A] px-4 py-8 text-[#F5F3EE] sm:px-8"
+          exit={{ opacity: 0, scale: 1.08, filter: 'blur(10px)' }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#08090B] px-4"
         >
+          {/* Ambient ember glow that blooms as beam completes */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
             style={{
+              opacity: 0.35 + progress * 0.65,
               background:
-                'radial-gradient(ellipse 65% 45% at 50% 50%, rgba(232, 93, 42, 0.14), transparent 72%)',
+                'radial-gradient(ellipse 46% 32% at 50% 50%, rgba(249, 90, 31, 0.18), transparent 72%)',
             }}
           />
 
-          <div className="relative z-10 w-full max-w-[980px]">
-            <div className="mb-5 flex items-center justify-between gap-4 px-1">
-              <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.12em] text-[#D4D1C8] uppercase tabular-nums-strict">
-                <span
-                  className="inline-block h-2 w-2 rounded-full bg-[#E85D2A]"
-                  aria-hidden="true"
-                />
-                <span>
-                  {activeNode.code} / {activeNode.label}
-                </span>
-                <span className="text-[#949AA6]">· {pct}%</span>
-              </div>
+          {/* Compact Liquid-Glass Capsule (~300px x ~72px) */}
+          <div className="liquid-glass-strong relative z-10 flex h-[74px] w-full max-w-[304px] flex-col justify-between rounded-full px-6 py-3.5">
+            <span className="liquid-glass-rim" aria-hidden="true" />
 
-              <button
-                type="button"
-                onClick={dismiss}
-                aria-label="Skip workflow intro animation"
-                className="liquid-glass-pill inline-flex min-h-[40px] items-center px-4 font-mono text-[10.5px] tracking-[0.12em] text-[#D4D1C8] uppercase transition-colors hover:text-[#F5F3EE] cursor-pointer"
-              >
-                Skip
-              </button>
-            </div>
-
-            <div className="liquid-glass-strong rounded-[28px] p-4 sm:p-8">
-              <AnimatedWorkflowGraph mode="preloader" progress={progress} />
-            </div>
-
-            <div className="mt-5 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+            {/* 4 Minimal Nodes Connected by a Hairline Light-Beam Rail */}
+            <div className="relative flex items-center justify-between pt-0.5">
+              {/* Hairline base rail */}
               <div
-                style={{ transform: `scaleX(${progress})` }}
-                className="h-full w-full origin-left bg-gradient-to-r from-[#E85D2A] to-[#FF8C5A] will-change-transform"
+                aria-hidden="true"
+                className="absolute inset-x-1.5 top-1/2 h-px -translate-y-1/2 bg-white/12"
               />
+              {/* Glowing orange-to-white continuous beam shooting across nodes */}
+              <div
+                aria-hidden="true"
+                style={{ transform: `scaleX(${progress})` }}
+                className="absolute inset-x-1.5 top-1/2 h-[2px] -translate-y-1/2 origin-left bg-gradient-to-r from-[#F95A1F] via-[#FF8A3D] to-[#FFF1E6] shadow-[0_0_12px_rgba(249,90,31,0.85)] will-change-transform"
+              />
+
+              {NODE_THRESHOLDS.map((thresh, idx) => {
+                const lit = progress >= thresh;
+                return (
+                  <span
+                    key={idx}
+                    aria-hidden="true"
+                    className={`relative z-10 h-2.5 w-2.5 rounded-full transition-all duration-150 ${
+                      lit
+                        ? 'scale-110 bg-[#FFF1E6] shadow-[0_0_10px_2px_#FF8A3D,0_0_18px_4px_rgba(249,90,31,0.75)]'
+                        : 'border border-white/25 bg-[#0E1015]'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Precision Beam Bar + Monospace Percentage */}
+            <div className="flex items-center gap-3">
+              <div className="beam-track flex-1">
+                <div
+                  style={{ width: `${Math.max(4, pct)}%` }}
+                  className="beam-fill"
+                />
+              </div>
+              <span className="w-9 text-right font-mono text-[10px] font-medium text-[#D6D3CB] tabular-nums-strict">
+                {pct}%
+              </span>
             </div>
           </div>
+
+          {/* Subtle Skip Trigger Below Capsule */}
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label="Skip intro animation"
+            className="tactile-btn relative z-10 mt-4 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] text-[#949AA6] uppercase hover:text-[#F5F3EE] cursor-pointer"
+          >
+            Skip
+          </button>
         </motion.div>
       )}
     </AnimatePresence>
