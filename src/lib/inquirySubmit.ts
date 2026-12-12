@@ -1,4 +1,4 @@
-import { PROFILE } from '../data/portfolioData';
+import { PROFILE } from '../data/portfolioContent';
 
 export interface InquiryPayload {
   name: string;
@@ -40,10 +40,10 @@ export function sanitizeInquiryPayload(payload: InquiryPayload): InquiryPayload 
 export function validateInquiryPayload(payload: InquiryPayload): string | null {
   const clean = sanitizeInquiryPayload(payload);
   if (!clean.bottleneck) {
-    return 'Please select at least one focus area or describe your workflow first.';
+    return 'Please describe the process, system, or bottleneck you want to improve.';
   }
   if (!clean.name || !clean.email) {
-    return 'Please enter your name and work email so I can send your audit.';
+    return 'Please enter your name and work email so I can reply.';
   }
   if (!EMAIL_PATTERN.test(clean.email)) {
     return 'Please enter a valid work email address.';
