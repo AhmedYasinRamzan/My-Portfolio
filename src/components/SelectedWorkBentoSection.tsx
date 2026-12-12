@@ -13,6 +13,82 @@ interface SelectedWorkBentoSectionProps {
   ) => void;
 }
 
+function TruthfulProofWidget({ project }: { project: FlagshipProject }) {
+  if (project.proofMode === 'error-drop') {
+    return (
+      <div className="mt-4 rounded-2xl border border-white/10 bg-[#07080A]/70 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-xl font-semibold tracking-[-0.02em] text-[#F5F3EE] tabular-nums-strict sm:text-2xl">
+            {project.proofFigure}
+          </span>
+          <span className="font-mono text-[10px] text-[#949AA6]">
+            {project.proofCaption}
+          </span>
+        </div>
+        {/* Truthful proportional before/after error comparison */}
+        <div className="mt-3 space-y-2 font-mono text-[10px]">
+          <div className="flex items-center gap-3">
+            <span className="w-20 shrink-0 text-[#949AA6]">Baseline</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/8">
+              <div className="h-full w-[62%] rounded-full bg-white/30" />
+            </div>
+            <span className="w-10 text-right text-[#949AA6] tabular-nums-strict">
+              12.3%
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="w-20 shrink-0 text-[#FF8C5A]">Comps Scout</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/8">
+              <div className="h-full w-[28%] rounded-full bg-[#E85D2A]" />
+            </div>
+            <span className="w-10 text-right font-semibold text-[#F5F3EE] tabular-nums-strict">
+              5.6%
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.proofMode === 'checks') {
+    return (
+      <div className="mt-4 rounded-2xl border border-white/10 bg-[#07080A]/70 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-xl font-semibold tracking-[-0.02em] text-[#F5F3EE] tabular-nums-strict sm:text-2xl">
+            {project.proofFigure}
+          </span>
+          <span className="font-mono text-[10px] text-[#949AA6]">
+            {project.proofCaption}
+          </span>
+        </div>
+        {/* 18-segment verification tick strip representing 18/18 passing checks */}
+        <div
+          aria-hidden="true"
+          className="mt-3 grid grid-cols-18 gap-1"
+        >
+          {Array.from({ length: 18 }).map((_, idx) => (
+            <span
+              key={idx}
+              className="h-2 rounded-[2px] bg-[#E85D2A]"
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-white/10 bg-[#07080A]/70 px-4 py-3.5">
+      <span className="text-xl font-semibold tracking-[-0.02em] text-[#F5F3EE] tabular-nums-strict sm:text-2xl">
+        {project.proofFigure}
+      </span>
+      <span className="font-mono text-[10.5px] text-[#D4D1C8]">
+        {project.proofCaption}
+      </span>
+    </div>
+  );
+}
+
 export function SelectedWorkBentoSection({
   onOpenProject,
 }: SelectedWorkBentoSectionProps) {
@@ -20,135 +96,111 @@ export function SelectedWorkBentoSection({
     <section
       id="work"
       data-section-id="work"
-      className="relative z-20 px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-36"
+      className="relative z-20 px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32"
     >
       <div className="mx-auto max-w-[1240px]">
-        <div className="grid grid-cols-1 gap-6 pb-12 lg:grid-cols-12 lg:items-end">
+        <div className="grid grid-cols-1 gap-6 pb-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[10.5px] tracking-[0.1em] text-[#949AA6] uppercase">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/[0.05] px-3 py-1 font-mono text-[10.5px] tracking-[0.1em] text-[#D4D1C8] uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A]" aria-hidden="true" />
-              04 / Selected Work
+              03 / Selected Work
             </span>
             <h2 className="mt-4 text-3xl leading-[1.06] font-semibold tracking-[-0.03em] text-[#F5F3EE] sm:text-4xl lg:text-5xl">
-              Systems we did{' '}
+              Systems built on{' '}
               <span className="font-editorial-italic text-[1.08em] text-[#FF6A33]">
-                not
+                evidence,
               </span>{' '}
-              have to guess about.
+              not demos.
             </h2>
           </div>
 
-          <p className="text-base leading-[1.7] text-[#949AA6] lg:col-span-5">
-            Four flagship builds spanning property underwriting, commercial data
+          <p className="text-base leading-[1.7] text-[#B4BAC6] lg:col-span-5">
+            Four flagship builds across property underwriting, commercial data
             enrichment, policy-grounded AI, and internal operations. Open any card for
-            the full architecture and verified evidence.
+            the full architecture and test evidence.
           </p>
         </div>
 
-        {/* 4 Flagship Liquid Glass Project Spreads */}
-        <div className="space-y-6">
+        {/* 4 De-cluttered Flagship Liquid Glass Cards */}
+        <div className="space-y-5">
           {FLAGSHIP_PROJECTS.map((project) => (
             <LiquidGlassSurface
               key={project.id}
               variant="card"
               refract
               interactive
-              className="p-6 sm:p-8 lg:p-10"
+              className="p-6 sm:p-8"
             >
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-                {/* Left: Problem, Solution, Verified Proof Bar */}
+              <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-9">
+                {/* Left: Concise Problem, Solution, Truthful Proof */}
                 <div className="flex flex-col justify-between lg:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 font-mono text-[10.5px] tracking-[0.12em] uppercase">
+                      <div className="flex items-center gap-2 font-mono text-[10.5px] tracking-[0.12em] uppercase">
                         <span className="text-[#FF6A33] tabular-nums-strict">
                           P{project.index}
                         </span>
                         <span aria-hidden="true" className="text-white/25">
                           /
                         </span>
-                        <span className="text-[#949AA6]">{project.category}</span>
+                        <span className="text-[#B4BAC6]">{project.category}</span>
                       </div>
 
-                      <span className="rounded-full border border-[#E85D2A]/40 bg-[#E85D2A]/12 px-3 py-1 font-mono text-[10px] text-[#FF8C5A]">
+                      <span className="rounded-full border border-[#E85D2A]/45 bg-[#E85D2A]/14 px-3 py-1 font-mono text-[10px] text-[#FF8C5A]">
                         {project.statusLabel}
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-2xl leading-[1.15] font-semibold tracking-[-0.025em] text-[#F5F3EE] sm:text-3xl">
+                    <h3 className="mt-3.5 text-2xl leading-[1.15] font-semibold tracking-[-0.025em] text-[#F5F3EE] sm:text-[28px]">
                       {project.title}
                     </h3>
 
-                    {/* Relay-style bold evidence metric + ember progress bar */}
-                    <div className="mt-5 rounded-2xl border border-white/8 bg-[#07080A]/65 p-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-2xl font-semibold tracking-[-0.03em] text-[#F5F3EE] tabular-nums-strict sm:text-3xl">
-                          {project.proofFigure}
-                        </span>
-                        <span className="font-mono text-[10.5px] text-[#949AA6]">
-                          {project.proofCaption}
-                        </span>
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
-                      >
-                        <div
-                          style={{ width: `${project.proofFillPercent}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-[#E85D2A] to-[#FF8C5A]"
-                        />
-                      </div>
-                    </div>
+                    <TruthfulProofWidget project={project} />
 
-                    <div className="mt-5 space-y-3.5">
+                    <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                       <div>
                         <p className="font-mono text-[10px] tracking-[0.14em] text-[#949AA6] uppercase">
                           Problem
                         </p>
-                        <p className="mt-1 text-sm leading-[1.68] text-[#D4D1C8]">
+                        <p className="mt-1 text-sm leading-[1.65] text-[#D4D1C8]">
                           {project.problemSummary}
                         </p>
                       </div>
 
                       <div>
                         <p className="font-mono text-[10px] tracking-[0.14em] text-[#949AA6] uppercase">
-                          Engineered Solution
+                          Solution
                         </p>
-                        <p className="mt-1 text-sm leading-[1.68] text-[#F5F3EE]">
+                        <p className="mt-1 text-sm leading-[1.65] text-[#F5F3EE]">
                           {project.oneLineSolution}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-6 border-t border-white/10 pt-4">
-                    <p className="font-mono text-[10.5px] text-[#949AA6]">
-                      Role: <span className="text-[#D4D1C8]">{project.role}</span>
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {project.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-full border border-white/10 bg-[#07080A]/60 px-2.5 py-1 font-mono text-[10px] text-[#949AA6]"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-4">
+                    {project.technologies.slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border border-white/12 bg-[#07080A]/65 px-2.5 py-1 font-mono text-[10px] text-[#D4D1C8]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
-                {/* Right: Compact Schematic + Case Study Action */}
-                <div className="flex flex-col justify-between gap-6 border-t border-white/10 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+                {/* Right: Compact Schematic + Single Clear CTA */}
+                <div className="flex flex-col justify-between gap-5 border-t border-white/10 pt-5 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
                   <SystemDiagramSvg
                     diagramId={project.diagramId}
                     compactPreview
                     interactive={false}
                   />
 
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="font-mono text-[10.5px] text-[#949AA6]">
-                      {project.previewMetric}
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-[10px] text-[#949AA6]">
+                      {project.role}
                     </span>
 
                     <button

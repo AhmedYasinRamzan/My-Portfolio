@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { AnimatedWorkflowGraph } from './AnimatedWorkflowGraph';
+import { AnimatedWorkflowGraph, WORKFLOW_GRAPH_NODES } from './AnimatedWorkflowGraph';
 
-const SESSION_KEY = 'ayr_workflow_preloader_seen_v3';
-
-const STAGE_LABELS = [
-  '01 / WEBHOOK TRIGGERED',
-  '02 / PROCESSING DATA',
-  '03 / RUNNING AI ANALYSIS',
-  '04 / ROUTING INQUIRY',
-  '05 / SYNCING CRM & ALERTS',
-  '06 / SYSTEM READY',
-] as const;
+const SESSION_KEY = 'ayr_workflow_preloader_seen_v4';
+const DURATION_MS = 1350;
 
 export function WorkflowPreloader() {
   const prefersReduced = useReducedMotion();
@@ -29,14 +21,14 @@ export function WorkflowPreloader() {
     }
   });
 
-  const [stage, setStage] = useState(0);
+  const [progress, setProgress] = useState(0);
 
   const dismiss = useCallback(() => {
     setVisible(false);
     try {
       window.sessionStorage.setItem(SESSION_KEY, '1');
     } catch {
-      // ignore storage restriction
+      // ignore storage restrictions
     }
   }, []);
 
@@ -47,11 +39,28 @@ export function WorkflowPreloader() {
     }
     if (!visible) return;
 
-    const scheduleMs = [0, 230, 470, 740, 1020, 1340];
-    const timers: number[] = scheduleMs.map((delay, idx) =>
-      window.setTimeout(() => setStage(idx), delay)
-    );
-    timers.push(window.setTimeout(() => dismiss(), 1780));
+    let rafId = 0;
+    let closeTimer = 0;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const linear = Math.min(1, (now - startTime) / DURATION_MS);
+      // Smooth easeInOutCubic curve for fluid mechanical progression
+      const eased =
+        linear < 0.5
+          ? 4 * linear * linear * linear
+          : 1 - Math.pow(-2 * linear + 2, 3) / 2;
+
+      setProgress(eased);
+
+      if (linear < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        closeTimer = window.setTimeout(() => dismiss(), 240);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') dismiss();
@@ -59,29 +68,33 @@ export function WorkflowPreloader() {
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      timers.forEach((t) => window.clearTimeout(t));
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(closeTimer);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [visible, shouldBypass, dismiss]);
 
   if (shouldBypass) return null;
 
-  const isComplete = stage >= 5;
+  const activeNode =
+    [...WORKFLOW_GRAPH_NODES]
+      .reverse()
+      .find((n) => progress >= n.stageThreshold) ?? WORKFLOW_GRAPH_NODES[0];
+  const pct = Math.min(100, Math.round(progress * 100));
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          key="workflow-preloader"
+          key="workflow-preloader-fluid"
           role="status"
           aria-live="polite"
-          aria-busy={!isComplete}
+          aria-busy={pct < 100}
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, filter: 'blur(8px)', scale: 1.015 }}
-          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          exit={{ opacity: 0, y: -18, scale: 0.985 }}
+          transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
           className="blueprint-grid-dark fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#07080A] px-4 py-8 text-[#F5F3EE] sm:px-8"
         >
-          {/* Ambient radial ember glow behind the workflow graph */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -92,40 +105,36 @@ export function WorkflowPreloader() {
           />
 
           <div className="relative z-10 w-full max-w-[980px]">
-            {/* Top telemetry bar */}
-            <div className="mb-6 flex items-center justify-between gap-4 px-2">
-              <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] text-[#D4D1C8] uppercase tabular-nums-strict">
+            <div className="mb-5 flex items-center justify-between gap-4 px-1">
+              <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.12em] text-[#D4D1C8] uppercase tabular-nums-strict">
                 <span
-                  className={`inline-block h-2 w-2 rounded-full ${
-                    isComplete ? 'bg-[#F5F3EE]' : 'bg-[#E85D2A]'
-                  }`}
+                  className="inline-block h-2 w-2 rounded-full bg-[#E85D2A]"
                   aria-hidden="true"
                 />
-                <span>{STAGE_LABELS[stage] ?? STAGE_LABELS[0]}</span>
+                <span>
+                  {activeNode.code} / {activeNode.label}
+                </span>
+                <span className="text-[#949AA6]">· {pct}%</span>
               </div>
 
               <button
                 type="button"
                 onClick={dismiss}
                 aria-label="Skip workflow intro animation"
-                className="liquid-glass-pill px-3.5 py-1.5 font-mono text-[10px] tracking-[0.12em] text-[#D4D1C8] uppercase transition-colors hover:text-[#F5F3EE] cursor-pointer"
+                className="liquid-glass-pill inline-flex min-h-[40px] items-center px-4 font-mono text-[10.5px] tracking-[0.12em] text-[#D4D1C8] uppercase transition-colors hover:text-[#F5F3EE] cursor-pointer"
               >
                 Skip
               </button>
             </div>
 
-            {/* Liquid Glass frame holding the animated 7-node workflow */}
             <div className="liquid-glass-strong rounded-[28px] p-4 sm:p-8">
-              <AnimatedWorkflowGraph mode="preloader" activeStage={stage} />
+              <AnimatedWorkflowGraph mode="preloader" progress={progress} />
             </div>
 
-            {/* Subtle progress bar */}
-            <div className="mt-6 h-px w-full overflow-hidden bg-white/10">
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: (stage + 1) / 6 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full w-full origin-left bg-[#E85D2A]"
+            <div className="mt-5 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+              <div
+                style={{ transform: `scaleX(${progress})` }}
+                className="h-full w-full origin-left bg-gradient-to-r from-[#E85D2A] to-[#FF8C5A] will-change-transform"
               />
             </div>
           </div>

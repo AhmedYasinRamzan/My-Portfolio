@@ -188,12 +188,28 @@
   transform-origin: center;
 }
 
+/* Continuous GPU-only SVG signal flow along automated workflow connectors */
+@keyframes workflowSignalFlow {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.workflow-signal-dash {
+  stroke-dasharray: 10 22;
+  animation: workflowSignalFlow 1.45s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .ember-halo-pulse {
+  .ember-halo-pulse,
+  .workflow-signal-dash {
     animation: none !important;
   }
 

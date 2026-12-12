@@ -4,8 +4,8 @@ import { CapabilitiesBentoSection } from './components/CapabilitiesBentoSection'
 import { ClosingSplitSection } from './components/ClosingSplitSection';
 import { EmberLightStreamCanvas } from './components/EmberLightStreamCanvas';
 import { ExperienceTimelineSection } from './components/ExperienceTimelineSection';
+import { ExplodedWorkflowSection } from './components/ExplodedWorkflowSection';
 import { LiquidGlassFilters } from './components/LiquidGlassFilters';
-import { PerspectivePlateSection } from './components/PerspectivePlateSection';
 import { ProjectCaseStudyView } from './components/ProjectCaseStudyView';
 import { RelayHeroSection } from './components/RelayHeroSection';
 import { RelayNavbar } from './components/RelayNavbar';
@@ -23,8 +23,8 @@ import {
 const SECTION_ORDER: SectionId[] = [
   'introduction',
   'perspective',
-  'capabilities',
   'work',
+  'capabilities',
   'experience',
   'contact',
 ];
@@ -37,7 +37,6 @@ function parseProjectSlugFromHash(hash: string): FlagshipProject | null {
 }
 
 export default function App() {
-  // Single shared scroll-progress source for ambient light stream & navbar progress
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 160,
@@ -76,7 +75,7 @@ export default function App() {
     };
   }, []);
 
-  // Track active section cleanly with a single scroll/resize listener
+  // Single clean active-section tracker (no simultaneous dual-pill overlap)
   useEffect(() => {
     const updateActive = () => {
       if (openProject) return;
@@ -108,7 +107,6 @@ export default function App() {
     };
   }, [openProject]);
 
-  // Keep document title & meta description synced with active case study
   useEffect(() => {
     document.title = openProject
       ? openProject.metaTitle
@@ -140,7 +138,6 @@ export default function App() {
     });
   }, []);
 
-  // Browser Back / Forward support for #project/<slug>
   useEffect(() => {
     const handlePopState = () => {
       const nextProject = parseProjectSlugFromHash(window.location.hash);
@@ -224,16 +221,12 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#07080A] text-[#F5F3EE]">
-      {/* Global SVG Optical Refraction Filter for Liquid Glass */}
       <LiquidGlassFilters />
 
-      {/* Animated 7-Node Workflow Preloader (from uploaded diagram, once per session) */}
       <WorkflowPreloader />
 
-      {/* Continuous Scroll-Coupled Signal Ember + Slate Ambient Light Stream */}
       <EmberLightStreamCanvas scrollProgress={smoothProgress} />
 
-      {/* Floating Liquid Glass Pill Navigation */}
       <RelayNavbar
         scrollProgress={smoothProgress}
         activeSection={activeSection}
@@ -241,15 +234,15 @@ export default function App() {
       />
 
       <main>
-        <RelayHeroSection onNavigate={handleNavigate} />
+        <RelayHeroSection onNavigate={handleNavigate} onNotify={showToast} />
 
         <ToolsStripSection />
 
-        <PerspectivePlateSection />
-
-        <CapabilitiesBentoSection />
+        <ExplodedWorkflowSection />
 
         <SelectedWorkBentoSection onOpenProject={handleOpenProject} />
+
+        <CapabilitiesBentoSection />
 
         <ExperienceTimelineSection />
 
@@ -259,7 +252,6 @@ export default function App() {
         />
       </main>
 
-      {/* Full-Screen Level 2 Case Study Experience */}
       <ProjectCaseStudyView
         project={openProject}
         onClose={handleCloseProject}

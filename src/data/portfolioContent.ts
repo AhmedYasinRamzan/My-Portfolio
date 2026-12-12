@@ -74,7 +74,7 @@ export interface FlagshipProject {
   previewMetric: string;
   proofFigure: string;
   proofCaption: string;
-  proofFillPercent: number;
+  proofMode: 'error-drop' | 'checks' | 'specs';
   narrative: {
     introduction: string;
     businessContext: string;
@@ -121,9 +121,9 @@ export const PROFILE = {
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'perspective', index: '01', label: 'Perspective', href: '#perspective' },
-  { id: 'capabilities', index: '02', label: 'Capabilities', href: '#capabilities' },
-  { id: 'work', index: '03', label: 'Selected Work', href: '#work' },
+  { id: 'perspective', index: '01', label: 'How I Engineer', href: '#perspective' },
+  { id: 'work', index: '02', label: 'Selected Work', href: '#work' },
+  { id: 'capabilities', index: '03', label: 'Capabilities', href: '#capabilities' },
   { id: 'experience', index: '04', label: 'Experience', href: '#experience' },
 ];
 
@@ -279,9 +279,9 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'A 37-node underwriting pipeline that collects property data, applies statistical guardrails and requires analyst approval before release.',
     technologies: ['n8n', 'Google Sheets API', 'Realtor / Zillow / Redfin', 'NY State Tax Records'],
     previewMetric: '12.3% → 5.6% benchmark valuation error · 142 historical closed sales',
-    proofFigure: '5.6%',
-    proofCaption: 'benchmark error (down from 12.3% across 142 sales)',
-    proofFillPercent: 86,
+    proofFigure: '12.3% → 5.6%',
+    proofCaption: 'benchmark valuation error across 142 closed sales',
+    proofMode: 'error-drop',
     narrative: {
       introduction:
         'Comps Scout is a property valuation and underwriting workflow built to replace manual multi-portal spreadsheet research. It automates comparable-sales collection and statistical checks while holding every valuation for analyst approval.',
@@ -355,9 +355,9 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'A self-serve React and TypeScript portal backed by asynchronous n8n and Apify enrichment, full-page parsing and USPS address deduplication.',
     technologies: ['React', 'TypeScript', 'n8n', 'Apify', 'USPS Deduplication', 'Google Sheets'],
     previewMetric: 'Self-serve search · Async enrichment · Address deduplication',
-    proofFigure: '37',
-    proofCaption: 'async n8n nodes · React/TS portal · USPS dedup',
-    proofFillPercent: 92,
+    proofFigure: '37 nodes',
+    proofCaption: 'async n8n backend · React/TS portal · USPS dedup',
+    proofMode: 'specs',
     narrative: {
       introduction:
         'The Commercial Real Estate Data Platform is a self-serve search portal and asynchronous enrichment pipeline built for commercial deal sourcing. It recovers property details buried inside free-text descriptions and exports clean, deduplicated spreadsheets.',
@@ -433,9 +433,9 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'A document-backed RAG pipeline enforcing policy retrieval, clarification gates and structured JSON/XML validation.',
     technologies: ['n8n', 'RAG / Vector KB', 'JSON/XML Validation', 'ChatGPT · Gemini · Claude'],
     previewMetric: '13-node architecture · 9/9 code checks · 18/18 E2E checks',
-    proofFigure: '18/18',
+    proofFigure: '18 / 18',
     proofCaption: 'end-to-end checks passing · 9/9 code checks',
-    proofFillPercent: 100,
+    proofMode: 'checks',
     narrative: {
       introduction:
         'The Policy-First AI Assistant is a retrieval-backed workflow engineered for operational reliability. It grounds generation in internal documentation and stops to ask clarifying questions whenever required context is missing.',
@@ -512,7 +512,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     previewMetric: 'Completed CRM workflows · Tested Helpdesk prototype',
     proofFigure: '0 dupes',
     proofCaption: 'idempotent GHL hooks · tested Helpdesk prototype',
-    proofFillPercent: 80,
+    proofMode: 'specs',
     narrative: {
       introduction:
         'The CRM & Internal Operations Suite combines independently built lead-handling, GoHighLevel middleware and reminder workflows with a completed, tested Frappe Helpdesk ticketing and reporting prototype.',

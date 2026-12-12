@@ -102,7 +102,7 @@ export function LiquidGlassSurface({
         >
           <span className="liquid-glass-rim" aria-hidden="true" />
           {interactive && <span className="liquid-glass-glare" aria-hidden="true" />}
-          <div className="relative z-10">{children}</div>
+          <div className="relative z-10 h-full">{children}</div>
         </motion.div>
       </div>
     );
