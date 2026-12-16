@@ -228,7 +228,6 @@ export default function App() {
       <EmberLightStreamCanvas scrollProgress={smoothProgress} />
 
       <RelayNavbar
-        scrollProgress={smoothProgress}
         activeSection={activeSection}
         onNavigate={handleNavigate}
       />

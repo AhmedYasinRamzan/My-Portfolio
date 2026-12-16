@@ -390,9 +390,6 @@ export function ProjectCaseStudyView({
                         <p className="mt-2 text-base font-semibold text-[#F5F3EE] tabular-nums-strict">
                           {metric.value}
                         </p>
-                        <div className="beam-track mt-3">
-                          <div className="beam-fill w-full" />
-                        </div>
                         {metric.qualification && (
                           <p className="mt-2 font-mono text-[10px] text-[#FF8A3D]">
                             {metric.qualification}

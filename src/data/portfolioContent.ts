@@ -60,6 +60,7 @@ export interface FlagshipProject {
   metaTitle: string;
   metaDescription: string;
   // Stripped 3 high-impact rows for main-page cards
+  whatsAutomatedShort: string;
   whatsAutomated: string;
   theReason: string;
   implementation: string;
@@ -256,6 +257,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     metaTitle: 'Comps Engine — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       '37-node n8n comparable-sales underwriting pipeline with deterministic math guardrails, median banding, and human approval gate.',
+    whatsAutomatedShort: 'Multi-source comparable-sales underwriting across 4 portals.',
     whatsAutomated:
       'Multi-source comparable-sales underwriting across Realtor, Zillow, Redfin, and NY State tax records.',
     theReason:
@@ -330,6 +332,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     metaTitle: 'DealFlow Harvester — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       'Async n8n and Apify commercial real estate prospecting pipeline with USPS deduplication, regex spec parsing, and a React/TypeScript portal.',
+    whatsAutomatedShort: 'Commercial real estate prospecting, spec parsing & dedup.',
     whatsAutomated:
       'Industrial commercial real estate prospecting, spec extraction, and deduplicated reporting across four listing portals.',
     theReason:
@@ -406,6 +409,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     metaTitle: 'PolicyGate AI — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       '13-node n8n RAG vector pipeline enforcing mandatory policy retrieval, a needs_info clarification gate, and JSON/XML schema validation.',
+    whatsAutomatedShort: 'Policy-grounded internal retrieval & structured AI prompts.',
     whatsAutomated:
       'Internal knowledge retrieval and structured prompt generation for ChatGPT, Gemini, and Claude.',
     theReason:
@@ -481,6 +485,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     metaTitle: 'OpsCore CRM — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       'GoHighLevel webhook orchestration, Outscraper prospecting, rental meeting/showing reminders, and a tested Frappe Helpdesk prototype.',
+    whatsAutomatedShort: 'CRM lead intake, dedup, reminders & internal ticketing.',
     whatsAutomated:
       'Lead intake, duplicate prevention, rental meeting/showing reminders, and internal support ticketing.',
     theReason:

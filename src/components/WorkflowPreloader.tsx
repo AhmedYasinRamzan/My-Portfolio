@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
-const SESSION_KEY = 'ayr_liquid_preloader_v5';
-const DURATION_MS = 1200;
+const SESSION_KEY = 'ayr_liquid_preloader_v6';
+const DURATION_MS = 1150;
 const NODE_THRESHOLDS = [0.05, 0.35, 0.68, 0.96];
 
 export function WorkflowPreloader() {
@@ -55,7 +55,7 @@ export function WorkflowPreloader() {
       if (linear < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        closeTimer = window.setTimeout(() => dismiss(), 160);
+        closeTimer = window.setTimeout(() => dismiss(), 150);
       }
     };
 
@@ -90,33 +90,24 @@ export function WorkflowPreloader() {
           transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#08090B] px-4"
         >
-          {/* Ambient ember glow that blooms as beam completes */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-300"
             style={{
               opacity: 0.35 + progress * 0.65,
               background:
-                'radial-gradient(ellipse 46% 32% at 50% 50%, rgba(249, 90, 31, 0.18), transparent 72%)',
+                'radial-gradient(ellipse 46% 32% at 50% 50%, rgba(249, 90, 31, 0.16), transparent 72%)',
             }}
           />
 
-          {/* Compact Liquid-Glass Capsule (~300px x ~72px) */}
-          <div className="liquid-glass-strong relative z-10 flex h-[74px] w-full max-w-[304px] flex-col justify-between rounded-full px-6 py-3.5">
+          {/* Compact Liquid-Glass Capsule (~296px x 64px) — 4 Nodes + Light Beam Rail Only (no orange progress bar) */}
+          <div className="liquid-glass-strong relative z-10 flex h-[64px] w-full max-w-[296px] items-center gap-4 rounded-full px-6">
             <span className="liquid-glass-rim" aria-hidden="true" />
 
-            {/* 4 Minimal Nodes Connected by a Hairline Light-Beam Rail */}
-            <div className="relative flex items-center justify-between pt-0.5">
-              {/* Hairline base rail */}
+            <div className="relative flex flex-1 items-center justify-between">
               <div
                 aria-hidden="true"
-                className="absolute inset-x-1.5 top-1/2 h-px -translate-y-1/2 bg-white/12"
-              />
-              {/* Glowing orange-to-white continuous beam shooting across nodes */}
-              <div
-                aria-hidden="true"
-                style={{ transform: `scaleX(${progress})` }}
-                className="absolute inset-x-1.5 top-1/2 h-[2px] -translate-y-1/2 origin-left bg-gradient-to-r from-[#F95A1F] via-[#FF8A3D] to-[#FFF1E6] shadow-[0_0_12px_rgba(249,90,31,0.85)] will-change-transform"
+                className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-white/14"
               />
 
               {NODE_THRESHOLDS.map((thresh, idx) => {
@@ -135,21 +126,11 @@ export function WorkflowPreloader() {
               })}
             </div>
 
-            {/* Precision Beam Bar + Monospace Percentage */}
-            <div className="flex items-center gap-3">
-              <div className="beam-track flex-1">
-                <div
-                  style={{ width: `${Math.max(4, pct)}%` }}
-                  className="beam-fill"
-                />
-              </div>
-              <span className="w-9 text-right font-mono text-[10px] font-medium text-[#D6D3CB] tabular-nums-strict">
-                {pct}%
-              </span>
-            </div>
+            <span className="w-8 text-right font-mono text-[10px] font-medium text-[#D6D3CB] tabular-nums-strict">
+              {pct}%
+            </span>
           </div>
 
-          {/* Subtle Skip Trigger Below Capsule */}
           <button
             type="button"
             onClick={dismiss}
