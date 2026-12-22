@@ -18,21 +18,21 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="liquid-glass-pill fixed right-4 bottom-4 z-[60] flex max-w-sm items-center gap-3 px-4 py-3 text-[#F5F3EE] sm:right-6 sm:bottom-6"
+      className="fixed right-4 bottom-4 z-[60] flex max-w-sm items-center gap-3 rounded-[8px] border border-[rgba(92,255,203,0.3)] bg-[#070713]/95 px-4 py-3 text-[#EDEDF8] shadow-[0_14px_40px_rgba(0,0,0,0.65)] backdrop-blur-md sm:right-6 sm:bottom-6"
     >
       {toast.tone === 'info' ? (
-        <Info className="h-4 w-4 shrink-0 text-[#FF6A33]" aria-hidden="true" />
+        <Info className="h-4 w-4 shrink-0 text-[#9EB7F8]" aria-hidden="true" />
       ) : (
-        <Check className="h-4 w-4 shrink-0 text-[#FF6A33]" aria-hidden="true" />
+        <Check className="h-4 w-4 shrink-0 text-[#5CFFCB]" aria-hidden="true" />
       )}
-      <p className="text-xs leading-relaxed font-medium text-[#F5F3EE]">
+      <p className="text-xs leading-relaxed font-medium text-[#EDEDF8]">
         {toast.text}
       </p>
       <button
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center text-[#949AA6] hover:text-[#F5F3EE] cursor-pointer"
+        className="aigent-transition ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#8B94A7] hover:text-[#EDEDF8] cursor-pointer"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>

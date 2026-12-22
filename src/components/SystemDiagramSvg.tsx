@@ -291,46 +291,46 @@ export function SystemDiagramSvg({
 
   if (compactPreview) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#07080A]/75 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5">
-          <span className="font-mono text-[10px] tracking-[0.12em] text-[#949AA6] uppercase">
+      <div className="rounded-[8px] border border-[rgba(237,237,248,0.1)] bg-[#050614] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(237,237,248,0.08)] pb-2.5">
+          <span className="font-mono text-[10px] tracking-[0.08em] text-[#8B94A7] uppercase">
             System Schematic
           </span>
-          <span className="font-mono text-[10px] text-[#FF6A33]">
+          <span className="font-mono text-[10px] font-medium text-[#5CFFCB]">
             {spec.previewBadge}
           </span>
         </div>
 
-        <div className="mt-3.5 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2">
           {spec.nodes.map((node) => {
             const isGate = Boolean(node.isHumanOrGate);
             return (
               <div
                 key={`preview-${node.step}`}
-                className={`rounded-xl border p-2.5 ${
+                className={`rounded-[6px] border p-2.5 ${
                   isGate
-                    ? 'border-[#E85D2A]/75 bg-[#E85D2A]/12'
-                    : 'border-white/10 bg-[#0D0F13]'
+                    ? 'border-[rgba(92,255,203,0.34)] bg-[rgba(92,255,203,0.07)]'
+                    : 'border-[rgba(237,237,248,0.1)] bg-[#070713]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-[9px] text-[#949AA6] tabular-nums-strict">
+                  <span className="font-mono text-[9.5px] text-[#8B94A7] tabular-nums-strict">
                     {node.step}
                   </span>
                   <span
-                    className={`rounded px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase ${
+                    className={`rounded px-1.5 py-0.5 font-mono text-[8.5px] font-medium uppercase ${
                       isGate
-                        ? 'bg-[#E85D2A] text-[#07080A]'
-                        : 'bg-white/10 text-[#D4D1C8]'
+                        ? 'bg-[#5CFFCB] text-[#01010E]'
+                        : 'bg-[rgba(237,237,248,0.08)] text-[rgba(237,237,248,0.78)]'
                     }`}
                   >
                     {node.tag}
                   </span>
                 </div>
-                <p className="mt-1.5 truncate text-xs font-semibold text-[#F5F3EE]">
+                <p className="mt-1.5 truncate text-xs font-semibold text-[#EDEDF8]">
                   {node.title}
                 </p>
-                <p className="mt-0.5 truncate font-mono text-[9.5px] text-[#949AA6]">
+                <p className="mt-0.5 truncate font-mono text-[10px] text-[#8B94A7]">
                   {node.subtitle}
                 </p>
               </div>
@@ -339,7 +339,7 @@ export function SystemDiagramSvg({
         </div>
 
         {spec.loopLabel && (
-          <p className="mt-3 border-t border-white/8 pt-2.5 font-mono text-[10px] leading-relaxed text-[#FF8C5A]">
+          <p className="mt-3 border-t border-[rgba(237,237,248,0.08)] pt-2.5 font-mono text-[10px] leading-relaxed text-[rgba(237,237,248,0.7)]">
             ↳ {spec.loopLabel}
           </p>
         )}
@@ -354,26 +354,26 @@ export function SystemDiagramSvg({
   const startY = 34;
 
   return (
-    <div className="liquid-glass rounded-3xl p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+    <div className="rounded-[8px] border border-[rgba(237,237,248,0.1)] bg-[#050614] p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(237,237,248,0.08)] pb-3.5">
         <div>
-          <span className="font-mono text-[10.5px] font-medium tracking-[0.12em] text-[#F5F3EE] uppercase">
-            Interactive Architecture Flow
+          <span className="font-mono text-[11px] font-medium tracking-[0.06em] text-[#EDEDF8] uppercase">
+            Architecture Schematic
           </span>
           {interactive && (
-            <p className="mt-0.5 font-mono text-[10px] text-[#949AA6]">
-              Select any node (N01–N04) to inspect its role, guardrail, and human boundary
+            <p className="mt-0.5 font-mono text-[11px] text-[#8B94A7]">
+              Select any node (N01–N04) to inspect its stage role, guardrail, and human boundary
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-4 font-mono text-[10px] text-[#949AA6]">
+        <div className="flex items-center gap-4 font-mono text-[10.5px] text-[rgba(237,237,248,0.72)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-white/30 bg-[#0D0F13]" />
+            <span className="inline-block h-2.5 w-2.5 rounded-[3px] border border-[rgba(237,237,248,0.2)] bg-[#0C0C1A]" />
             Automated
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-[#E85D2A] bg-[#E85D2A]" />
+            <span className="inline-block h-2.5 w-2.5 rounded-[3px] border border-[#5CFFCB] bg-[rgba(92,255,203,0.14)]" />
             Gate / Human
           </span>
         </div>
@@ -397,10 +397,10 @@ export function SystemDiagramSvg({
               markerHeight="6"
               orient="auto"
             >
-              <path d="M 0 1 L 7 4 L 0 7 z" fill="#6E7582" />
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="rgba(237,237,248,0.38)" />
             </marker>
             <marker
-              id={`arrow-ember-${diagramId}`}
+              id={`arrow-emerald-${diagramId}`}
               viewBox="0 0 8 8"
               refX="7"
               refY="4"
@@ -408,7 +408,7 @@ export function SystemDiagramSvg({
               markerHeight="6"
               orient="auto"
             >
-              <path d="M 0 1 L 7 4 L 0 7 z" fill="#FF6A33" />
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="#5CFFCB" />
             </marker>
           </defs>
 
@@ -417,7 +417,7 @@ export function SystemDiagramSvg({
             y1="16"
             x2="630"
             y2="16"
-            stroke="rgba(255,255,255,0.08)"
+            stroke="rgba(237,237,248,0.1)"
             strokeWidth="1"
           />
 
@@ -429,23 +429,31 @@ export function SystemDiagramSvg({
             const isUpstream = interactive && index < selectedIndex;
 
             const strokeColor = isSelected
-              ? '#FF6A33'
+              ? '#5CFFCB'
               : isGate
-                ? 'rgba(232, 93, 42, 0.78)'
+                ? 'rgba(92,255,203,0.45)'
                 : isUpstream
-                  ? 'rgba(245, 243, 238, 0.35)'
-                  : 'rgba(255, 255, 255, 0.14)';
+                  ? 'rgba(158,183,248,0.45)'
+                  : 'rgba(237,237,248,0.16)';
 
             const fillColor = isSelected
               ? isGate
-                ? 'rgba(232, 93, 42, 0.18)'
-                : '#14171E'
+                ? '#081718'
+                : '#0C121D'
               : isGate
-                ? 'rgba(232, 93, 42, 0.08)'
-                : '#0D0F13';
+                ? '#061114'
+                : '#070713';
 
-            const tagBg = isGate || isSelected ? '#E85D2A' : '#1F242E';
-            const tagText = isGate || isSelected ? '#07080A' : '#D4D1C8';
+            const tagBg = isSelected
+              ? '#5CFFCB'
+              : isGate
+                ? 'rgba(92,255,203,0.16)'
+                : 'rgba(237,237,248,0.08)';
+            const tagText = isSelected
+              ? '#01010E'
+              : isGate
+                ? '#5CFFCB'
+                : 'rgba(237,237,248,0.78)';
             const wireLit = interactive && index < selectedIndex;
 
             return (
@@ -453,8 +461,8 @@ export function SystemDiagramSvg({
                 <text
                   x={x}
                   y={12}
-                  fill={isSelected ? '#FF6A33' : '#949AA6'}
-                  fontSize="9"
+                  fill={isSelected ? '#5CFFCB' : '#8B94A7'}
+                  fontSize="9.5"
                   fontWeight={isSelected ? '600' : '400'}
                   fontFamily="JetBrains Mono, monospace"
                 >
@@ -477,7 +485,7 @@ export function SystemDiagramSvg({
                         }
                       : undefined
                   }
-                  className={interactive ? 'cursor-pointer' : undefined}
+                  className={interactive ? 'cursor-pointer outline-none' : undefined}
                 >
                   {isSelected && (
                     <rect
@@ -485,9 +493,9 @@ export function SystemDiagramSvg({
                       y={y - 3}
                       width={boxW + 6}
                       height={boxH + 6}
-                      rx={14}
+                      rx={10}
                       fill="none"
-                      stroke="rgba(232, 93, 42, 0.4)"
+                      stroke="rgba(92,255,203,0.28)"
                       strokeWidth="2"
                     />
                   )}
@@ -497,36 +505,43 @@ export function SystemDiagramSvg({
                     y={y}
                     width={boxW}
                     height={boxH}
-                    rx={12}
+                    rx={8}
                     fill={fillColor}
                     stroke={strokeColor}
-                    strokeWidth={isSelected ? 1.8 : isGate ? 1.4 : 1}
+                    strokeWidth={isSelected ? 1.6 : 1}
                   />
 
-                  <rect x={x + 10} y={y + 10} width={44} height={16} rx={4} fill={tagBg} />
+                  <rect
+                    x={x + 10}
+                    y={y + 10}
+                    width={44}
+                    height={16}
+                    rx={4}
+                    fill={tagBg}
+                  />
                   <text
                     x={x + 32}
                     y={y + 21}
                     textAnchor="middle"
                     fill={tagText}
                     fontSize="8.5"
-                    fontWeight="700"
+                    fontWeight="600"
                     fontFamily="JetBrains Mono, monospace"
                   >
                     {node.tag}
                   </text>
 
                   {isSelected && (
-                    <circle cx={x + boxW - 14} cy={y + 18} r={3.5} fill="#FF6A33" />
+                    <circle cx={x + boxW - 14} cy={y + 18} r={3.2} fill="#5CFFCB" />
                   )}
 
                   <text
                     x={x + 10}
                     y={y + 49}
-                    fill="#F5F3EE"
+                    fill="#EDEDF8"
                     fontSize="12"
                     fontWeight="600"
-                    fontFamily="Plus Jakarta Sans, sans-serif"
+                    fontFamily="Inter, sans-serif"
                   >
                     {node.title}
                   </text>
@@ -534,7 +549,7 @@ export function SystemDiagramSvg({
                   <text
                     x={x + 10}
                     y={y + 68}
-                    fill="#949AA6"
+                    fill="#8B94A7"
                     fontSize="9.2"
                     fontFamily="JetBrains Mono, monospace"
                   >
@@ -548,11 +563,11 @@ export function SystemDiagramSvg({
                     y1={y + boxH / 2}
                     x2={x + boxW + gapX - 2}
                     y2={y + boxH / 2}
-                    stroke={wireLit ? '#FF6A33' : 'rgba(148, 154, 166, 0.4)'}
-                    strokeWidth={wireLit ? '1.8' : '1.2'}
+                    stroke={wireLit ? '#5CFFCB' : 'rgba(237,237,248,0.22)'}
+                    strokeWidth={wireLit ? '1.6' : '1.2'}
                     markerEnd={
                       wireLit
-                        ? `url(#arrow-ember-${diagramId})`
+                        ? `url(#arrow-emerald-${diagramId})`
                         : `url(#arrow-muted-${diagramId})`
                     }
                   />
@@ -577,10 +592,11 @@ export function SystemDiagramSvg({
                       startX + spec.loopToIndex * (boxW + gapX) + boxW / 2
                     } ${startY + boxH + 4}`}
                     fill="none"
-                    stroke="#E85D2A"
+                    stroke="#5CFFCB"
+                    strokeOpacity="0.65"
                     strokeWidth="1.2"
                     strokeDasharray="4 3"
-                    markerEnd={`url(#arrow-ember-${diagramId})`}
+                    markerEnd={`url(#arrow-emerald-${diagramId})`}
                   />
                 ) : (
                   <line
@@ -588,7 +604,8 @@ export function SystemDiagramSvg({
                     y1={startY + boxH}
                     x2={startX + spec.loopFromIndex * (boxW + gapX) + boxW / 2}
                     y2={148}
-                    stroke="#E85D2A"
+                    stroke="#5CFFCB"
+                    strokeOpacity="0.65"
                     strokeWidth="1.2"
                     strokeDasharray="4 3"
                   />
@@ -597,7 +614,7 @@ export function SystemDiagramSvg({
                   x="320"
                   y="170"
                   textAnchor="middle"
-                  fill="#FF8C5A"
+                  fill="#5CFFCB"
                   fontSize="10"
                   fontFamily="JetBrains Mono, monospace"
                 >
@@ -609,7 +626,7 @@ export function SystemDiagramSvg({
       </div>
 
       {/* Mobile Interactive Vertical Node Stepper */}
-      <div className="mt-4 space-y-2.5 sm:hidden">
+      <div className="mt-4 space-y-2 sm:hidden">
         {spec.nodes.map((node, index) => {
           const isGate = Boolean(node.isHumanOrGate);
           const isSelected = interactive && index === selectedIndex;
@@ -620,37 +637,39 @@ export function SystemDiagramSvg({
                 type="button"
                 onClick={() => setSelectedIndex(index)}
                 aria-pressed={isSelected}
-                className={`flex min-h-[54px] w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors cursor-pointer ${
+                className={`aigent-transition flex min-h-[54px] w-full items-center justify-between gap-3 rounded-[6px] border px-3.5 py-3 text-left cursor-pointer ${
                   isSelected
-                    ? 'border-[#E85D2A] bg-[#E85D2A]/15'
+                    ? 'border-[rgba(92,255,203,0.58)] bg-[#081718]'
                     : isGate
-                      ? 'border-[#E85D2A]/45 bg-[#E85D2A]/6'
-                      : 'border-white/10 bg-[#0D0F13]'
+                      ? 'border-[rgba(92,255,203,0.26)] bg-[#061114]'
+                      : 'border-[rgba(237,237,248,0.1)] bg-[#070713]'
                 }`}
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`font-mono text-[10px] font-medium tabular-nums-strict ${
-                        isSelected ? 'text-[#FF6A33]' : 'text-[#949AA6]'
+                      className={`font-mono text-[10.5px] font-medium tabular-nums-strict ${
+                        isSelected ? 'text-[#5CFFCB]' : 'text-[#8B94A7]'
                       }`}
                     >
                       {node.step}
                     </span>
-                    <span className="truncate text-sm font-semibold text-[#F5F3EE]">
+                    <span className="truncate text-sm font-semibold text-[#EDEDF8]">
                       {node.title}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-[#949AA6]">
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-[#8B94A7]">
                     {node.subtitle}
                   </p>
                 </div>
 
                 <span
-                  className={`shrink-0 rounded px-2 py-0.5 font-mono text-[9px] font-semibold uppercase ${
-                    isGate || isSelected
-                      ? 'bg-[#E85D2A] text-[#07080A]'
-                      : 'bg-white/10 text-[#D4D1C8]'
+                  className={`shrink-0 rounded px-2 py-0.5 font-mono text-[9.5px] font-medium uppercase ${
+                    isSelected
+                      ? 'bg-[#5CFFCB] text-[#01010E]'
+                      : isGate
+                        ? 'bg-[rgba(92,255,203,0.16)] text-[#5CFFCB]'
+                        : 'bg-[rgba(237,237,248,0.08)] text-[rgba(237,237,248,0.78)]'
                   }`}
                 >
                   {node.tag}
@@ -661,7 +680,7 @@ export function SystemDiagramSvg({
                 <div
                   aria-hidden="true"
                   className={`mx-auto h-2.5 w-px ${
-                    index < selectedIndex ? 'bg-[#E85D2A]' : 'bg-white/15'
+                    index < selectedIndex ? 'bg-[#5CFFCB]' : 'bg-[rgba(237,237,248,0.18)]'
                   }`}
                 />
               )}
@@ -670,7 +689,7 @@ export function SystemDiagramSvg({
         })}
 
         {spec.loopLabel && (
-          <p className="pt-1 font-mono text-[10.5px] leading-relaxed text-[#FF8C5A]">
+          <p className="pt-1 font-mono text-[10.5px] leading-relaxed text-[#5CFFCB]">
             ↳ {spec.loopLabel}
           </p>
         )}
@@ -678,16 +697,16 @@ export function SystemDiagramSvg({
 
       {/* Live Selected Node Inspector Panel */}
       {interactive && activeNode && (
-        <div className="mt-5 rounded-2xl border border-white/10 bg-[#07080A]/80 p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3">
+        <div className="mt-5 rounded-[8px] border border-[rgba(237,237,248,0.09)] bg-[#070713] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(237,237,248,0.08)] pb-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center rounded bg-[#E85D2A] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#07080A] tabular-nums-strict">
+              <span className="inline-flex items-center rounded bg-[#5CFFCB] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#01010E] tabular-nums-strict">
                 {activeNode.step}
               </span>
-              <span className="text-sm font-semibold text-[#F5F3EE]">
+              <span className="text-sm font-semibold text-[#EDEDF8]">
                 {activeNode.title}
               </span>
-              <span className="hidden font-mono text-[11px] text-[#949AA6] sm:inline">
+              <span className="hidden font-mono text-[11px] text-[#8B94A7] sm:inline">
                 · {activeNode.subtitle}
               </span>
             </div>
@@ -698,10 +717,10 @@ export function SystemDiagramSvg({
                   key={`pill-${node.step}`}
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  className={`inline-flex h-7 items-center justify-center rounded-lg px-2 font-mono text-[10px] font-semibold transition-colors tabular-nums-strict cursor-pointer ${
+                  className={`aigent-transition inline-flex h-7 items-center justify-center rounded px-2 font-mono text-[10.5px] font-medium tabular-nums-strict cursor-pointer ${
                     idx === selectedIndex
-                      ? 'bg-[#E85D2A] text-[#07080A]'
-                      : 'bg-white/6 text-[#949AA6] hover:bg-white/12 hover:text-[#F5F3EE]'
+                      ? 'bg-[rgba(92,255,203,0.16)] text-[#5CFFCB] border border-[rgba(92,255,203,0.4)]'
+                      : 'bg-[#0C0C1A] text-[#8B94A7] border border-[rgba(237,237,248,0.08)] hover:text-[#EDEDF8]'
                   }`}
                 >
                   {node.step}
@@ -712,31 +731,31 @@ export function SystemDiagramSvg({
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.08em] text-[#949AA6] uppercase">
-                <Cpu className="h-3.5 w-3.5 text-[#949AA6]" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-[#8B94A7] uppercase">
+                <Cpu className="h-3.5 w-3.5 text-[#9EB7F8]" aria-hidden="true" />
                 <span>Stage Role</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#D4D1C8]">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[rgba(237,237,248,0.72)]">
                 {activeNode.stageRole}
               </p>
             </div>
 
-            <div className="border-t border-white/8 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.08em] text-[#949AA6] uppercase">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#D4D1C8]" aria-hidden="true" />
+            <div className="border-t border-[rgba(237,237,248,0.08)] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+              <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-[#8B94A7] uppercase">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#38D6A4]" aria-hidden="true" />
                 <span>Guardrail</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#D4D1C8]">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[rgba(237,237,248,0.72)]">
                 {activeNode.guardrail}
               </p>
             </div>
 
-            <div className="border-t border-white/8 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.08em] text-[#FF6A33] uppercase">
-                <ShieldAlert className="h-3.5 w-3.5 text-[#FF6A33]" aria-hidden="true" />
+            <div className="border-t border-[rgba(237,237,248,0.08)] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+              <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-[#5CFFCB] uppercase">
+                <ShieldAlert className="h-3.5 w-3.5 text-[#5CFFCB]" aria-hidden="true" />
                 <span>Human Boundary</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#F5F3EE]">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#EDEDF8]">
                 {activeNode.humanBoundary}
               </p>
             </div>
@@ -744,7 +763,7 @@ export function SystemDiagramSvg({
         </div>
       )}
 
-      <p className="mt-4 border-t border-white/8 pt-3 font-mono text-[11px] leading-relaxed text-[#949AA6]">
+      <p className="mt-4 border-t border-[rgba(237,237,248,0.08)] pt-3 font-mono text-[11px] leading-relaxed text-[#8B94A7]">
         {spec.caption}
       </p>
     </div>

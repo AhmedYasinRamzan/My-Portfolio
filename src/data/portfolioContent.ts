@@ -1,10 +1,14 @@
 export type SectionId =
   | 'introduction'
-  | 'perspective'
+  | 'process'
+  | 'stack'
   | 'work'
+  | 'use-cases'
   | 'capabilities'
   | 'experience'
   | 'contact';
+
+export type WorkCategory = 'ai-rag' | 'data-pipelines' | 'crm-ops';
 
 export type DiagramId =
   | 'comps-engine'
@@ -16,6 +20,25 @@ export interface NavItem {
   id: SectionId;
   label: string;
   href: string;
+}
+
+export interface StackGroup {
+  id: string;
+  title: string;
+  purpose: string;
+  tools: string[];
+  relatedProjects: Array<{ id: string; title: string }>;
+}
+
+export interface HeroWorkflowNode {
+  id: string;
+  step: string;
+  title: string;
+  subtitle: string;
+  branchTag?: string;
+  explanation: string;
+  guardrail: string;
+  relatedProject?: { id: string; title: string };
 }
 
 export interface CapabilityPillar {
@@ -53,19 +76,23 @@ export interface FlagshipProject {
   slug: string;
   index: string;
   diagramId: DiagramId;
+  workCategory: WorkCategory;
+  pipelinePreview: string[];
   title: string;
   category: string;
   proofBadge: string;
   role: string;
   metaTitle: string;
   metaDescription: string;
-  // Stripped 3 high-impact rows for main-page cards
+  /** Outcome-first 1-line summary */
   whatsAutomatedShort: string;
+  /** What was built or automated */
   whatsAutomated: string;
+  /** Purpose and why it mattered */
   theReason: string;
+  /** Approach and relevant tools */
   implementation: string;
   technologies: string[];
-  // Full modal case study narrative
   narrative: {
     introduction: string;
     businessContext: string;
@@ -87,21 +114,68 @@ export interface FlagshipProject {
   };
 }
 
+export interface ProcessStep {
+  step: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  tags: [string, string];
+}
+
+export interface UseCaseTab {
+  id: 'ai-workflows' | 'underwriting' | 'system-integration' | 'internal-tools';
+  label: string;
+  eyebrow: string;
+  headline: string;
+  description: string;
+  metricValue: string;
+  metricLabel: string;
+  workflowBadge: string;
+  nodes: Array<{ label: string; sublabel: string; accent?: 'lavender' | 'emerald' | 'ice' }>;
+  footerTag: string;
+  projectId: string;
+  projectTitle: string;
+}
+
+export interface CapabilityCard {
+  id: 'diagnostics' | 'rag-ai' | 'crm-webhooks' | 'internal-tools';
+  index: string;
+  title: string;
+  summary: string;
+  focusAreas: string[];
+  referenceLabel: string;
+  referenceProjectId?: string;
+  referenceSectionHref?: string;
+}
+
+export interface VerificationStandard {
+  id: string;
+  title: string;
+  detail: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export const SITE_META = {
   name: 'Ahmed Yasin Ramzan',
   title: 'AI & Systems Automation Engineer',
   defaultTitle: 'Ahmed Yasin Ramzan — AI & Systems Automation Engineer',
   defaultDescription:
-    'I audit how businesses run, eliminate unnecessary friction, and engineer AI workflows and internal tools—keeping humans in the loop where judgment matters.',
+    'AI & Systems Automation Engineer. I audit operational bottlenecks, simplify workflows, and build reliable AI pipelines, CRM automations, and internal tools with humans in the loop.',
 } as const;
 
 export const PROFILE = {
   name: 'Ahmed Yasin Ramzan',
   shortName: 'Ahmed Yasin',
   role: 'AI & Systems Automation Engineer',
-  eyebrow: 'Ahmed Yasin Ramzan · AI & Systems Automation Engineer',
+  eyebrow: 'AI & Systems Automation Engineer',
+  availability: 'Available for automation & systems engineering projects',
   subheadline:
-    'I audit how businesses run, eliminate unnecessary friction, and engineer AI workflows and internal tools—keeping humans in the loop where judgment matters.',
+    'I audit how operations actually run, remove unnecessary friction, and build AI workflows, CRM automations, and internal tools—keeping human approval where judgment matters.',
   email: 'ahmedyasinkamboh@gmail.com',
   linkedinUrl: 'https://linkedin.com/in/ahmedyasinramzan',
   githubUrl: 'https://github.com/AhmedYasinRamzan',
@@ -111,71 +185,437 @@ export const PROFILE = {
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'perspective', label: 'How I Work', href: '#perspective' },
-  { id: 'work', label: 'Selected Work', href: '#work' },
+  { id: 'work', label: 'Work', href: '#work' },
+  { id: 'process', label: 'Process', href: '#process' },
+  { id: 'stack', label: 'Stack', href: '#stack' },
+  { id: 'use-cases', label: 'Use Cases', href: '#use-cases' },
   { id: 'capabilities', label: 'Capabilities', href: '#capabilities' },
   { id: 'experience', label: 'Experience', href: '#experience' },
 ];
 
-export const TOOLS_MARQUEE = [
-  { code: 'N8', name: 'n8n' },
-  { code: 'CL', name: 'Claude' },
-  { code: 'OA', name: 'OpenAI' },
-  { code: 'GM', name: 'Gemini' },
-  { code: 'RG', name: 'RAG & Vector KB' },
-  { code: 'AP', name: 'Apify' },
-  { code: 'GH', name: 'GoHighLevel' },
-  { code: 'FR', name: 'Frappe' },
-  { code: 'PY', name: 'Python' },
-  { code: 'TS', name: 'TypeScript' },
-  { code: 'RC', name: 'React' },
-  { code: 'GS', name: 'Google Sheets API' },
-  { code: 'WH', name: 'Webhooks & REST' },
+export const WORK_CATEGORIES: Array<{ id: 'all' | WorkCategory; label: string }> = [
+  { id: 'all', label: 'All Systems' },
+  { id: 'ai-rag', label: 'AI & RAG' },
+  { id: 'data-pipelines', label: 'Data Pipelines' },
+  { id: 'crm-ops', label: 'CRM & Ops' },
+];
+
+export const PROOF_ORGANIZATIONS = [
+  'Emlak Realty',
+  'Dyes & Threads',
+  'Zen Digitizing',
+  'S3DR',
 ] as const;
 
+export const PROOF_TOOLS = [
+  'n8n',
+  'Claude',
+  'OpenAI',
+  'Gemini',
+  'RAG & Vector KB',
+  'Apify',
+  'GoHighLevel',
+  'Frappe',
+  'React',
+  'TypeScript',
+  'Python',
+  'Google Sheets API',
+  'Webhooks & REST',
+] as const;
+
+export const PROOF_METRICS = [
+  {
+    value: '12.3% → 5.6%',
+    label: 'Benchmark error across 142 closed sales',
+  },
+  {
+    value: '27 checks passed',
+    label: 'PolicyGate AI · 18 end-to-end + 9 code-node checks',
+  },
+  {
+    value: '37 nodes',
+    label: 'n8n underwriting and data workflows',
+  },
+  {
+    value: 'Human approval',
+    label: 'Important decisions pause for sign-off',
+  },
+] as const;
+
+export const PROCESS_STEPS: ProcessStep[] = [
+  {
+    step: '01',
+    title: 'Audit',
+    subtitle: 'Map',
+    description:
+      'Trace real inputs, handoffs, drift, and failure modes before writing a line of logic.',
+    tags: ['bottleneck map', 'data flow'],
+  },
+  {
+    step: '02',
+    title: 'Simplify',
+    subtitle: 'Prune',
+    description:
+      'Remove redundant manual steps so broken handoffs are never buried inside automation.',
+    tags: ['lean spec', 'clear owner'],
+  },
+  {
+    step: '03',
+    title: 'Guardrail',
+    subtitle: 'Build',
+    description:
+      'Add idempotent webhooks, bounded math, policy lookup, and explicit human approvals.',
+    tags: ['needs_info', 'dedup + cap'],
+  },
+  {
+    step: '04',
+    title: 'Verify',
+    subtitle: 'Prove',
+    description:
+      'Check against benchmarks or automated test suites with honest scope labels.',
+    tags: ['E2E checks', 'handover'],
+  },
+];
+
+export const USE_CASE_TABS: UseCaseTab[] = [
+  {
+    id: 'ai-workflows',
+    label: 'AI Workflows',
+    eyebrow: 'Document Intelligence & AI Reliability',
+    headline: 'Ground AI outputs in internal policy before anything drafts.',
+    description:
+      'PolicyGate AI enforces mandatory vector retrieval and pauses for missing facts before generating validated JSON/XML prompts across ChatGPT, Gemini, and Claude.',
+    metricValue: '18/18 & 9/9',
+    metricLabel: 'E2E & code-node verification checks passing',
+    workflowBadge: 'needs_info gate',
+    nodes: [
+      { label: 'PDF / CSV / MD', sublabel: 'Doc ingest', accent: 'lavender' },
+      { label: 'Vector KB', sublabel: 'Mandatory lookup', accent: 'ice' },
+      { label: 'needs_info Gate', sublabel: '1–3 questions', accent: 'emerald' },
+      { label: 'JSON / XML', sublabel: 'Schema validated', accent: 'emerald' },
+    ],
+    footerTag: '13-node n8n RAG pipeline · Human approval retained',
+    projectId: 'policygate-ai',
+    projectTitle: 'PolicyGate AI',
+  },
+  {
+    id: 'underwriting',
+    label: 'Data & Underwriting',
+    eyebrow: 'Property Valuation & Underwriting',
+    headline: 'Replace manual four-portal spreadsheets with bounded math.',
+    description:
+      'Comps Engine joins Realtor, Zillow, Redfin, and NY State tax records under fixed statistical caps, halting for analyst sign-off prior to release.',
+    metricValue: '12.3% → 5.6%',
+    metricLabel: 'error across 142 historical closed sales (benchmark)',
+    workflowBadge: '19/19 tests passing',
+    nodes: [
+      { label: '4-Source Pull', sublabel: 'Listings + NY tax', accent: 'lavender' },
+      { label: 'Guardrail Math', sublabel: '3-comp · ±10% · Q1–Q3', accent: 'ice' },
+      { label: 'Wait + Approval', sublabel: 'Analyst sign-off', accent: 'emerald' },
+      { label: 'Google Sheets', sublabel: 'Auditable output', accent: 'emerald' },
+    ],
+    footerTag: '37-node underwriting workflow · Historical benchmark validation',
+    projectId: 'comps-engine',
+    projectTitle: 'Comps Engine',
+  },
+  {
+    id: 'system-integration',
+    label: 'System Integration',
+    eyebrow: 'CRM & Internal Operations Automation',
+    headline: 'Keep CRM intake clean and reminders branching reliably.',
+    description:
+      'OpsCore CRM routes rental and Outscraper leads through idempotent n8n middleware into GoHighLevel, paired with a tested Frappe Helpdesk prototype.',
+    metricValue: 'Idempotent',
+    metricLabel: 'GHL dedup, reminders & tested Frappe prototype',
+    workflowBadge: 'Zero double reminders',
+    nodes: [
+      { label: 'Lead Intake', sublabel: 'Zillow · Outscraper', accent: 'lavender' },
+      { label: 'n8n Middleware', sublabel: 'Deterministic dedup', accent: 'emerald' },
+      { label: 'GHL + Frappe', sublabel: 'Branched reminders', accent: 'ice' },
+      { label: 'Human Team', sublabel: '100% human outreach', accent: 'emerald' },
+    ],
+    footerTag: 'Completed CRM workflows · Tested Helpdesk & Insights prototype',
+    projectId: 'opscore-crm',
+    projectTitle: 'OpsCore CRM',
+  },
+  {
+    id: 'internal-tools',
+    label: 'Internal Tools',
+    eyebrow: 'Commercial Real Estate Data Platform',
+    headline: 'Recover buried specs asynchronously without timeouts.',
+    description:
+      'DealFlow Harvester pairs a React/TypeScript operator portal with a 37-node async n8n + Apify pipeline, regex spec recovery, and USPS deduplication.',
+    metricValue: '37-Node',
+    metricLabel: 'async Apify pipeline + React/TS portal',
+    workflowBadge: 'USPS deduplicated',
+    nodes: [
+      { label: 'React / TS UI', sublabel: 'Async job + polling', accent: 'lavender' },
+      { label: 'Parallel Apify', sublabel: 'n8n Data Tables', accent: 'ice' },
+      { label: 'Detail + Regex', sublabel: 'Full-spec recovery', accent: 'emerald' },
+      { label: 'USPS → Sheets', sublabel: 'Clean deal export', accent: 'emerald' },
+    ],
+    footerTag: 'Functional & architectural testing · Broker qualification stays human',
+    projectId: 'dealflow-harvester',
+    projectTitle: 'DealFlow Harvester',
+  },
+];
+
+export const CAPABILITY_CARDS: CapabilityCard[] = [
+  {
+    id: 'diagnostics',
+    index: '01',
+    title: 'Process & Systems Diagnostics',
+    summary:
+      'Audit existing operations, expose silent failure modes, and define where human sign-off must remain before engineering begins.',
+    focusAreas: [
+      'Operational workflow & bottleneck mapping',
+      'Digital channel & systems roadmap audits',
+      'Explicit human-in-the-loop boundary design',
+    ],
+    referenceLabel: 'Emlak Realty · Digital Strategy & Audit',
+    referenceSectionHref: '#experience',
+  },
+  {
+    id: 'rag-ai',
+    index: '02',
+    title: 'AI & Policy-Grounded Workflows',
+    summary:
+      'Replace ad-hoc prompting with retrieval-backed pipelines, clarification gates, and strict JSON/XML schema validation.',
+    focusAreas: [
+      'Vector KB ingestion (PDF, CSV, TXT, Markdown)',
+      'needs_info clarification gates for thin context',
+      'Model-agnostic outputs (Claude, OpenAI, Gemini)',
+    ],
+    referenceLabel: 'PolicyGate AI · 13-node RAG',
+    referenceProjectId: 'policygate-ai',
+  },
+  {
+    id: 'crm-webhooks',
+    index: '03',
+    title: 'CRM & Webhook Integration',
+    summary:
+      'Connect disconnected intake sources through idempotent n8n middleware so duplicate records and double reminders stop at entry.',
+    focusAreas: [
+      'GoHighLevel webhook deduplication & routing',
+      'Branched meeting vs. showing reminders',
+      'Frappe Helpdesk ticketing & digest prototypes',
+    ],
+    referenceLabel: 'OpsCore CRM · GHL & Frappe',
+    referenceProjectId: 'opscore-crm',
+  },
+  {
+    id: 'internal-tools',
+    index: '04',
+    title: 'Custom Tools & Data Pipelines',
+    summary:
+      'Build lightweight React/TypeScript operator portals, async polling backends, and deterministic math or parsing logic where no-code stops.',
+    focusAreas: [
+      'Async n8n + Apify job orchestration & polling',
+      'Regex attribute recovery & USPS deduplication',
+      'Bounded underwriting math & Google Sheets API',
+    ],
+    referenceLabel: 'DealFlow Harvester & Comps Engine',
+    referenceProjectId: 'dealflow-harvester',
+  },
+];
+
+export const VERIFICATION_STANDARDS: VerificationStandard[] = [
+  {
+    id: 'explicit-gates',
+    title: 'Human Approval Gates',
+    detail: 'High-impact outputs pause before release; outreach stays human-led.',
+  },
+  {
+    id: 'deterministic-bounds',
+    title: 'Bounded Math Logic',
+    detail: '3-comp, ±10% cap, and Q1–Q3 rules live in workflow logic.',
+  },
+  {
+    id: 'schema-checks',
+    title: 'Automated Test Suites',
+    detail: '18/18 E2E, 9/9 code-node, and 19/19 guardrail checks passing.',
+  },
+  {
+    id: 'idempotent-entry',
+    title: 'Idempotent Webhooks',
+    detail: 'Duplicate events are blocked at entry before CRM sync.',
+  },
+  {
+    id: 'clarification-first',
+    title: 'Clarification Over Guessing',
+    detail: 'Thin context triggers a 1–3 question needs_info gate.',
+  },
+  {
+    id: 'honest-scoping',
+    title: 'Test vs. Live Clarity',
+    detail: 'Benchmarks and prototypes are labeled separately from live rollouts.',
+  },
+];
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    id: 'faq-start',
+    question: 'Do you automate processes as-is, or audit them first?',
+    answer:
+      'I always map the real workflow first—inputs, handoffs, spreadsheet drift, duplicate records, and edge cases. Unnecessary manual steps get removed before any automation or AI node is built.',
+  },
+  {
+    id: 'faq-human-loop',
+    question: 'Where do you keep humans in the loop?',
+    answer:
+      'Final business judgment stays human-owned. Examples include mandatory Wait + Approval stops before releasing property valuations in Comps Engine, needs_info clarification pauses in PolicyGate AI, and keeping client outreach 100% human-led in OpsCore CRM.',
+  },
+  {
+    id: 'faq-evidence',
+    question: 'What do the metrics on your projects represent?',
+    answer:
+      'Every figure is labeled by its exact validation scope: 12.3% → 5.6% is a historical benchmark validation across 142 closed sales (not an audited live-production financial return), 18/18 and 9/9 are automated PolicyGate AI checks, and Frappe Helpdesk is noted as a completed, tested prototype.',
+  },
+  {
+    id: 'faq-stack',
+    question: 'What tools and stacks do you work with?',
+    answer:
+      'Workflow orchestration with n8n and Webhooks/REST; AI and retrieval using Claude, OpenAI, Gemini, and vector knowledge bases; data extraction via Apify, Outscraper, USPS matching, and Google Sheets API; CRM/ops with GoHighLevel and Frappe; and custom internal tools in React, TypeScript, and Python.',
+  },
+];
+
+export const HERO_WORKFLOW_NODES: HeroWorkflowNode[] = [
+  {
+    id: 'intake',
+    step: 'Step 01',
+    title: 'Request received',
+    subtitle: 'Webhook & intake',
+    explanation:
+      'Incoming leads, property research requests, or internal tasks enter through a single structured webhook. Payloads are validated and normalized before any downstream action runs.',
+    guardrail: 'Rejects malformed payloads and deduplicates repeat events at entry.',
+    relatedProject: { id: 'opscore-crm', title: 'OpsCore CRM' },
+  },
+  {
+    id: 'policy-rag',
+    step: 'Step 02A',
+    title: 'Policy & RAG check',
+    subtitle: 'Guardrails & schema',
+    branchTag: 'Needs policy check',
+    explanation:
+      'When a request requires internal rules or judgment, the pipeline retrieves relevant SOPs and policies first, checks for missing context, and enforces strict JSON/XML output schemas.',
+    guardrail: 'Blocks ungrounded one-shot AI guesses via a needs_info clarification gate.',
+    relatedProject: { id: 'policygate-ai', title: 'PolicyGate AI' },
+  },
+  {
+    id: 'crm-sync',
+    step: 'Step 02B',
+    title: 'Log & sync CRM',
+    subtitle: 'n8n & GoHighLevel',
+    branchTag: 'Routine update',
+    explanation:
+      'Standard operational events route through idempotent n8n middleware into GoHighLevel, updating contact stages and scheduling separate meeting or showing reminders without creating duplicates.',
+    guardrail: 'Deterministic webhook deduplication prevents duplicate records and double reminders.',
+    relatedProject: { id: 'opscore-crm', title: 'OpsCore CRM' },
+  },
+  {
+    id: 'human-approval',
+    step: 'Step 03',
+    title: 'Human approval',
+    subtitle: 'Explicit sign-off gate',
+    explanation:
+      'High-impact outputs—such as comparable-sales valuations or policy-sensitive drafts—pause at an explicit review stop so an analyst or operator approves before anything is released.',
+    guardrail: 'Wait + Approval checkpoint keeps final business decisions human-owned.',
+    relatedProject: { id: 'comps-engine', title: 'Comps Engine' },
+  },
+];
+
+export const STACK_GROUPS: StackGroup[] = [
+  {
+    id: 'orchestration',
+    title: 'Workflow Orchestration',
+    purpose:
+      'Connects triggers, retries, deduplication, and human approval checkpoints across multi-step business processes.',
+    tools: ['n8n', 'Webhooks & REST'],
+    relatedProjects: [
+      { id: 'comps-engine', title: 'Comps Engine' },
+      { id: 'opscore-crm', title: 'OpsCore CRM' },
+    ],
+  },
+  {
+    id: 'ai-knowledge',
+    title: 'AI & Knowledge',
+    purpose:
+      'Grounds model outputs in internal documents, enforces clarification gates, and validates structured schemas.',
+    tools: ['Claude', 'OpenAI', 'Gemini', 'RAG & Vector KB'],
+    relatedProjects: [{ id: 'policygate-ai', title: 'PolicyGate AI' }],
+  },
+  {
+    id: 'data-collection',
+    title: 'Data Collection & Spreadsheets',
+    purpose:
+      'Gathers multi-source property and market records asynchronously, parses buried specs, and exports clean sheets.',
+    tools: ['Apify', 'Google Sheets API'],
+    relatedProjects: [
+      { id: 'dealflow-harvester', title: 'DealFlow Harvester' },
+      { id: 'comps-engine', title: 'Comps Engine' },
+    ],
+  },
+  {
+    id: 'crm-operations',
+    title: 'CRM & Operations',
+    purpose:
+      'Automates lead routing, meeting and showing reminders, and internal support ticketing without manual entry.',
+    tools: ['GoHighLevel', 'Frappe'],
+    relatedProjects: [{ id: 'opscore-crm', title: 'OpsCore CRM' }],
+  },
+  {
+    id: 'software-dev',
+    title: 'Software Development',
+    purpose:
+      'Builds self-serve operator portals, async job polling, and custom parsing logic where off-the-shelf connectors stop.',
+    tools: ['TypeScript', 'React', 'Python'],
+    relatedProjects: [{ id: 'dealflow-harvester', title: 'DealFlow Harvester' }],
+  },
+];
+
 export const PERSPECTIVE_CONTENT = {
-  eyebrow: '02 / How I Work',
+  eyebrow: '02 / Approach',
   headlineLead: 'Understand',
   headlineItalic: 'before',
   headlineTrail: 'you automate.',
-  lead: "Every process has inputs, handoffs, and risk. I map the business first, simplify what shouldn't exist, and automate only what holds up.",
+  lead: 'Every process has inputs, handoffs, and edge cases. I map how the operation works first, cut unnecessary steps, and automate only what stays reliable.',
 } as const;
 
 export const CAPABILITY_PILLARS: CapabilityPillar[] = [
   {
     id: 'diagnostics',
-    index: 'Branch 01',
+    index: '01',
     title: 'Process & Systems Diagnostics',
     summary:
-      'Audit operations, cut unnecessary steps, and define human-in-the-loop boundaries before building.',
+      'Audit existing operations, remove unnecessary handoffs, and define where human approval must remain before building.',
     focusAreas: [
-      'Workflow & bottleneck mapping',
-      'System architecture',
-      'Human approval guardrails',
+      'Workflow and bottleneck mapping',
+      'System architecture and data flow',
+      'Human-in-the-loop approval boundaries',
     ],
   },
   {
     id: 'automation',
-    index: 'Branch 02',
+    index: '02',
     title: 'AI & Workflow Automation',
     summary:
-      'Policy-grounded RAG assistants, idempotent n8n pipelines, data enrichment, and CRM orchestration.',
+      'Engineer policy-grounded RAG assistants, idempotent n8n pipelines, multi-source enrichment, and CRM orchestration.',
     focusAreas: [
-      'n8n orchestration & webhooks',
-      'Policy-first RAG & schema checks',
-      'CRM sync & enrichment pipelines',
+      'n8n orchestration and webhook middleware',
+      'Policy-first RAG and schema validation',
+      'CRM sync and automated reminders',
     ],
   },
   {
     id: 'tools',
-    index: 'Branch 03',
+    index: '03',
     title: 'Custom Internal Tools',
     summary:
-      'Lightweight portals, webhooks, and custom logic built where off-the-shelf connectors stop.',
+      'Develop lightweight operator portals, async polling backends, and custom parsing logic where no-code connectors stop.',
     focusAreas: [
-      'React & TypeScript operator UIs',
-      'Async job runners & APIs',
-      'Data parsing & deduplication',
+      'React and TypeScript operator portals',
+      'Async job orchestration and polling APIs',
+      'Text parsing and address deduplication',
     ],
   },
 ];
@@ -186,10 +626,10 @@ export const FLAGSHIP_EXPERIENCE: ExperienceMilestone[] = [
     company: 'Emlak Realty',
     role: 'IT & Automation Intern',
     period: 'Oct 2026 – Nov 2026',
-    location: 'Remote · US',
+    location: 'Remote (US)',
     featured: true,
     summary:
-      'Engineered end-to-end AI workflows, 37-node multi-source real estate data and underwriting pipelines, GoHighLevel CRM automations, and internal operations systems for a US real estate brokerage.',
+      'Delivered end-to-end AI workflows, 37-node property underwriting and commercial data pipelines, GoHighLevel CRM automations, and an internal Frappe Helpdesk prototype for a US real estate brokerage.',
     scopeTags: [
       '37-Node Underwriting & Data Pipelines',
       'Policy-First RAG',
@@ -202,10 +642,10 @@ export const FLAGSHIP_EXPERIENCE: ExperienceMilestone[] = [
     company: 'Emlak Realty',
     role: 'Digital Strategy & Business Analysis Intern',
     period: 'Sept 2026',
-    location: 'Remote · US',
+    location: 'Remote (US)',
     featured: true,
     summary:
-      'Audited digital channels and core operational workflows from a business-analysis perspective and delivered an executive roadmap of growth and systems improvements.',
+      'Delivered an executive roadmap of systems and growth improvements by auditing digital channels and core brokerage workflows from a business-analysis perspective.',
     scopeTags: [
       'Operational Workflow Audit',
       'Digital Channel Diagnostics',
@@ -222,7 +662,7 @@ export const FOUNDATIONAL_EXPERIENCE: ExperienceMilestone[] = [
     period: 'Apr 2026',
     location: 'Remote',
     summary:
-      'Executed outbound lead generation and digital acquisition campaigns for remote clients.',
+      'Executed outbound lead generation and digital acquisition campaigns for remote clients, gaining hands-on exposure to lead qualification and sales handoffs.',
   },
   {
     id: 'dyes-and-threads',
@@ -231,16 +671,16 @@ export const FOUNDATIONAL_EXPERIENCE: ExperienceMilestone[] = [
     period: 'Jan 2026 – Apr 2026',
     location: 'Pakistan',
     summary:
-      'Built and ran end-to-end ecommerce operations, fulfillment workflows, and storefront systems.',
+      'Built and operated end-to-end ecommerce workflows, order fulfillment, pricing, and storefront operations for an independent online brand.',
   },
   {
     id: 's3dr',
     company: 'S3DR',
     role: 'Web Development Intern',
     period: 'Jun 2025 – Aug 2025',
-    location: 'Lahore',
+    location: 'Lahore, Pakistan',
     summary:
-      'Built responsive front-end interfaces and foundational web components.',
+      'Built responsive front-end interfaces and reusable web components using HTML, CSS, and JavaScript within team Git workflows.',
   },
 ];
 
@@ -250,20 +690,23 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     slug: 'comps-engine',
     index: '01',
     diagramId: 'comps-engine',
+    workCategory: 'data-pipelines',
+    pipelinePreview: ['4-Source Pull', 'Guardrail Math', 'Wait + Approval', 'Google Sheets'],
     title: 'Comps Engine',
     category: 'Property Valuation & Underwriting',
-    proofBadge: '12.3% → 5.6% error · 19/19 tests',
+    proofBadge: '12.3% → 5.6% benchmark error · 19/19 tests',
     role: 'Independently analysed, designed, built & benchmarked',
     metaTitle: 'Comps Engine — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       '37-node n8n comparable-sales underwriting pipeline with deterministic math guardrails, median banding, and human approval gate.',
-    whatsAutomatedShort: 'Multi-source comparable-sales underwriting across 4 portals.',
+    whatsAutomatedShort:
+      'Reduced benchmark valuation error from 12.3% to 5.6% across 142 closed sales using a 37-node underwriting pipeline.',
     whatsAutomated:
-      'Multi-source comparable-sales underwriting across Realtor, Zillow, Redfin, and NY State tax records.',
+      'Automated multi-source comparable-sales underwriting across Realtor, Zillow, Redfin, and NY State tax records, halting for analyst sign-off before release.',
     theReason:
-      'Manual comp gathering was slow, inconsistent, and prone to outlier-driven valuation errors.',
+      'Manual comparable gathering across four sources was slow and introduced inconsistent comp selection, spreadsheet formula drift, and outlier-driven pricing errors.',
     implementation:
-      '37-node n8n pipeline with deterministic math guardrails, median banding, and a human approval gate (validated on a 142-sale benchmark).',
+      'Built a 37-node n8n workflow feeding structured Google Sheets with a 3-comp minimum, ±10% lot-size adjustment cap, Q1–Q3 median banding, and a mandatory Wait + Human Approval gate (19/19 automated tests passing).',
     technologies: ['n8n', 'Google Sheets API', 'Realtor / Zillow / Redfin', 'NY State Tax Records'],
     narrative: {
       introduction:
@@ -325,21 +768,24 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     slug: 'dealflow-harvester',
     index: '02',
     diagramId: 'dealflow-harvester',
+    workCategory: 'data-pipelines',
+    pipelinePreview: ['React / TS UI', 'Parallel Apify', 'Detail + Regex', 'USPS → Sheets'],
     title: 'DealFlow Harvester',
     category: 'Commercial Real Estate Data Platform',
-    proofBadge: '37-node async pipeline',
+    proofBadge: '37-node async pipeline · Self-serve portal',
     role: 'Independently architected, built & tested',
     metaTitle: 'DealFlow Harvester — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       'Async n8n and Apify commercial real estate prospecting pipeline with USPS deduplication, regex spec parsing, and a React/TypeScript portal.',
-    whatsAutomatedShort: 'Commercial real estate prospecting, spec parsing & dedup.',
+    whatsAutomatedShort:
+      'Built a self-serve commercial property platform that recovers buried warehouse specs and deduplicates listings across four portals.',
     whatsAutomated:
-      'Industrial commercial real estate prospecting, spec extraction, and deduplicated reporting across four listing portals.',
+      'Automated industrial commercial real estate prospecting, full detail-page spec extraction, and USPS-deduplicated sheet exports across four listing portals.',
     theReason:
-      'Brokers wasted hours cross-checking fragmented listings where key warehouse specs were buried in free-text descriptions.',
+      'Conventional listing filters missed qualified warehouses because critical specs were buried in free-text descriptions, while overlapping portals created duplicate rows.',
     implementation:
-      'Async n8n + Apify multi-actor orchestration with USPS address deduplication, regex spec parsing, and a self-serve React/TypeScript portal.',
-    technologies: ['React', 'TypeScript', 'n8n', 'Apify', 'USPS Deduplication', 'Google Sheets'],
+      'Built a React and TypeScript operator portal backed by a 37-node asynchronous n8n pipeline orchestrating parallel Apify actors, regex spec parsing, USPS address normalization, and Google Sheets export.',
+    technologies: ['React', 'TypeScript', 'n8n', 'Apify', 'USPS Deduplication', 'Google Sheets API'],
     narrative: {
       introduction:
         'DealFlow Harvester is a self-serve commercial real estate prospecting platform and 37-node asynchronous enrichment pipeline that recovers warehouse specs hidden in free-text descriptions.',
@@ -402,21 +848,24 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     slug: 'policygate-ai',
     index: '03',
     diagramId: 'policygate-ai',
+    workCategory: 'ai-rag',
+    pipelinePreview: ['Doc Ingest', 'Vector KB', 'needs_info Gate', 'Schema Prompt'],
     title: 'PolicyGate AI',
     category: 'Document Intelligence & AI Reliability',
-    proofBadge: '18/18 E2E checks',
+    proofBadge: '18/18 E2E checks · 9/9 code checks',
     role: 'Independently designed, engineered & verified',
     metaTitle: 'PolicyGate AI — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       '13-node n8n RAG vector pipeline enforcing mandatory policy retrieval, a needs_info clarification gate, and JSON/XML schema validation.',
-    whatsAutomatedShort: 'Policy-grounded internal retrieval & structured AI prompts.',
+    whatsAutomatedShort:
+      'Grounded a 13-node AI workflow in internal policy, with clarification and approval gates built in.',
     whatsAutomated:
-      'Internal knowledge retrieval and structured prompt generation for ChatGPT, Gemini, and Claude.',
+      'Automated internal policy retrieval, missing-context clarification, and structured prompt generation compatible with ChatGPT, Gemini, and Claude.',
     theReason:
-      'Unconstrained AI tools hallucinated answers and skipped critical context when staff submitted vague requests.',
+      'Staff using unconstrained AI tools received fluent drafts that quietly contradicted internal SOPs or invented missing operational details.',
     implementation:
-      '13-node n8n + RAG vector pipeline enforcing mandatory retrieval, a needs_info clarification gate, and JSON/XML schema validation.',
-    technologies: ['n8n', 'RAG & Vector KB', 'JSON/XML Validation', 'Claude / OpenAI / Gemini'],
+      'Built a 13-node n8n RAG vector pipeline ingesting PDF, CSV, TXT, and Markdown docs, enforcing mandatory lookup, a needs_info clarification gate (1–3 questions), and JSON/XML validation.',
+    technologies: ['n8n', 'RAG & Vector KB', 'Claude / OpenAI / Gemini', 'JSON/XML Validation'],
     narrative: {
       introduction:
         'PolicyGate AI is a 13-node retrieval-backed workflow engineered for operational reliability—grounding every output in internal documentation and halting to ask clarifying questions whenever context is thin.',
@@ -478,21 +927,24 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     slug: 'opscore-crm',
     index: '04',
     diagramId: 'opscore-crm',
+    workCategory: 'crm-ops',
+    pipelinePreview: ['Lead Intake', 'GHL Middleware', 'Ops & Reporting', 'Human Team'],
     title: 'OpsCore CRM',
     category: 'CRM & Internal Operations Automation',
-    proofBadge: 'Live CRM · Tested Helpdesk',
+    proofBadge: 'Completed CRM workflows · Tested Helpdesk prototype',
     role: 'Independently analysed, designed, built & tested',
     metaTitle: 'OpsCore CRM — Architecture Case Study · Ahmed Yasin Ramzan',
     metaDescription:
       'GoHighLevel webhook orchestration, Outscraper prospecting, rental meeting/showing reminders, and a tested Frappe Helpdesk prototype.',
-    whatsAutomatedShort: 'CRM lead intake, dedup, reminders & internal ticketing.',
+    whatsAutomatedShort:
+      'Eliminated duplicate CRM intake and manual reminders with idempotent GoHighLevel middleware plus a tested Frappe Helpdesk prototype.',
     whatsAutomated:
-      'Lead intake, duplicate prevention, rental meeting/showing reminders, and internal support ticketing.',
+      'Automated lead intake, webhook deduplication, separate meeting and showing reminders, and internal ticketing/reporting workflows.',
     theReason:
-      'Disconnected CRM and support tools caused duplicate leads, missed follow-ups, and zero operational visibility.',
+      'Disconnected lead sources, unchecked webhooks, and missing internal ticketing created duplicate CRM records, missed follow-ups, and limited management visibility.',
     implementation:
-      'GoHighLevel webhook orchestration, Outscraper prospecting, and a tested Frappe Helpdesk & Insights ticketing prototype.',
-    technologies: ['n8n', 'GoHighLevel', 'Frappe Helpdesk & Insights', 'Outscraper', 'Webhooks'],
+      'Built n8n middleware connecting rental lead intake and Outscraper prospecting into GoHighLevel with deterministic deduplication and branched reminders, alongside a completed and tested Frappe Helpdesk & Insights prototype.',
+    technologies: ['n8n', 'GoHighLevel', 'Frappe', 'Webhooks & REST'],
     narrative: {
       introduction:
         'OpsCore CRM combines independently built GoHighLevel webhook orchestration, Outscraper lead intake, and meeting/showing reminder flows with a completed, tested Frappe Helpdesk & Insights ticketing prototype.',
@@ -552,7 +1004,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
 ];
 
 export const CLOSING_CONTENT = {
-  eyebrow: '06 / Start a conversation',
+  eyebrow: '07 / Contact',
   headlineLead: 'Have a bottleneck worth',
   headlineItalic: 'fixing?',
   subheadline: "Let's engineer something reliable.",

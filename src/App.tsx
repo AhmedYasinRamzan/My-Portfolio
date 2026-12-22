@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useScroll, useSpring } from 'motion/react';
-import { CapabilitiesBentoSection } from './components/CapabilitiesBentoSection';
-import { ClosingSplitSection } from './components/ClosingSplitSection';
-import { EmberLightStreamCanvas } from './components/EmberLightStreamCanvas';
-import { ExperienceTimelineSection } from './components/ExperienceTimelineSection';
-import { ExplodedWorkflowSection } from './components/ExplodedWorkflowSection';
-import { LiquidGlassFilters } from './components/LiquidGlassFilters';
-import { ProjectCaseStudyView } from './components/ProjectCaseStudyView';
-import { RelayHeroSection } from './components/RelayHeroSection';
-import { RelayNavbar } from './components/RelayNavbar';
-import { SelectedWorkBentoSection } from './components/SelectedWorkBentoSection';
+import { MotionConfig, useScroll, useSpring } from 'motion/react';
+import { CapabilitiesSection } from './components/CapabilitiesSection';
+import { CaseStudyModal } from './components/CaseStudyModal';
+import { ContactSection } from './components/ContactSection';
+import { ExperienceSection } from './components/ExperienceSection';
+import { HeroSection } from './components/HeroSection';
+import { ProcessSection } from './components/ProcessSection';
+import { SelectedWorkSection } from './components/SelectedWorkSection';
+import { SiteHeader } from './components/SiteHeader';
+import { StackSection } from './components/StackSection';
 import { Toast, type ToastMessage } from './components/Toast';
-import { ToolsStripSection } from './components/ToolsStripSection';
-import { WorkflowPreloader } from './components/WorkflowPreloader';
+import { UseCasesSection } from './components/UseCasesSection';
+import { WorkflowActivitySection } from './components/WorkflowActivitySection';
 import {
   FLAGSHIP_PROJECTS,
   SITE_META,
@@ -22,8 +21,10 @@ import {
 
 const SECTION_ORDER: SectionId[] = [
   'introduction',
-  'perspective',
+  'process',
+  'stack',
   'work',
+  'use-cases',
   'capabilities',
   'experience',
   'contact',
@@ -39,12 +40,16 @@ function parseProjectSlugFromHash(hash: string): FlagshipProject | null {
 export default function App() {
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 160,
-    damping: 28,
+    stiffness: 200,
+    damping: 32,
     restDelta: 0.001,
   });
 
   const [activeSection, setActiveSection] = useState<SectionId>('introduction');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [contactPrefill, setContactPrefill] = useState('');
+  const navLockUntilRef = useRef<number>(0);
+
   const [openProject, setOpenProject] = useState<FlagshipProject | null>(() => {
     if (typeof window === 'undefined') return null;
     return parseProjectSlugFromHash(window.location.hash);
@@ -75,10 +80,12 @@ export default function App() {
     };
   }, []);
 
-  // Single clean active-section tracker (no simultaneous dual-pill overlap)
+  // Active section tracker
   useEffect(() => {
     const updateActive = () => {
       if (openProject) return;
+      if (performance.now() < navLockUntilRef.current) return;
+
       const scrollBottom = window.scrollY + window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
       if (docHeight - scrollBottom < 96) {
@@ -107,6 +114,7 @@ export default function App() {
     };
   }, [openProject]);
 
+  // Dynamic document title & description when viewing a technical spec
   useEffect(() => {
     document.title = openProject
       ? openProject.metaTitle
@@ -168,7 +176,7 @@ export default function App() {
     [openProject]
   );
 
-  const handleSelectProjectInView = useCallback((project: FlagshipProject) => {
+  const handleSelectProjectInModal = useCallback((project: FlagshipProject) => {
     setOpenProject(project);
     const targetHash = `#project/${project.slug}`;
     if (window.location.hash !== targetHash) {
@@ -189,7 +197,11 @@ export default function App() {
   }, [restoreMainPagePosition]);
 
   const handleNavigate = useCallback((href: string) => {
-    const id = href.replace(/^#/, '');
+    const id = href.replace(/^#/, '') as SectionId | 'top';
+    const targetSection: SectionId = id === 'top' ? 'introduction' : id;
+    setActiveSection(targetSection);
+    navLockUntilRef.current = performance.now() + 650;
+
     if (id === 'introduction' || id === 'top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -200,10 +212,28 @@ export default function App() {
     }
   }, []);
 
-  const handleNavigateContactFromCaseStudy = useCallback(() => {
+  const handleJumpToProject = useCallback((projectId: string) => {
+    setSelectedProjectId(projectId);
+    setActiveSection('work');
+    navLockUntilRef.current = performance.now() + 650;
+
+    const card = document.getElementById(`project-card-${projectId}`);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      const workEl = document.getElementById('work');
+      workEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleDiscussSimilar = useCallback((project: FlagshipProject) => {
     setOpenProject(null);
     savedScrollYRef.current = null;
     triggerElementRef.current = null;
+    setContactPrefill(
+      `Interested in discussing a system similar to ${project.title} (${project.category}). Our current workflow bottleneck is:`
+    );
+
     if (window.location.hash.startsWith('#project/')) {
       window.history.replaceState(
         null,
@@ -211,6 +241,7 @@ export default function App() {
         `${window.location.pathname}${window.location.search}#contact`
       );
     }
+
     window.requestAnimationFrame(() => {
       const el = document.getElementById('contact');
       if (el) {
@@ -220,45 +251,58 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#08090B] text-[#F5F3EE]">
-      <LiquidGlassFilters />
-
-      <WorkflowPreloader />
-
-      <EmberLightStreamCanvas scrollProgress={smoothProgress} />
-
-      <RelayNavbar
-        activeSection={activeSection}
-        onNavigate={handleNavigate}
-      />
-
-      <main>
-        <RelayHeroSection onNavigate={handleNavigate} onNotify={showToast} />
-
-        <ToolsStripSection />
-
-        <ExplodedWorkflowSection />
-
-        <SelectedWorkBentoSection onOpenProject={handleOpenProject} />
-
-        <CapabilitiesBentoSection />
-
-        <ExperienceTimelineSection />
-
-        <ClosingSplitSection
-          onNotify={showToast}
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#01010E] text-[#EDEDF8]">
+        <SiteHeader
+          activeSection={activeSection}
+          scrollProgress={smoothProgress}
           onNavigate={handleNavigate}
+          onNotify={showToast}
         />
-      </main>
 
-      <ProjectCaseStudyView
-        project={openProject}
-        onClose={handleCloseProject}
-        onSelectProject={handleSelectProjectInView}
-        onNavigateContact={handleNavigateContactFromCaseStudy}
-      />
+        <main id="main-content">
+          <HeroSection onNavigate={handleNavigate} />
 
-      <Toast toast={toast} onDismiss={() => setToast(null)} />
-    </div>
+          <WorkflowActivitySection />
+
+          <ProcessSection />
+
+          <StackSection onSelectProject={handleJumpToProject} />
+
+          <SelectedWorkSection
+            selectedProjectId={selectedProjectId}
+            onOpenProject={handleOpenProject}
+          />
+
+          <UseCasesSection onOpenProject={handleOpenProject} />
+
+          <CapabilitiesSection
+            onSelectProject={handleJumpToProject}
+            onNavigate={handleNavigate}
+          />
+
+          <ExperienceSection />
+
+          <ContactSection
+            prefillText={contactPrefill}
+            onClearPrefill={() => setContactPrefill('')}
+            onNavigate={handleNavigate}
+            onNotify={showToast}
+          />
+        </main>
+
+        <CaseStudyModal
+          project={openProject}
+          onClose={handleCloseProject}
+          onSelectProject={handleSelectProjectInModal}
+          onDiscussSimilar={handleDiscussSimilar}
+        />
+
+        <Toast toast={toast} onDismiss={() => setToast(null)} />
+      </div>
+    </MotionConfig>
   );
 }
+
+
+

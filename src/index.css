@@ -1,34 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Safety-Orange + Deep Charcoal-Black Liquid Glass Palette */
-  --color-void: #08090B;
-  --color-obsidian: #0E1015;
-  --color-graphite: #15171F;
-  --color-ember: #F95A1F;
-  --color-ember-bright: #FF8A3D;
-  --color-ember-core: #FFF1E6;
-  --color-bone: #F5F3EE;
-  --color-mist: #D6D3CB;
-  --color-slate: #949AA6;
+  /* Obsidian & Emerald Systems Palette */
+  --color-void: #01010E;
+  --color-surface: #070713;
+  --color-surface-elevated: #0C0C1A;
+  --color-surface-deep: #050614;
+
+  --color-line: rgba(237, 237, 248, 0.08);
+  --color-line-strong: rgba(237, 237, 248, 0.16);
+
+  --color-ink: #EDEDF8;
+  --color-ink-secondary: rgba(237, 237, 248, 0.72);
+  --color-ink-muted: #8B94A7;
+
+  --color-emerald: #5CFFCB;
+  --color-teal: #38D6A4;
+  --color-emerald-tint: rgba(92, 255, 203, 0.10);
+  --color-emerald-border: rgba(92, 255, 203, 0.28);
+
+  --color-ice: #9EB7F8;
+  --color-lavender: #C4BDFF;
 }
 
 @layer base {
   html {
     background-color: var(--color-void);
-    color: var(--color-bone);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    scroll-padding-top: 6.25rem;
+    scroll-padding-top: 6rem;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   h1,
   h2,
   h3 {
+    font-family: var(--font-display);
     text-wrap: balance;
   }
 
@@ -37,230 +58,123 @@
   input:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--color-ember-bright);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-emerald);
+    outline-offset: 2px;
   }
-}
-
-.font-editorial-italic {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
 }
 
 .tabular-nums-strict {
   font-variant-numeric: tabular-nums;
 }
 
-.dot-matrix-dark {
-  background-image: radial-gradient(rgba(245, 243, 238, 0.065) 1px, transparent 1px);
-  background-size: 26px 26px;
+.aigent-transition {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.dot-matrix-ember {
-  background-image: radial-gradient(rgba(8, 9, 11, 0.16) 1.15px, transparent 1.15px);
-  background-size: 20px 20px;
-}
-
-/* ============================================================================
-   APPLE-INSPIRED LIQUID GLASS DESIGN SYSTEM
-   ============================================================================ */
-
-.liquid-glass {
+/* Atmospheric top emerald/teal wash with subtle geometric grid */
+.hero-aurora-bg {
   position: relative;
-  background-color: rgba(18, 19, 24, 0.58);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.20),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 60px -16px rgba(0, 0, 0, 0.72);
-  transition: border-color 240ms ease, box-shadow 240ms ease;
+  background-color: var(--color-void);
+  background-image:
+    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(56, 214, 164, 0.38) 0%, rgba(16, 94, 78, 0.22) 42%, rgba(1, 1, 14, 0) 76%),
+    radial-gradient(ellipse 45% 40% at 85% 10%, rgba(92, 255, 203, 0.14) 0%, rgba(1, 1, 14, 0) 70%),
+    radial-gradient(ellipse 40% 35% at 15% 18%, rgba(158, 183, 248, 0.08) 0%, rgba(1, 1, 14, 0) 70%);
 }
 
-.liquid-glass-strong {
-  position: relative;
-  background-color: rgba(16, 17, 22, 0.72);
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 28px 70px -18px rgba(0, 0, 0, 0.78);
-  transition: border-color 240ms ease, box-shadow 240ms ease;
+.hero-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(237, 237, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(237, 237, 248, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 10%, #000 30%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 10%, #000 30%, transparent 90%);
 }
 
-.liquid-glass-pill {
-  position: relative;
-  background-color: rgba(18, 19, 24, 0.62);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 32px -10px rgba(0, 0, 0, 0.65);
-  transition: border-color 220ms ease, transform 140ms ease;
+/* Subtle bottom closing atmosphere */
+.footer-aurora-bg {
+  background-color: var(--color-void);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 110%, rgba(56, 214, 164, 0.24) 0%, rgba(16, 94, 78, 0.14) 45%, rgba(1, 1, 14, 0) 78%);
 }
 
-.liquid-glass-interactive:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-.liquid-glass-refract {
-  backdrop-filter: blur(22px) saturate(165%) url(#liquid-glass-refraction);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-}
-
-/* Tactile press feedback for buttons/pills */
-.tactile-btn {
-  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, border-color 200ms ease, color 200ms ease;
-}
-.tactile-btn:active {
-  transform: scale(0.98);
-}
-
-/* Solid safety-orange pill CTA with Apple top specular catch */
-.ember-pill-cta {
-  background: linear-gradient(180deg, #FF6E38 0%, #F95A1F 100%);
-  color: #08090B;
-  border: 1px solid rgba(255, 241, 230, 0.28);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 241, 230, 0.45),
-    0 12px 32px -8px rgba(249, 90, 31, 0.48);
-}
-.ember-pill-cta:hover {
-  background: linear-gradient(180deg, #FF8A3D 0%, #F95A1F 100%);
-}
-
-/* Pointer-tracking radial specular sheen */
-.liquid-glass-glare {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 260ms ease;
-  background: radial-gradient(
-    360px circle at var(--glass-x, 50%) var(--glass-y, 20%),
-    rgba(255, 255, 255, 0.12),
-    rgba(249, 90, 31, 0.06) 42%,
-    transparent 72%
-  );
-}
-.liquid-glass-interactive:hover .liquid-glass-glare {
-  opacity: 1;
-}
-
-.liquid-glass-rim {
-  pointer-events: none;
-  position: absolute;
-  inset-inline: 10%;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.38) 50%,
-    transparent
-  );
-}
-
-/* ============================================================================
-   PRECISION BEAM PROGRESS & METRIC BARS
-   ============================================================================ */
-.beam-track {
-  position: relative;
-  height: 5px;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-}
-
-.beam-fill {
-  position: relative;
-  height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #F95A1F 0%, #FF8A3D 82%, #FFF1E6 100%);
-  box-shadow: 0 0 14px rgba(249, 90, 31, 0.55);
-}
-
-.beam-fill::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0;
-  width: 8px;
-  height: 8px;
-  transform: translate(30%, -50%);
-  border-radius: 9999px;
-  background: #FFF1E6;
-  box-shadow: 0 0 10px 2px #FF8A3D, 0 0 18px 4px rgba(249, 90, 31, 0.75);
-}
-
-/* Smooth infinite marquee with edge masks & hover-to-pause */
-@keyframes toolsMarquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
+/* Horizontal edge fade for marquee strip */
 .marquee-mask {
-  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: toolsMarquee 32s linear infinite;
-  will-change: transform;
-}
-
-.marquee-container:hover .marquee-track,
-.marquee-container:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-
-/* Continuous GPU-only SVG signal flow along connectors */
-@keyframes workflowSignalFlow {
+/* Subtle SVG signal beam travel animation */
+@keyframes beam-flow {
   0% {
-    stroke-dashoffset: 64;
+    stroke-dashoffset: 180;
   }
   100% {
     stroke-dashoffset: 0;
   }
 }
 
-.workflow-signal-dash {
-  stroke-dasharray: 10 22;
-  animation: workflowSignalFlow 1.4s linear infinite;
+.animate-beam-flow {
+  stroke-dasharray: 28 152;
+  animation: beam-flow 3.2s linear infinite;
 }
 
-@keyframes emberPulseHalo {
-  0%,
+.animate-beam-flow-slow {
+  stroke-dasharray: 22 158;
+  animation: beam-flow 4.4s linear infinite;
+}
+
+/* Continuous proof-strip marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
   100% {
-    opacity: 0.45;
-    transform: scale(1);
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-scroll,
+.animate-marquee-scroll-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+@keyframes marquee-scroll-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-marquee-scroll-reverse {
+  animation-name: marquee-scroll-reverse;
+  animation-duration: 39s;
+}
+
+.marquee-wrapper:hover .animate-marquee-scroll,
+.marquee-wrapper:hover .animate-marquee-scroll-reverse {
+  animation-play-state: paused;
+}
+
+/* Subtle live emerald beacon */
+@keyframes signal-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(92, 255, 203, 0.55);
   }
   50% {
-    opacity: 0.92;
-    transform: scale(1.06);
+    opacity: 0.72;
+    box-shadow: 0 0 0 5px rgba(92, 255, 203, 0);
   }
 }
 
-.ember-halo-pulse {
-  animation: emberPulseHalo 2.4s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
+.animate-signal-pulse {
+  animation: signal-pulse 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -268,10 +182,32 @@
     scroll-behavior: auto;
   }
 
-  .marquee-track,
-  .workflow-signal-dash,
-  .ember-halo-pulse {
+  .animate-beam-flow,
+  .animate-beam-flow-slow,
+  .animate-signal-pulse {
     animation: none !important;
+  }
+
+  .animate-marquee-scroll,
+  .animate-marquee-scroll-reverse {
+    animation: none !important;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .workflow-step-track {
+    width: max-content !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .marquee-duplicate {
+    display: none !important;
+  }
+
+  .marquee-mask {
+    mask-image: none;
+    -webkit-mask-image: none;
   }
 
   *,
@@ -280,5 +216,7 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
+
